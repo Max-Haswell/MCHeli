@@ -136,7 +136,7 @@ public class MCH_EntityChain extends W_Entity
             final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.expand(32.0, 32.0, 32.0));
             if (list != null) {
                 for (int i = 0; i < list.size(); ++i) {
-                    final Entity entity = list.get(i);
+                    final Entity entity = (net.minecraft.entity.Entity)list.get(i);
                     final String uuid = entity.getPersistentID().toString();
                     if (this.towedEntity == null && uuid.compareTo(this.towedEntityUUID) == 0) {
                         this.towedEntity = entity;

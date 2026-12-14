@@ -386,7 +386,7 @@ public class MCH_EntityUavStation extends W_EntityContainer
             return;
         }
         for (int i = 0; i < list.size(); ++i) {
-            final MCH_EntityAircraft ac = list.get(i);
+            final MCH_EntityAircraft ac = (mcheli.aircraft.MCH_EntityAircraft)list.get(i);
             if (ac.getCommonUniqueId().equals(this.loadedLastControlAircraftGuid)) {
                 final String n = (ac.getAcInfo() != null) ? ac.getAcInfo().displayName : ("no info : " + ac);
                 MCH_Lib.DbgLog(this.worldObj, "MCH_EntityUavStation.searchLastControlAircraft:found" + n, new Object[0]);

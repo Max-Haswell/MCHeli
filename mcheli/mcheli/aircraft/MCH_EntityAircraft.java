@@ -2172,7 +2172,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (!this.worldObj.isRemote && this.getCountOnUpdate() % 20 == 0) {
             final List list = this.worldObj.getEntitiesWithinAABB((Class)MCH_EntityAircraft.class, this.getBoundingBox().expand((double)range, (double)range, (double)range));
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityAircraft ac = list.get(i);
+                final MCH_EntityAircraft ac = (mcheli.aircraft.MCH_EntityAircraft)list.get(i);
                 if (!W_Entity.isEqual(this, ac)) {
                     if (ac.getHP() < ac.getMaxHP()) {
                         ac.setDamageTaken(ac.getDamageTaken() - this.getAcInfo().repairOtherVehiclesValue);
@@ -2279,7 +2279,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (!this.worldObj.isRemote && this.getCountOnUpdate() % 10 == 0) {
             final List list = this.worldObj.getEntitiesWithinAABB((Class)MCH_EntityAircraft.class, this.getBoundingBox().expand((double)range, (double)range, (double)range));
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityAircraft ac = list.get(i);
+                final MCH_EntityAircraft ac = (mcheli.aircraft.MCH_EntityAircraft)list.get(i);
                 if (!W_Entity.isEqual(this, ac)) {
                     if ((!this.onGround || ac.canSupply()) && ac.getFuel() < ac.getMaxFuel()) {
                         int fc = ac.getMaxFuel() - ac.getFuel();
@@ -2417,7 +2417,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (!this.worldObj.isRemote && this.getCountOnUpdate() % 40 == 0) {
             final List list = this.worldObj.getEntitiesWithinAABB((Class)MCH_EntityAircraft.class, this.getBoundingBox().expand((double)range, (double)range, (double)range));
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityAircraft ac = list.get(i);
+                final MCH_EntityAircraft ac = (mcheli.aircraft.MCH_EntityAircraft)list.get(i);
                 if (!W_Entity.isEqual(this, ac)) {
                     if (ac.canSupply()) {
                         for (int wid = 0; wid < ac.getWeaponNum(); ++wid) {
@@ -2730,7 +2730,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         final double d0 = 0.25;
         final List list = par1Entity.worldObj.getEntitiesWithinAABBExcludingEntity(par1Entity, par2AxisAlignedBB.expand(d0, d0, d0));
         for (int j3 = 0; j3 < list.size(); ++j3) {
-            final Entity entity = list.get(j3);
+            final Entity entity = (net.minecraft.entity.Entity)list.get(j3);
             if (!W_Lib.isEntityLivingBase(entity)) {
                 if (!(entity instanceof MCH_EntitySeat)) {
                     if (!(entity instanceof MCH_EntityHitBox)) {
@@ -3400,7 +3400,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.expand((double)d, (double)d, (double)d));
         if (list != null && !list.isEmpty()) {
             for (int i = 0; i < list.size(); ++i) {
-                final Entity entity = list.get(i);
+                final Entity entity = (net.minecraft.entity.Entity)list.get(i);
                 if (entity instanceof EntityMinecartEmpty) {
                     if (this.dismountedUserCtrl) {
                         return;
@@ -3476,7 +3476,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     public void searchSeat() {
         final List list = this.worldObj.getEntitiesWithinAABB((Class)MCH_EntitySeat.class, this.boundingBox.expand(60.0, 60.0, 60.0));
         for (int i = 0; i < list.size(); ++i) {
-            final MCH_EntitySeat seat = list.get(i);
+            final MCH_EntitySeat seat = (mcheli.aircraft.MCH_EntitySeat)list.get(i);
             if (!seat.isDead && seat.parentUniqueID.equals(this.getCommonUniqueId()) && seat.seatID >= 0 && seat.seatID < this.getSeatNum() && this.seats[seat.seatID] == null) {
                 (this.seats[seat.seatID] = seat).setParent(this);
             }
@@ -3794,7 +3794,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     public void mountMobToSeats() {
         final List list = this.worldObj.getEntitiesWithinAABB(W_Lib.getEntityLivingBaseClass(), this.boundingBox.expand(3.0, 2.0, 3.0));
         for (int i = 0; i < list.size(); ++i) {
-            final Entity entity = list.get(i);
+            final Entity entity = (net.minecraft.entity.Entity)list.get(i);
             if (!(entity instanceof EntityPlayer)) {
                 if (entity.ridingEntity == null) {
                     int sid = 1;
@@ -3839,7 +3839,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 final float range = info.range;
                 final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, bb.expand((double)range, (double)range, (double)range));
                 for (int i = 0; i < list.size(); ++i) {
-                    final Entity entity = list.get(i);
+                    final Entity entity = (net.minecraft.entity.Entity)list.get(i);
                     if (this.canRideSeatOrRack(1 + sid, entity)) {
                         if (entity instanceof MCH_IEntityCanRideAircraft) {
                             if (((MCH_IEntityCanRideAircraft)entity).canRideAircraft(this, sid, info)) {
@@ -3939,7 +3939,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         final AxisAlignedBB bb = this.getBoundingBox();
         final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, bb.expand(60.0, 60.0, 60.0));
         for (int i = 0; i < list.size(); ++i) {
-            final Entity entity = list.get(i);
+            final Entity entity = (net.minecraft.entity.Entity)list.get(i);
             if (entity instanceof MCH_EntityAircraft) {
                 final MCH_EntityAircraft ac = (MCH_EntityAircraft)entity;
                 if (ac.getAcInfo() != null) {
@@ -3999,7 +3999,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         final AxisAlignedBB bb = this.getBoundingBox();
         final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, bb.expand(60.0, 60.0, 60.0));
         for (int i = 0; i < list.size(); ++i) {
-            final Entity entity = list.get(i);
+            final Entity entity = (net.minecraft.entity.Entity)list.get(i);
             if (entity instanceof MCH_EntityAircraft) {
                 final MCH_EntityAircraft ac = (MCH_EntityAircraft)entity;
                 if (ac.getAcInfo() != null) {

@@ -43,7 +43,7 @@ public class MCH_Radar
         this.clear();
         final List list = centerEntity.worldObj.getEntitiesWithinAABBExcludingEntity(centerEntity, centerEntity.boundingBox.expand((double)range, (double)range, (double)range));
         for (int i = 0; i < list.size(); ++i) {
-            final Entity entity = list.get(i);
+            final Entity entity = (net.minecraft.entity.Entity)list.get(i);
             if (entity instanceof EntityLiving) {
                 final double x = entity.posX - centerEntity.posX;
                 final double z = entity.posZ - centerEntity.posZ;

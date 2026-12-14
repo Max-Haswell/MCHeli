@@ -31,7 +31,7 @@ public class MCH_EntityBullet extends MCH_EntityBaseBullet
                 final float rng = pDist + MathHelper.abs(this.getInfo().acceleration);
                 final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.expand((double)rng, (double)rng, (double)rng));
                 for (int i = 0; i < list.size(); ++i) {
-                    final Entity entity1 = list.get(i);
+                    final Entity entity1 = (net.minecraft.entity.Entity)list.get(i);
                     if (this.canBeCollidedEntity(entity1) && entity1.getDistanceSqToEntity((Entity)this) < pDist * pDist) {
                         MCH_Lib.DbgLog(this.worldObj, "MCH_EntityBullet.onUpdate:proximityFuse:" + entity1, new Object[0]);
                         this.posX = (entity1.posX + this.posX) / 2.0;
@@ -87,7 +87,7 @@ public class MCH_EntityBullet extends MCH_EntityBaseBullet
         final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.addCoord(mx, my, mz).expand(21.0, 21.0, 21.0));
         double d0 = 0.0;
         for (int j = 0; j < list.size(); ++j) {
-            final Entity entity2 = list.get(j);
+            final Entity entity2 = (net.minecraft.entity.Entity)list.get(j);
             if (this.canBeCollidedEntity(entity2)) {
                 final float f = 0.3f;
                 final AxisAlignedBB axisalignedbb = entity2.boundingBox.expand((double)f, (double)f, (double)f);

@@ -220,7 +220,7 @@ public class MCH_Multiplay
             final List<Integer> entityList = new ArrayList<Integer>();
             final Vec3 pos = Vec3.createVectorHelper(posX, posY, posZ);
             for (int i = 0; i < list.size(); ++i) {
-                final Entity entity = list.get(i);
+                final Entity entity = (net.minecraft.entity.Entity)list.get(i);
                 if (canSpotEntityWithFilter(targetFilter, entity)) {
                     final MCH_TargetType stopType = canSpotEntity((Entity)player, posX, posY, posZ, entity, true);
                     if (stopType != MCH_TargetType.NONE && stopType != MCH_TargetType.SAME_TEAM_PLAYER) {
@@ -256,7 +256,8 @@ public class MCH_Multiplay
     
     public static void sendSpotedEntityListToSameTeam(final EntityLivingBase player, final int count, final int[] entityId) {
         final ServerConfigurationManager svCnf = MinecraftServer.getServer().getConfigurationManager();
-        for (final EntityPlayer notifyPlayer : svCnf.playerEntityList) {
+        for (final Object notifyPlayerObj : svCnf.playerEntityList) {
+            final EntityPlayer notifyPlayer = (EntityPlayer)notifyPlayerObj;
             if (player == notifyPlayer || player.isOnSameTeam((EntityLivingBase)notifyPlayer)) {
                 MCH_PacketNotifySpotedEntity.send(notifyPlayer, count, entityId);
             }
@@ -278,7 +279,8 @@ public class MCH_Multiplay
     
     public static void sendMarkPointToSameTeam(final EntityPlayer player, final int x, final int y, final int z) {
         final ServerConfigurationManager svCnf = MinecraftServer.getServer().getConfigurationManager();
-        for (final EntityPlayer notifyPlayer : svCnf.playerEntityList) {
+        for (final Object notifyPlayerObj : svCnf.playerEntityList) {
+            final EntityPlayer notifyPlayer = (EntityPlayer)notifyPlayerObj;
             if (player == notifyPlayer || player.isOnSameTeam((EntityLivingBase)notifyPlayer)) {
                 MCH_PacketNotifyMarkPoint.send(notifyPlayer, x, y, z);
             }

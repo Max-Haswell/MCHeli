@@ -368,7 +368,7 @@ public class MCH_AircraftPacketHandler
                         final List list = world.loadedEntityList;
                         for (int i = 0; i < list.size(); ++i) {
                             if (list.get(i) instanceof MCH_EntityAircraft) {
-                                ac = list.get(i);
+                                ac = (mcheli.aircraft.MCH_EntityAircraft)list.get(i);
                                 if (ac.getAcInfo() != null && ac.getAcInfo().name.equals(name)) {
                                     ac.changeType(name);
                                     ac.createSeats(UUID.randomUUID().toString());
@@ -387,7 +387,7 @@ public class MCH_AircraftPacketHandler
                     final List list2 = world2.loadedEntityList;
                     for (int j = 0; j < list2.size(); ++j) {
                         if (list2.get(j) instanceof MCH_EntityAircraft) {
-                            final MCH_EntityAircraft ac = list2.get(j);
+                            final MCH_EntityAircraft ac = (mcheli.aircraft.MCH_EntityAircraft)list2.get(j);
                             if (ac.getAcInfo() != null) {
                                 ac.changeType(ac.getAcInfo().name);
                                 ac.createSeats(UUID.randomUUID().toString());

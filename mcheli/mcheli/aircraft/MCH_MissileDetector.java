@@ -80,7 +80,7 @@ public class MCH_MissileDetector
         final List list = this.world.getEntitiesWithinAABB((Class)MCH_EntityBaseBullet.class, this.ac.boundingBox.expand(60.0, 60.0, 60.0));
         if (list != null) {
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityBaseBullet msl = list.get(i);
+                final MCH_EntityBaseBullet msl = (mcheli.weapon.MCH_EntityBaseBullet)list.get(i);
                 if (msl.targetEntity != null && (this.ac.isMountedEntity(msl.targetEntity) || msl.targetEntity.equals((Object)this.ac))) {
                     msl.targetEntity = null;
                     msl.setDead();
@@ -94,7 +94,7 @@ public class MCH_MissileDetector
         final List list = this.world.getEntitiesWithinAABB((Class)MCH_EntityBaseBullet.class, this.ac.boundingBox.expand(60.0, 60.0, 60.0));
         if (list != null) {
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityBaseBullet msl = list.get(i);
+                final MCH_EntityBaseBullet msl = (mcheli.weapon.MCH_EntityBaseBullet)list.get(i);
                 if (msl.targetEntity != null && (this.ac.isMountedEntity(msl.targetEntity) || msl.targetEntity.equals((Object)this.ac))) {
                     return true;
                 }

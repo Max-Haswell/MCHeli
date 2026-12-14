@@ -140,7 +140,7 @@ public class MCH_MultiplayClient
                 final Enumeration jarEntries = jarFile.entries();
                 String manifest = "";
                 while (jarEntries.hasMoreElements()) {
-                    final ZipEntry zipEntry = jarEntries.nextElement();
+                    final ZipEntry zipEntry = (java.util.zip.ZipEntry)jarEntries.nextElement();
                     if (zipEntry.getName().equalsIgnoreCase("META-INF/MANIFEST.MF") && !zipEntry.isDirectory()) {
                         final InputStream is = jarFile.getInputStream(zipEntry);
                         final BufferedReader br = new BufferedReader(new InputStreamReader(is));
@@ -173,7 +173,7 @@ public class MCH_MultiplayClient
                 final Enumeration jarEntries = jarFile.entries();
                 String litemod_json = "";
                 while (jarEntries.hasMoreElements()) {
-                    final ZipEntry zipEntry = jarEntries.nextElement();
+                    final ZipEntry zipEntry = (java.util.zip.ZipEntry)jarEntries.nextElement();
                     String fname = zipEntry.getName().toLowerCase();
                     if (zipEntry.isDirectory()) {
                         continue;

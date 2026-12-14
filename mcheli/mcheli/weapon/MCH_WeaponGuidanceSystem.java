@@ -131,7 +131,7 @@ public class MCH_WeaponGuidanceSystem
             Entity tgtEnt = null;
             final double dist = this.lockRange * this.lockRange * 2.0;
             for (int i = 0; i < list.size(); ++i) {
-                final Entity entity = list.get(i);
+                final Entity entity = (net.minecraft.entity.Entity)list.get(i);
                 if (this.canLockEntity(entity)) {
                     final double dx = entity.posX - user.posX;
                     final double dy = entity.posY - user.posY;

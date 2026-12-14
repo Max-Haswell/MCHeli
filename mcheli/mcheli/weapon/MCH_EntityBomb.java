@@ -35,7 +35,7 @@ public class MCH_EntityBomb extends MCH_EntityBaseBullet
                 final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.expand((double)dist, (double)dist, (double)dist));
                 if (list != null) {
                     for (int i = 0; i < list.size(); ++i) {
-                        final Entity entity = list.get(i);
+                        final Entity entity = (net.minecraft.entity.Entity)list.get(i);
                         if (W_Lib.isEntityLivingBase(entity) && this.canBeCollidedEntity(entity)) {
                             final MovingObjectPosition m = new MovingObjectPosition((int)(this.posX + 0.5), (int)(this.posY + 0.5), (int)(this.posZ + 0.5), 0, Vec3.createVectorHelper(this.posX, this.posY, this.posZ));
                             this.onImpact(m, 1.0f);

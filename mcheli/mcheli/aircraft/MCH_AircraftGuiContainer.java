@@ -74,7 +74,7 @@ public class MCH_AircraftGuiContainer extends Container
     
     public ItemStack transferStackInSlot(final EntityPlayer player, final int slotIndex) {
         final MCH_AircraftInventory iv = this.aircraft.getGuiInventory();
-        final Slot slot = this.inventorySlots.get(slotIndex);
+        final Slot slot = (net.minecraft.inventory.Slot)this.inventorySlots.get(slotIndex);
         if (slot == null) {
             return null;
         }
@@ -85,7 +85,7 @@ public class MCH_AircraftGuiContainer extends Container
         }
         if (slotIndex < this.getInventoryStartIndex()) {
             for (int i = this.getInventoryStartIndex(); i < this.inventorySlots.size(); ++i) {
-                final Slot playerSlot = this.inventorySlots.get(i);
+                final Slot playerSlot = (net.minecraft.inventory.Slot)this.inventorySlots.get(i);
                 if (playerSlot.getStack() == null) {
                     playerSlot.putStack(itemStack);
                     slot.putStack((ItemStack)null);

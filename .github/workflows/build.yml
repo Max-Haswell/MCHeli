@@ -13,27 +13,63 @@ jobs:
         with:
           distribution: zulu
           java-version: '8'
-      - name: Build
+
+      - name: Compile
         shell: bash
         run: |
           chmod +x gradlew
           set +e
           ./gradlew build --stacktrace --no-daemon --console=plain > /tmp/build.log 2>&1
-          rc=$?
-          # The run log and artifacts are not reachable from all tooling, so
-          # the compiler diagnostics are shipped through annotations:
-          # unique "error:" lines -> gzip -> base64 -> numbered chunks.
-          grep ': error:' /tmp/build.log | sed 's|/home/runner/work/MCHeli/MCHeli/||' | sort -u > /tmp/errs.txt
-          echo "errors=$(wc -l < /tmp/errs.txt) lines=$(wc -l < /tmp/build.log)" > /tmp/hdr.txt
-          cat /tmp/hdr.txt /tmp/errs.txt | gzip -9 | base64 -w 0 > /tmp/payload.txt
-          split -b 1400 -d -a 4 /tmp/payload.txt /tmp/chunk. 2>/dev/null
-          i=0
-          for f in /tmp/chunk.*; do
-            echo "::error::ERR[$i]$(cat $f)"
-            i=$((i+1))
-          done
-          if [ -z "$(ls /tmp/chunk.* 2>/dev/null)" ]; then
-            echo "::error::no compiler errors; tail follows"
-            tail -30 /tmp/build.log | while IFS= read -r l; do echo "::error::$l"; done
-          fi
-          exit $rc
+          echo $? > /tmp/rc.txt
+
+      # The workflow log and run artifacts are not reachable from all tooling,
+      # so every diagnostic is forwarded through check-run annotations:
+      #   ERR <file>:<line> <message> | symbol: ... | location: ...
+      # compressed + base64 in numbered chunks (max 9 annotations per step).
+      - name: Report diagnostics
+        if: always()
+        shell: bash
+        run: |
+          python3 - << 'PYEOF'
+          import base64, gzip, re
+
+          LOG = '/tmp/build.log'
+          MAXLEN = 48000  # total payload budget across 9 annotations
+
+          lines = open(LOG, errors='ignore').read().splitlines()
+          errs = []
+          i = 0
+          while i < len(lines):
+              l = lines[i].replace('/home/runner/work/MCHeli/MCHeli/', '')
+              m = re.match(r'^(.*?:\d+): error: (.*)$', l)
+              if m:
+                  item = ['%s  %s' % (m.group(1), m.group(2))]
+                  j = i + 1
+                  while j < len(lines) and j < i + 6:
+                      s = lines[j].replace('/home/runner/work/MCHeli/MCHeli/', '').strip()
+                      if re.match(r'^(symbol|location|required|found|candidate|reason):', s):
+                          item.append('   ' + s)
+                          j += 1
+                          continue
+                      if s.startswith('^') or s.startswith('1 error') or s.startswith('2 error'):
+                          j += 1
+                          continue
+                      break
+                  errs.append('\n'.join(item))
+                  i = j
+                  continue
+              i += 1
+
+          head = 'errors=%d loglines=%d' % (len(errs), len(lines))
+          body = head + '\n\n' + '\n'.join(errs)
+          data = gzip.compress(body.encode())
+          b64 = base64.b64encode(data).decode()
+          print('::error::' + head + ' b64len=%d' % len(b64))
+          if len(b64) > MAXLEN:
+              b64 = b64[:MAXLEN]
+          CH = 5200
+          for n, off in enumerate(range(0, len(b64), CH)):
+              print('::error::B64PART%d:%s' % (n, b64[off:off + CH]))
+          print('\n'.join(errs[-25:]))
+          PYEOF
+          exit $(cat /tmp/rc.txt)

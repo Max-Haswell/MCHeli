@@ -625,7 +625,7 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
         final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.addCoord(mx, my, mz).expand(21.0, 21.0, 21.0));
         double d0 = 0.0;
         for (int j = 0; j < list.size(); ++j) {
-            final Entity entity2 = list.get(j);
+            final Entity entity2 = (net.minecraft.entity.Entity)list.get(j);
             if (this.canBeCollidedEntity(entity2)) {
                 final float f = 0.3f;
                 final AxisAlignedBB axisalignedbb = entity2.boundingBox.expand((double)f, (double)f, (double)f);

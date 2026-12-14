@@ -686,7 +686,7 @@ public class MCH_ConfigGui extends W_GuiContainer
                         final List list = this.mc.theWorld.loadedEntityList;
                         for (int j = 0; j < list.size(); ++j) {
                             if (list.get(j) instanceof MCH_EntityAircraft) {
-                                ac = list.get(j);
+                                ac = (mcheli.aircraft.MCH_EntityAircraft)list.get(j);
                                 if (ac.getAcInfo() != null && ac.getAcInfo().name.equals(name)) {
                                     ac.getAcInfo().reload();
                                     ac.changeType(name);
@@ -706,7 +706,7 @@ public class MCH_ConfigGui extends W_GuiContainer
                     final List list2 = this.mc.theWorld.loadedEntityList;
                     for (int k = 0; k < list2.size(); ++k) {
                         if (list2.get(k) instanceof MCH_EntityAircraft) {
-                            final MCH_EntityAircraft ac = list2.get(k);
+                            final MCH_EntityAircraft ac = (mcheli.aircraft.MCH_EntityAircraft)list2.get(k);
                             if (ac.getAcInfo() != null) {
                                 ac.getAcInfo().reload();
                                 ac.changeType(ac.getAcInfo().name);

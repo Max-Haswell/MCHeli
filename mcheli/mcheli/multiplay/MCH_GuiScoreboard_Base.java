@@ -101,7 +101,7 @@ public abstract class MCH_GuiScoreboard_Base extends W_GuiContainer
         catch (Exception e) {
             if (mouseButton == 0) {
                 for (int l = 0; l < this.buttonList.size(); ++l) {
-                    final GuiButton guibutton = this.buttonList.get(l);
+                    final GuiButton guibutton = (net.minecraft.client.gui.GuiButton)this.buttonList.get(l);
                     if (guibutton.mousePressed(this.mc, mouseX, mouseY)) {
                         guibutton.func_146113_a(this.mc.getSoundHandler());
                         this.actionPerformed(guibutton);
@@ -201,7 +201,7 @@ public abstract class MCH_GuiScoreboard_Base extends W_GuiContainer
             GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
             GL11.glEnable(3008);
             if (i < list.size()) {
-                final GuiPlayerInfo guiplayerinfo = list.get(i);
+                final GuiPlayerInfo guiplayerinfo = (net.minecraft.client.gui.GuiPlayerInfo)list.get(i);
                 final String playerName = guiplayerinfo.name;
                 final ScorePlayerTeam steam = mc.theWorld.getScoreboard().getPlayersTeam(playerName);
                 if (steam != null || team != null) {
