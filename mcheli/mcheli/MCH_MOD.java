@@ -141,6 +141,10 @@ public class MCH_MOD
         MCH_MOD.proxy.registerModels();
         MCH_Lib.Log("Register Sounds", new Object[0]);
         MCH_MOD.proxy.registerSounds();
+        // Make every shipped .lang table (en_US, ja_JP, zh_CN, ru_RU, ...) a
+        // real in-game language instead of only the two hardcoded ones.
+        W_LanguageRegistry.registerBundledLanguages(
+                MCH_MOD.sourcePath + "/assets/" + "mcheli" + "/lang/");
         W_LanguageRegistry.updateLang(MCH_MOD.sourcePath + "/assets/" + "mcheli" + "/lang/");
         MCH_Lib.Log("End load", new Object[0]);
     }

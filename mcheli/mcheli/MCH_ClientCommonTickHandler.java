@@ -187,6 +187,9 @@ public class MCH_ClientCommonTickHandler extends W_TickHandler
     public void onTickPost() {
         if (this.mc.thePlayer != null && this.mc.theWorld != null) {
             MCH_GuiTargetMarker.onClientTick();
+            // Looks for a newer release shortly after joining a world and
+            // periodically afterwards; silent when offline.
+            MCH_UpdateChecker.onClientTick();
         }
     }
     
