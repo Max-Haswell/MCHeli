@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -42,10 +44,16 @@ jobs:
           cp /tmp/report.txt /tmp/build-report.txt 2>/dev/null || true
           cp /tmp/build.log /tmp/build-log.txt 2>/dev/null || true
           exit $rc
-      - uses: actions/upload-artifact@v4
+      # Publish the report as a release asset: release assets live on
+      # github.com (reachable from tooling), unlike run logs/artifacts.
+      - name: Publish build report
         if: always()
-        with:
-          name: build-report
-          path: |
-            /tmp/build-report.txt
-            /tmp/build-log.txt
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=ci-report
+          gh release delete "$tag" --repo "${{ github.repository }}" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$tag" --repo "${{ github.repository }}" \
+            --title "CI build report" --notes "automated" \
+            /tmp/build-report.txt /tmp/build-log.txt 2>&1 | tail -5
