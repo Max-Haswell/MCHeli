@@ -88,9 +88,12 @@ public class MCH_BaseInfo
         int line = 0;
         final MCH_InputFile inFile = new MCH_InputFile();
         final BufferedReader br = null;
-        final File f = new File(info.filePath);
+        // The identity of the source file: an absolute path for an unpacked
+        // folder, or "/assets/mcheli/..." when the mod runs from its jar.
+        final String source = info.filePath;
+        final String fileName = MCH_Assets.fileName(source);
         try {
-            if (inFile.openUTF8(f)) {
+            if (inFile.openUTF8(source)) {
                 info.preReload();
                 String str;
                 while ((str = inFile.br.readLine()) != null) {
@@ -116,10 +119,10 @@ public class MCH_BaseInfo
         }
         catch (Exception e) {
             if (line > 0) {
-                MCH_Lib.Log("### Load failed %s : line=%d", f.getName(), line);
+                MCH_Lib.Log("### Load failed %s : line=%d", fileName, line);
             }
             else {
-                MCH_Lib.Log("### Load failed %s", f.getName());
+                MCH_Lib.Log("### Load failed %s", fileName);
             }
             e.printStackTrace();
         }

@@ -22,29 +22,25 @@ public class MCH_HudManager
         MCH_HudItem.mc = Minecraft.getMinecraft();
         MCH_HudManager.map.clear();
         path = path.replace('\\', '/');
-        final File dir = new File(path);
-        final File[] files = dir.listFiles(new FileFilter() {
-            @Override
-            public boolean accept(final File pathname) {
-                final String s = pathname.getName().toLowerCase();
-                return pathname.isFile() && s.length() >= 5 && s.substring(s.length() - 4).compareTo(".txt") == 0;
-            }
-        });
-        if (files == null || files.length <= 0) {
+        // HUD scripts are listed through MCH_Assets: the mod jar is a normal
+        // installation, and a File() listing inside a jar is always empty.
+        final List files = MCH_Assets.list(path, ".txt");
+        if (files == null || files.isEmpty()) {
+            MCH_Lib.Log("[mcheli] No HUD files found in %s", path);
             return false;
         }
-        for (final File f : files) {
+        for (final Object o : files) {
+            final String source = (String)o;
             final MCH_InputFile inFile = new MCH_InputFile();
             int line = 0;
             Label_0368: {
                 try {
-                    String name = f.getName().toLowerCase();
-                    name = name.substring(0, name.length() - 4);
+                    String name = MCH_Assets.baseName(source, ".txt").toLowerCase();
                     if (MCH_HudManager.map.containsKey(name)) {
                         break Label_0368;
                     }
-                    if (inFile.openUTF8(f)) {
-                        final MCH_Hud info = new MCH_Hud(name, f.getPath());
+                    if (inFile.openUTF8(source)) {
+                        final MCH_Hud info = new MCH_Hud(name, source);
                         String str;
                         while ((str = inFile.br.readLine()) != null) {
                             ++line;
@@ -72,7 +68,7 @@ public class MCH_HudManager
                     e.printStackTrace();
                 }
                 catch (Exception e2) {
-                    MCH_Lib.Log("### HUD file error! %s Line=%d", f.getName(), line);
+                    MCH_Lib.Log("### HUD file error! %s Line=%d", MCH_Assets.fileName(source), line);
                     e2.printStackTrace();
                     throw new RuntimeException(e2);
                 }

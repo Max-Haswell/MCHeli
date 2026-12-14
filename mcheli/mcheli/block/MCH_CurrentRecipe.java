@@ -186,9 +186,10 @@ public class MCH_CurrentRecipe
                 if (itemName.indexOf(":") >= 0) {
                     itemName = itemName.substring(itemName.indexOf(":") + 1);
                 }
-                itemName = "/textures/drafting_table_desc/" + itemName + "#" + i + ".png";
-                final File filePng = new File(MCH_MOD.sourcePath, "/assets/mcheli/" + itemName);
-                if (filePng.exists()) {
+                itemName = "textures/drafting_table_desc/" + itemName + "#" + i + ".png";
+                // The description pages live inside the mod jar as well, so a
+                // plain File() test only worked for an unpacked copy.
+                if (MCH_Assets.exists("/assets/mcheli/" + itemName)) {
                     list.add(new ResourceLocation("mcheli", itemName));
                 }
             }

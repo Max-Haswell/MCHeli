@@ -1,6 +1,6 @@
 DisplayName = Oto Melara 76 mm gun
 AddDisplayName = ja_JP, オート・メラーラ76mm砲
-ItemID = 28601
+ItemID = 28595
 MaxHp = 200
 HideEntity = true
 MinRotationPitch = -83

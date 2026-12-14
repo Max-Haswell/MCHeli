@@ -80,66 +80,43 @@ public class W_LanguageRegistry
      * to be renamed and nothing has to be listed in code.
      */
     public static void registerBundledLanguages(final String langPath) {
-        // Preferred path: the folder next to the mod (works when the jar is
-        // unpacked into mods/mcheli/, which is how this mod ships).
-        final File dir = new File(langPath);
-        final File[] files = dir.isDirectory() ? dir.listFiles() : null;
+        // MCH_Assets lists the folder *or* the contents of the mod jar, so
+        // every shipped table is registered in both installations.
+        final List files = MCH_Assets.list(langPath, ".lang");
         final List<String> locales = new ArrayList<String>();
-        if (files != null) {
-            for (final File f : files) {
-                final String fileName = f.getName();
-                if (!fileName.endsWith(".lang")) {
-                    continue;
-                }
-                final String locale = fileName.substring(0, fileName.length() - 5);
-                if (locale.isEmpty() || locales.contains(locale)) {
-                    continue;
-                }
-                locales.add(locale);
-                try {
-                    loadFromFile(f, locale);
-                    MCH_Lib.Log("[mcheli] Loaded language: " + locale, new Object[0]);
-                }
-                catch (Throwable t) {
-                    MCH_Lib.Log("[mcheli] Failed to load language " + locale + ": " + t,
-                            new Object[0]);
-                }
+        for (final Object o : files) {
+            final String source = (String)o;
+            final String fileName = MCH_Assets.fileName(source);
+            if (!fileName.toLowerCase().endsWith(".lang")) {
+                continue;
+            }
+            final String locale = fileName.substring(0, fileName.length() - 5);
+            if (locale.isEmpty() || locales.contains(locale)) {
+                continue;
+            }
+            locales.add(locale);
+            try {
+                loadFromResource(source, locale);
+                MCH_Lib.Log("[mcheli] Loaded language: " + locale, new Object[0]);
+            }
+            catch (Throwable t) {
+                MCH_Lib.Log("[mcheli] Failed to load language " + locale + ": " + t,
+                        new Object[0]);
             }
         }
-        if (!locales.isEmpty()) {
-            return;
-        }
-        // Fallback: read the tables straight out of the mod archive, so a jar
-        // dropped into mods/ still gets its translations even when the file
-        // system path does not point at an unpacked folder.
-        registerLanguagesFromResource();
-    }
-    
-    private static void registerLanguagesFromResource() {
-        try {
-            for (final String locale : new String[] { "en_US", "ja_JP", "zh_CN", "ru_RU" }) {
-                final InputStream is = W_LanguageRegistry.class.getResourceAsStream(
-                        "/assets/mcheli/lang/" + locale + ".lang");
-                if (is == null) {
-                    continue;
-                }
-                loadFromStream(is, locale);
-                MCH_Lib.Log("[mcheli] Loaded language from jar: " + locale, new Object[0]);
-            }
-        }
-        catch (Throwable t) {
-            MCH_Lib.Log("[mcheli] Failed to load bundled languages: " + t, new Object[0]);
+        if (locales.isEmpty()) {
+            MCH_Lib.Log("[mcheli] No language tables found in " + langPath, new Object[0]);
         }
     }
     
-    private static void loadFromFile(final File file, final String locale) {
-        BufferedInputStream is = null;
+    private static void loadFromResource(final String source, final String locale) {
+        InputStream is = null;
         try {
-            is = new BufferedInputStream(new FileInputStream(file));
+            is = MCH_Assets.openStream(source);
             loadFromStream(is, locale);
         }
         catch (Throwable t) {
-            MCH_Lib.Log("[mcheli] Failed to read " + file + ": " + t, new Object[0]);
+            MCH_Lib.Log("[mcheli] Failed to read " + source + ": " + t, new Object[0]);
         }
         finally {
             closeQuietly(is);

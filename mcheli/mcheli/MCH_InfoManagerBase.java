@@ -15,28 +15,25 @@ public abstract class MCH_InfoManagerBase
     
     public boolean load(String path, final String type) {
         path = path.replace('\\', '/');
-        final File dir = new File(path + type);
-        final File[] files = dir.listFiles(new FileFilter() {
-            @Override
-            public boolean accept(final File pathname) {
-                final String s = pathname.getName().toLowerCase();
-                return pathname.isFile() && s.length() >= 5 && s.substring(s.length() - 4).compareTo(".txt") == 0;
-            }
-        });
-        if (files == null || files.length <= 0) {
+        // The tables are listed through MCH_Assets, so they are found both in
+        // an unpacked folder and inside the mod jar (which is how the mod is
+        // normally installed - a plain File() listing always came back empty).
+        final List files = MCH_Assets.list(path + type, ".txt");
+        if (files == null || files.isEmpty()) {
+            MCH_Lib.Log("[mcheli] No %s found in %s", type, path + type);
             return false;
         }
-        for (final File f : files) {
+        for (final Object o : files) {
+            final String source = (String)o;
             int line = 0;
             final MCH_InputFile inFile = new MCH_InputFile();
             final BufferedReader br = null;
             try {
-                String name = f.getName().toLowerCase();
-                name = name.substring(0, name.length() - 4);
+                String name = MCH_Assets.baseName(source, ".txt").toLowerCase();
                 if (!this.getMap().containsKey(name)) {
-                    if (inFile.openUTF8(f)) {
+                    if (inFile.openUTF8(source)) {
                         final MCH_BaseInfo info = this.newInfo(name);
-                        info.filePath = f.getCanonicalPath();
+                        info.filePath = source;
                         String str;
                         while ((str = inFile.br.readLine()) != null) {
                             ++line;
@@ -58,11 +55,12 @@ public abstract class MCH_InfoManagerBase
                 }
             }
             catch (Exception e) {
+                final String name = MCH_Assets.fileName(source);
                 if (line > 0) {
-                    MCH_Lib.Log("### Load failed %s : line=%d", f.getName(), line);
+                    MCH_Lib.Log("### Load failed %s : line=%d", name, line);
                 }
                 else {
-                    MCH_Lib.Log("### Load failed %s", f.getName());
+                    MCH_Lib.Log("### Load failed %s", name);
                 }
                 e.printStackTrace();
             }

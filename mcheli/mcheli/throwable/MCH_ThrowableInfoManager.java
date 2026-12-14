@@ -19,25 +19,20 @@ public class MCH_ThrowableInfoManager
     
     public static boolean load(String path) {
         path = path.replace('\\', '/');
-        final File dir = new File(path);
-        final File[] files = dir.listFiles(new FileFilter() {
-            @Override
-            public boolean accept(final File pathname) {
-                final String s = pathname.getName().toLowerCase();
-                return pathname.isFile() && s.length() >= 5 && s.substring(s.length() - 4).compareTo(".txt") == 0;
-            }
-        });
-        if (files == null || files.length <= 0) {
+        // Works for an unpacked folder and for the mod jar alike.
+        final List files = MCH_Assets.list(path, ".txt");
+        if (files == null || files.isEmpty()) {
+            MCH_Lib.Log("[mcheli] No throwable files found in %s", path);
             return false;
         }
-        for (final File f : files) {
+        for (final Object o : files) {
+            final String source = (String)o;
             final MCH_InputFile inFile = new MCH_InputFile();
             int line = 0;
             try {
-                String name = f.getName().toLowerCase();
-                name = name.substring(0, name.length() - 4);
+                String name = MCH_Assets.baseName(source, ".txt").toLowerCase();
                 if (!MCH_ThrowableInfoManager.map.containsKey(name)) {
-                    if (inFile.openUTF8(f)) {
+                    if (inFile.openUTF8(source)) {
                         final MCH_ThrowableInfo info = new MCH_ThrowableInfo(name);
                         String str;
                         while ((str = inFile.br.readLine()) != null) {
@@ -58,11 +53,12 @@ public class MCH_ThrowableInfoManager
                 }
             }
             catch (IOException e) {
+                final String fname = MCH_Assets.fileName(source);
                 if (line > 0) {
-                    MCH_Lib.Log("### Load failed %s : line=%d", new Object[] { f.getName(), line });
+                    MCH_Lib.Log("### Load failed %s : line=%d", new Object[] { fname, line });
                 }
                 else {
-                    MCH_Lib.Log("### Load failed %s", new Object[] { f.getName() });
+                    MCH_Lib.Log("### Load failed %s", new Object[] { fname });
                 }
                 e.printStackTrace();
             }

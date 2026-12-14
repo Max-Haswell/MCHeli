@@ -1,6 +1,6 @@
 DisplayName = T-84 OplotM
 AddDisplayName = ja_JP, T-84 オプロートM
-ItemID = 30100
+ItemID = 28598
 MaxHp = 300
 Speed = 0.65
 Sound = mbt_run

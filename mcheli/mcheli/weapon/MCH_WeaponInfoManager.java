@@ -37,25 +37,24 @@ public class MCH_WeaponInfoManager
     public static boolean load(String path) {
         MCH_WeaponInfoManager.lastPath = path;
         path = path.replace('\\', '/');
-        final File dir = new File(path);
-        final File[] files = dir.listFiles(new FileFilter() {
-            @Override
-            public boolean accept(final File pathname) {
-                final String s = pathname.getName().toLowerCase();
-                return pathname.isFile() && s.length() >= 5 && s.substring(s.length() - 4).compareTo(".txt") == 0;
-            }
-        });
-        if (files == null || files.length <= 0) {
+        // Read from the unpacked folder or from inside the mod jar; a plain
+        // File listing of a path inside a jar always comes back empty, which
+        // is why no weapon was known and every aircraft failed to register.
+        final List files = MCH_Assets.list(path, ".txt");
+        if (files == null || files.isEmpty()) {
+            MCH_Lib.Log("[mcheli] No weapon files found in %s", path);
             return false;
         }
-        for (final File f : files) {
+        for (final Object o : files) {
+            final String source = (String)o;
             BufferedReader br = null;
             int line = 0;
             try {
-                String name = f.getName().toLowerCase();
-                name = name.substring(0, name.length() - 4);
-                if (MCH_WeaponInfoManager.map.containsKey(name)) {}
-                br = new BufferedReader(new FileReader(f));
+                String name = MCH_Assets.baseName(source, ".txt").toLowerCase();
+                if (MCH_WeaponInfoManager.map.containsKey(name)) {
+                    continue;
+                }
+                br = new BufferedReader(new InputStreamReader(MCH_Assets.openStream(source), "UTF-8"));
                 final MCH_WeaponInfo info = new MCH_WeaponInfo(name);
                 String str;
                 while ((str = br.readLine()) != null) {
@@ -74,11 +73,12 @@ public class MCH_WeaponInfoManager
                 MCH_WeaponInfoManager.map.put(name, info);
             }
             catch (IOException e) {
+                final String fname = MCH_Assets.fileName(source);
                 if (line > 0) {
-                    MCH_Lib.Log("### Load failed %s : line=%d", new Object[] { f.getName(), line });
+                    MCH_Lib.Log("### Load failed %s : line=%d", new Object[] { fname, line });
                 }
                 else {
-                    MCH_Lib.Log("### Load failed %s", new Object[] { f.getName() });
+                    MCH_Lib.Log("### Load failed %s", new Object[] { fname });
                 }
                 e.printStackTrace();
             }
@@ -90,7 +90,6 @@ public class MCH_WeaponInfoManager
                 }
                 catch (Exception ex) {}
             }
-            Label_0372:;
         }
         MCH_Lib.Log("[mcheli] Read %d weapons", new Object[] { MCH_WeaponInfoManager.map.size() });
         return MCH_WeaponInfoManager.map.size() > 0;

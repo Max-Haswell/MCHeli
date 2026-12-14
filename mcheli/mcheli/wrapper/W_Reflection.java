@@ -14,16 +14,43 @@ import net.minecraft.entity.*;
 import net.minecraft.util.*;
 import net.minecraft.server.*;
 import net.minecraft.network.*;
+import mcheli.*;
 import java.util.*;
 
 public class W_Reflection
 {
+    /**
+     * True once the reflective lookup has failed: the answer cannot change at
+     * runtime, so a failure is reported once instead of every rendered frame
+     * (the old code printed a stack trace for every living entity, which
+     * flooded the client log with NoSuchFieldException: renderManager).
+     */
+    private static boolean renderManagerUnavailable;
+
     public static RenderManager getRenderManager(final Render render) {
-        try {
-            return (RenderManager)ObfuscationReflectionHelper.getPrivateValue((Class)Render.class, (Object)render, new String[] { "renderManager", "renderManager" });
+        // 1.7.10 exposes the render manager as a public static field, so the
+        // normal code path needs no reflection at all (and, unlike reflection,
+        // it keeps working after reobfuscation).
+        final RenderManager instance = RenderManager.instance;
+        if (instance != null) {
+            return instance;
         }
-        catch (Exception e) {
-            e.printStackTrace();
+        if (render == null || renderManagerUnavailable) {
+            return null;
+        }
+        try {
+            // Fallback: Render#renderManager, a private instance field. In a
+            // release build the field is reobfuscated, so only its SRG name is
+            // reachable; the old code passed the MCP name twice, which could
+            // never succeed.
+            return (RenderManager)ObfuscationReflectionHelper.getPrivateValue(
+                    (Class)Render.class, (Object)render,
+                    new String[] { "renderManager", "field_76990_c" });
+        }
+        catch (Throwable t) {
+            renderManagerUnavailable = true;
+            MCH_Lib.Log("[mcheli] Render#renderManager is not accessible; "
+                    + "texture replacement while riding is disabled (" + t + ")", new Object[0]);
             return null;
         }
     }

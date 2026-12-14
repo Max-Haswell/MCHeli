@@ -1,6 +1,6 @@
 ﻿DisplayName = Skyline GT-R BNR32
 AddDisplayName = ja_JP, スカイラインGT-R BNR32
-ItemID = 28745
+ItemID = 28597
 MaxHp = 120
 ThrottleUpDown = 10.0
 Speed = 0.8

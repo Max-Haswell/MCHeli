@@ -9,9 +9,23 @@ import java.util.*;
 
 public class MCH_SoundsJson
 {
+    /**
+     * Regenerates sounds.json for an *unpacked* copy of the mod (a development
+     * setup, or a jar the user unpacked into mods/mcheli/).
+     *
+     * The shipped jar already contains assets/mcheli/sounds.json, so nothing
+     * has to be written there: the old code always tried to create
+     * ".../MCHeli-vX.jar/assets/mcheli/sounds.json", which cannot work and
+     * produced the FileNotFoundException seen in the client log. A normal
+     * installation is therefore skipped silently.
+     */
     public static boolean update(String path) {
         boolean result = true;
         path = path.replace('\\', '/');
+        if (MCH_Assets.isArchive()) {
+            // Resources inside a jar are read-only; the file is already shipped.
+            return false;
+        }
         final File dir = new File(path + "sounds");
         final File[] files = dir.listFiles(new FileFilter() {
             @Override
@@ -63,18 +77,15 @@ public class MCH_SoundsJson
         }
         catch (IOException e) {
             result = false;
-            e.printStackTrace();
+            MCH_Lib.DbgLog(true, "sounds.json not updated: " + e, new Object[0]);
         }
         finally {
             if (pw != null) {
                 pw.close();
             }
         }
-        if (result) {
+        if (cnt > 0) {
             MCH_Lib.Log("Update sounds.json. %d sounds", new Object[] { cnt });
-        }
-        else {
-            MCH_Lib.Log("Failed sounds.json update! %d sounds", new Object[] { cnt });
         }
         return result;
     }

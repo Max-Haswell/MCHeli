@@ -1,6 +1,6 @@
 DisplayName = F-4A PhantomII
 AddDisplayName = ja_JP, F-4A ファントムⅡ
-ItemID = 28734
+ItemID = 28596
 MaxHp = 200
 EnableNightVision = true
 EnableEntityRadar = true

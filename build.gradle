@@ -61,6 +61,10 @@ sourceSets {
         resources {
             srcDirs = ['mcheli']
             include 'mcmod.info'
+            // FML registers a mod jar as a resource pack only when it carries a
+            // pack.mcmeta; without it the mod's own assets (models, sounds,
+            // textures) are not visible to the resource manager.
+            include 'pack.mcmeta'
             include 'assets/**'
             include 'readme.txt'
             include 'readme_mcheli_cfg.txt'

@@ -15,6 +15,9 @@ import java.util.*;
 @SideOnly(Side.CLIENT)
 public class MCH_ModelManager extends W_ModelBase
 {
+    /** Model formats the mod ships, in the order they are tried. */
+    private static final String[] MODEL_EXTENSIONS = { ".mqo", ".obj", ".tcn" };
+
     private static MCH_ModelManager instance;
     private static HashMap<String, IModelCustom> map;
     private static ModelRenderer defaultModel;
@@ -51,24 +54,51 @@ public class MCH_ModelManager extends W_ModelBase
         }
         IModelCustom model = null;
         try {
-            String filePathMqo = "/assets/mcheli/models/" + name + ".mqo";
-            String filePathObj = "/assets/mcheli/models/" + name + ".obj";
-            String filePathTcn = "/assets/mcheli/models/" + name + ".tcn";
-            if (new File(MCH_MOD.sourcePath + filePathMqo).exists()) {
-                filePathMqo = W_ResourcePath.getModelPath() + "models/" + name + ".mqo";
-                model = W_ModelBase.loadModel(filePathMqo);
+            // The model may live in an unpacked folder, inside the mod jar or
+            // on the development classpath; new File(sourcePath + ...) only
+            // ever sees the first case, which is why a normal installation had
+            // no models at all.
+            final String base = "/assets/mcheli/models/" + name;
+            String chosen = null;
+            for (int i = 0; i < MCH_ModelManager.MODEL_EXTENSIONS.length; ++i) {
+                final String candidate = base + MCH_ModelManager.MODEL_EXTENSIONS[i];
+                if (MCH_Assets.exists(candidate)) {
+                    chosen = candidate;
+                    break;
+                }
             }
-            else if (new File(MCH_MOD.sourcePath + filePathObj).exists()) {
-                filePathObj = W_ResourcePath.getModelPath() + "models/" + name + ".obj";
-                model = W_ModelBase.loadModel(filePathObj);
+            if (chosen != null) {
+                final String relative = W_ResourcePath.getModelPath()
+                        + chosen.substring("/assets/mcheli/".length());
+                java.io.InputStream stream = null;
+                try {
+                    // Read the file directly: model registration happens during
+                    // pre-initialisation, when the client resource manager has
+                    // not loaded any resource pack yet.
+                    stream = MCH_Assets.openStream(chosen);
+                    model = W_ModelBase.loadModel(relative, stream);
+                }
+                finally {
+                    if (stream != null) {
+                        try {
+                            stream.close();
+                        }
+                        catch (Exception ignored) {
+                        }
+                    }
+                }
+                if (model == null) {
+                    // Unsupported format for the direct reader (.tcn or
+                    // anything AdvancedModelLoader knows): let Forge handle it.
+                    model = W_ModelBase.loadModel(relative);
+                }
             }
-            else if (new File(MCH_MOD.sourcePath + filePathTcn).exists()) {
-                filePathTcn = W_ResourcePath.getModelPath() + "models/" + name + ".tcn";
-                model = W_ModelBase.loadModel(filePathTcn);
+            else {
+                MCH_Lib.DbgLog(true, "[mcheli] Model not found: " + name, new Object[0]);
             }
         }
         catch (Exception e) {
-            e.printStackTrace();
+            MCH_Lib.Log("[mcheli] Cannot load model %s: %s", name, e);
             model = null;
         }
         if (model != null) {

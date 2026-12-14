@@ -21,11 +21,12 @@ public class MCH_InputFile
         this.file = new File(path);
         final String filePath = this.file.getAbsolutePath();
         try {
-            this.br = new BufferedReader(new FileReader(this.file));
+            // MCH_Assets reads from the unpacked folder, from inside the mod jar
+            // or from the classpath, so this works for a normal installation.
+            this.br = new BufferedReader(new InputStreamReader(MCH_Assets.openStream(path)));
         }
-        catch (FileNotFoundException e) {
+        catch (Exception e) {
             MCH_Lib.DbgLog(true, "FILE open failed MCH_InputFile.open:" + filePath, new Object[0]);
-            e.printStackTrace();
             return false;
         }
         return true;
@@ -39,10 +40,12 @@ public class MCH_InputFile
         this.close();
         this.file = new File(path);
         try {
-            this.br = new BufferedReader(new InputStreamReader(new FileInputStream(this.file), "UTF-8"));
+            this.br = new BufferedReader(new InputStreamReader(MCH_Assets.openStream(path), "UTF-8"));
         }
         catch (Exception e) {
-            e.printStackTrace();
+            // A missing resource is a normal situation for an optional file;
+            // spamming a stack trace for it only hides real errors.
+            MCH_Lib.DbgLog(true, "FILE open failed MCH_InputFile.openUTF8:" + path, new Object[0]);
             return false;
         }
         return true;

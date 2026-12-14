@@ -33,6 +33,31 @@ public abstract class W_ModelBase extends ModelBase
         return AdvancedModelLoader.loadModel(resource);
     }
     
+    /**
+     * Parses a model straight from a stream.
+     *
+     * Models are registered during pre-initialisation, at which point the
+     * client resource manager has not loaded any pack yet, so going through
+     * ResourceLocation/getResource() always failed there. Reading the file
+     * directly (from the jar, an unpacked folder or the classpath) removes
+     * that dependency - the geometry only needs to be in memory by the time
+     * something is rendered.
+     */
+    public static IModelCustom loadModel(final String name, final java.io.InputStream stream)
+            throws IllegalArgumentException, ModelFormatException {
+        if (name == null || stream == null) {
+            return null;
+        }
+        final String lower = name.toLowerCase();
+        if (lower.endsWith(".mqo")) {
+            return (IModelCustom)new W_MetasequoiaObject(name, stream);
+        }
+        if (lower.endsWith(".obj")) {
+            return (IModelCustom)new W_WavefrontObject(name, stream);
+        }
+        return null;
+    }
+
     static {
         W_ModelBase.objLoader = (IModelCustomLoader)new W_ObjModelLoader();
         W_ModelBase.mqoLoader = (IModelCustomLoader)new W_MqoModelLoader();
