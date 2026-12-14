@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
 
+# Two pushes in quick succession must not race over the same release/tag.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,33 +48,90 @@ jobs:
           fi
           exit $rc
 
-      - name: Show jar
-        if: success()
+      # The production jar is the reobfuscated one (SRG names, ready for the
+      # "mods" folder); dev/sources jars are development helpers only.
+      - name: Collect release jar
         shell: bash
         run: |
-          ls -la build/libs/
-          for j in build/libs/*.jar; do
-            echo "--- $j"
-            unzip -l "$j" | tail -3
-            echo "mcmod.info: $(unzip -l "$j" | grep -c ' mcmod.info$')"
-            echo "MCH_MOD.class: $(unzip -l "$j" | grep -c 'mcheli/MCH_MOD.class')"
-            echo "classes: $(unzip -l "$j" | grep -c '\.class$')"
-            unzip -p "$j" mcmod.info 2>/dev/null | head -12
-            unzip -l "$j" | awk '{print $4}' | grep -c 'assets/mcheli/'
-          done > /tmp/jars.txt 2>&1 || true
-          python3 - << 'PYEOF'
-          import base64, gzip
-          body = open('/tmp/jars.txt', errors='ignore').read()
-          b64 = base64.b64encode(gzip.compress(body.encode())).decode()
-          print('::error::len=%d' % len(b64))
-          for n, off in enumerate(range(0, len(b64), 5000)):
-              if n > 8:
-                  break
-              print('::error::JAR%d:%s' % (n, b64[off:off + 5000]))
-          PYEOF
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+          mkdir -p dist
+          cp "build/libs/mcheli-${version}.jar" "dist/mcheli-${version}.jar"
+          ls -la dist/
+          unzip -l "dist/mcheli-${version}.jar" | grep -E ' mcmod.info$|mcheli/MCH_MOD.class'
 
       - uses: actions/upload-artifact@v4
-        if: success()
         with:
-          name: mcheli-jar
-          path: build/libs/*.jar
+          name: mcheli-release-jar
+          path: dist/*.jar
+          if-no-files-found: error
+
+  # Publishes a real GitHub release (published, NOT a prerelease, marked as
+  # latest) for every push to the repository branches, including our topic
+  # branch. The tag follows gradle.properties:mod_version, so a new build of
+  # the same version replaces the existing release instead of piling up
+  # prereleases.
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: mcheli-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mcheli-release-jar
+          path: dist
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+          tag="v${version}"
+          jar="dist/mcheli-${version}.jar"
+          short=$(git rev-parse --short "$SHA")
+          branch="${GITHUB_REF_NAME}"
+
+          # Release notes: title, build metadata and the commits in this build.
+          {
+            echo "MCHeli ${version} for Minecraft 1.7.10 (Forge 10.13.2.1230)."
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Branch | \`${branch}\` |"
+            echo "| Commit | \`${short}\` |"
+            echo "| Build | [run](${RUN_URL}) |"
+            echo "| Jar | \`mcheli-${version}.jar\` (reobfuscated, drop into \`mods/\`) |"
+            echo
+            echo "### Changes"
+            echo
+            git log --no-merges --pretty='- %s (`%h`)' -n 20 "$SHA"
+          } > /tmp/notes.md
+
+          # Keep one release per mod version: drop the previous one (and its
+          # tag) so the release always points at the freshest commit.
+          gh release delete "$tag" --repo "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true
+
+          gh release create "$tag" "$jar" \
+            --repo "$REPO" \
+            --target "$SHA" \
+            --title "MCHeli ${version}" \
+            --notes-file /tmp/notes.md \
+            --draft=false \
+            --prerelease=false \
+            --latest
+
+          gh release view "$tag" --repo "$REPO" --json tagName,isDraft,isPrerelease,isLatest,url \
+            --jq '"tag=\(.tagName) draft=\(.isDraft) prerelease=\(.isPrerelease) latest=\(.isLatest) \(.url)"'
