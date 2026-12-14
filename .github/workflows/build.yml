@@ -181,8 +181,10 @@ jobs:
 
           # ---------------------------------------------------------------
           # Release notes (Russian):
-          #   ## Внесённые изменения -> table: # | Описание изменений | Коммит
-          #   ## Установка          -> numbered install steps
+          #   ### Внесённые изменения -> table: # | Описание изменений | Коммит
+          #   ### Установка          -> numbered install steps
+          # Headings are h3 on purpose: GitHub draws a bottom border under h1/h2,
+          # which showed up as unwanted horizontal rules in the release notes.
           # ---------------------------------------------------------------
           python3 - "$SHA" "$tag" "$jar" > /tmp/notes.md << 'PYEOF'
           import re
@@ -287,7 +289,7 @@ jobs:
           mcver = '1.7.10'
           forgever = '10.13.4.1614'
 
-          lines = ['## Внесённые изменения', '']
+          lines = ['### Внесённые изменения', '']
           if commits:
               lines += ['| # | Описание изменений | Коммит |',
                         '|---|---------------------|--------|']
@@ -296,7 +298,7 @@ jobs:
           else:
               lines.append('_В этой сборке нет изменений кода._')
 
-          lines += ['', '---', '', '## Установка', '',
+          lines += ['', '### Установка', '',
                     '1. Установите Minecraft %s и совместимый Forge (сборка проверена на Forge %s).'
                     % (mcver, forgever),
                     '2. Поместите `%s` в папку `mods`.' % name,
