@@ -28,8 +28,18 @@ public class W_Item extends Item
         return item.setTextureName(name);
     }
 
-    public static Item setMaxDamageOf(final Item item, final int damage) {
+    /**
+     * Item#setMaxDamage(int) and Item#getMaxDamage() are protected in 1.7.10.
+     * These helpers are only a convenience for the mod's own item classes,
+     * which already inherit the protected setter - external callers use the
+     * (public) getter through {@link #getMaxDamageOf(Item)}.
+     */
+    public static Item setMaxDamageOf(final W_Item item, final int damage) {
         return item.setMaxDamage(damage);
+    }
+
+    public static int getMaxDamageOf(final Item item) {
+        return item.getMaxDamage();
     }
 
     public static Item setMaxStackSizeOf(final Item item, final int size) {
