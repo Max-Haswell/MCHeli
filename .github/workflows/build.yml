@@ -98,6 +98,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
+          exec 2> >(tee /tmp/rel.err >&2)
           version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
           tag="v${version}"
           jar="dist/mcheli-${version}.jar"
@@ -133,5 +134,14 @@ jobs:
             --prerelease=false \
             --latest
 
-          gh release view "$tag" --repo "$REPO" --json tagName,isDraft,isPrerelease,isLatest,url \
-            --jq '"tag=\(.tagName) draft=\(.isDraft) prerelease=\(.isPrerelease) latest=\(.isLatest) \(.url)"'
+          gh release view "$tag" --repo "$REPO" --json tagName,isDraft,isPrerelease,url \
+            --jq '"tag=\(.tagName) draft=\(.isDraft) prerelease=\(.isPrerelease) \(.url)"'
+
+      - name: Show release error
+        if: failure()
+        shell: bash
+        run: |
+          echo "---- stderr ----"
+          cat /tmp/rel.err 2>/dev/null | head -40
+          echo "---- releases ----"
+          gh release list --repo "${{ github.repository }}" --limit 5 || true
