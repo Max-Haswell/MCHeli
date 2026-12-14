@@ -121,6 +121,23 @@ jobs:
           unzip -p "dist/MCHeli-v${version}.jar" assets/mcheli/lang/ru_RU.lang | head -5
           unzip -p "dist/MCHeli-v${version}.jar" assets/mcheli/lang/ru_RU.lang | iconv -f UTF-8 -t UTF-8 > /dev/null
 
+          # The game only exposes the mod's own assets as a resource pack when
+          # pack.mcmeta is present, and sounds.json is what registers the mod's
+          # sound events. Without these the models/textures/sounds are invisible
+          # even though the files themselves are in the jar.
+          unzip -l "dist/MCHeli-v${version}.jar" | grep -E ' pack\.mcmeta$'
+          unzip -l "dist/MCHeli-v${version}.jar" | grep -E ' assets/mcheli/sounds\.json$'
+          unzip -p "dist/MCHeli-v${version}.jar" assets/mcheli/sounds.json | python3 -c 'import json,sys; d=json.load(sys.stdin); print("sounds.json entries:", len(d))'
+
+          # The data tables the mod parses at runtime have to be packaged too,
+          # otherwise no aircraft/weapon is registered and nothing shows up in
+          # NEI or the creative tabs.
+          for d in helicopters planes tanks vehicles weapons throwable hud; do
+            n=$(unzip -l "dist/MCHeli-v${version}.jar" | grep -cE " assets/mcheli/${d}/[^/]+\.txt$")
+            echo "${d}: ${n} tables"
+            unzip -l "dist/MCHeli-v${version}.jar" | grep -E " assets/mcheli/${d}/[^/]+\.txt$"
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: mcheli-release-jar
