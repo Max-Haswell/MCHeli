@@ -144,13 +144,17 @@ public class MCH_EntityVehicle extends MCH_EntityAircraft
     }
     
     public boolean useCurrentWeapon(final MCH_WeaponParam prm) {
-        if (prm.user != null) {
-            final MCH_WeaponSet currentWs = this.getCurrentWeapon(prm.user);
-            if (currentWs != null) {
-                final MCH_AircraftInfo.Weapon w = this.getAcInfo().getWeaponByName(currentWs.getInfo().name);
-                if (w != null && w.maxYaw != 0.0f && w.minYaw != 0.0f) {
-                    return super.useCurrentWeapon(prm);
-                }
+        if (prm == null || prm.user == null) {
+            // Every caller passes a user, but the rest of this method reads
+            // prm.user.rotationPitch unconditionally, so a null user would
+            // throw instead of just failing to fire.
+            return (prm != null) && super.useCurrentWeapon(prm);
+        }
+        final MCH_WeaponSet currentWs = this.getCurrentWeapon(prm.user);
+        if (currentWs != null && currentWs.getInfo() != null && this.getAcInfo() != null) {
+            final MCH_AircraftInfo.Weapon w = this.getAcInfo().getWeaponByName(currentWs.getInfo().name);
+            if (w != null && w.maxYaw != 0.0f && w.minYaw != 0.0f) {
+                return super.useCurrentWeapon(prm);
             }
         }
         final float breforeUseWeaponPitch = this.rotationPitch;

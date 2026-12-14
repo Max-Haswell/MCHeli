@@ -961,7 +961,13 @@ public abstract class MCH_RenderAircraft extends W_Render
         if (W_Entity.isEqual((Entity)ac, entity)) {
             return;
         }
-        final MCH_WeaponGuidanceSystem gs = ac.getCurrentWeapon(player).getCurrentWeapon().getGuidanceSystem();
+        // getCurrentWeapon() returns the dummy set when the seat has no weapon
+        // selected, and getCurrentWeapon() on the set can be null if its weapon
+        // list was empty. This runs for every entity in view, so the chain is
+        // checked step by step instead of dereferenced in one expression.
+        final MCH_WeaponSet currentWs = ac.getCurrentWeapon(player);
+        final MCH_WeaponBase currentWeapon = (currentWs != null) ? currentWs.getCurrentWeapon() : null;
+        final MCH_WeaponGuidanceSystem gs = (currentWeapon != null) ? currentWeapon.getGuidanceSystem() : null;
         if (gs == null || !gs.canLockEntity(entity)) {
             return;
         }

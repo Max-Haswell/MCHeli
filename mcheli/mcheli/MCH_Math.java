@@ -86,7 +86,12 @@ public class MCH_Math
         final float zx = m.m20;
         final float zy = m.m21;
         final float zz = m.m22;
-        float b = (float)(-Math.asin(zy));
+        // The matrix is built from accumulated floats: after a few rotations
+        // m21 can drift a hair past +-1, and Math.asin then returns NaN, which
+        // used to poison all three angles. The sibling asin() below already
+        // clamps its argument; this one did not.
+        final float asinArg = (zy > 1.0f) ? 1.0f : ((zy < -1.0f) ? -1.0f : zy);
+        float b = (float)(-Math.asin(asinArg));
         final float cosB = Cos(b);
         float c;
         float a;

@@ -139,7 +139,8 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
             }
             MCH_ClientLightWeaponTickHandler.gs.setWorld(player.worldObj);
             MCH_ClientLightWeaponTickHandler.gs.lockRange = MCH_ClientLightWeaponTickHandler.lockRange;
-            if (player.getItemInUseDuration() > 10) {
+            if (player.getItemInUseDuration() > 10 && MCH_ClientLightWeaponTickHandler.weapon.getInfo() != null
+                    && MCH_ClientLightWeaponTickHandler.weapon.getInfo().zoom.length > 0) {
                 MCH_ClientLightWeaponTickHandler.selectedZoom %= MCH_ClientLightWeaponTickHandler.weapon.getInfo().zoom.length;
                 W_Reflection.setCameraZoom(MCH_ClientLightWeaponTickHandler.weapon.getInfo().zoom[MCH_ClientLightWeaponTickHandler.selectedZoom]);
             }
@@ -257,7 +258,9 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
                 playSoundNG();
             }
         }
-        if (this.KeyZoom.isKeyDown()) {
+        if (this.KeyZoom.isKeyDown() && MCH_ClientLightWeaponTickHandler.weapon != null
+                && MCH_ClientLightWeaponTickHandler.weapon.getInfo() != null
+                && MCH_ClientLightWeaponTickHandler.weapon.getInfo().zoom.length > 0) {
             final int prevZoom = MCH_ClientLightWeaponTickHandler.selectedZoom;
             MCH_ClientLightWeaponTickHandler.selectedZoom = (MCH_ClientLightWeaponTickHandler.selectedZoom + 1) % MCH_ClientLightWeaponTickHandler.weapon.getInfo().zoom.length;
             if (prevZoom != MCH_ClientLightWeaponTickHandler.selectedZoom) {
