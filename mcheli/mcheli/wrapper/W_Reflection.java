@@ -26,6 +26,32 @@ public class W_Reflection
      * flooded the client log with NoSuchFieldException: renderManager).
      */
     private static boolean renderManagerUnavailable;
+    private static boolean entityRendererFieldsReported;
+    private static boolean boundingBoxFieldReported;
+
+    /**
+     * EntityRenderer keeps its camera state in private fields. In a release
+     * build they only exist under their SRG names, so both spellings are
+     * passed: the MCP one (development) and the SRG one (production).
+     */
+    private static final String[] F_THIRD_PERSON_DISTANCE = { "thirdPersonDistance", "field_78490_B" };
+    private static final String[] F_CAM_ROLL = { "camRoll", "field_78495_O" };
+    private static final String[] F_PREV_CAM_ROLL = { "prevCamRoll", "field_78505_P" };
+    private static final String[] F_CAMERA_ZOOM = { "cameraZoom", "field_78503_V" };
+
+    /**
+     * These setters run several times per tick, so a failure used to print a
+     * stack trace hundreds of times (the log had 741 copies of
+     * "NoSuchFieldException: cameraZoom"). It is reported once instead.
+     */
+    private static void reportCameraFieldFailure(final Exception e) {
+        if (entityRendererFieldsReported) {
+            return;
+        }
+        entityRendererFieldsReported = true;
+        MCH_Lib.Log("[mcheli] Camera fields of EntityRenderer are not accessible; "
+                + "zoom and roll effects while riding are disabled (" + e + ")");
+    }
 
     public static RenderManager getRenderManager(final Render render) {
         // 1.7.10 exposes the render manager as a public static field, so the
@@ -50,7 +76,7 @@ public class W_Reflection
         catch (Throwable t) {
             renderManagerUnavailable = true;
             MCH_Lib.Log("[mcheli] Render#renderManager is not accessible; "
-                    + "texture replacement while riding is disabled (" + t + ")", new Object[0]);
+                    + "texture replacement while riding is disabled (" + t + ")");
             return null;
         }
     }
@@ -65,20 +91,20 @@ public class W_Reflection
         }
         try {
             final Minecraft mc = Minecraft.getMinecraft();
-            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, (Object)dist, new String[] { "thirdPersonDistance", "thirdPersonDistance" });
+            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, (Object)dist, W_Reflection.F_THIRD_PERSON_DISTANCE);
         }
         catch (Exception e2) {
-            e2.printStackTrace();
+            reportCameraFieldFailure(e2);
         }
     }
     
     public static float getThirdPersonDistance() {
         try {
             final Minecraft mc = Minecraft.getMinecraft();
-            return (float)ObfuscationReflectionHelper.getPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, new String[] { "thirdPersonDistance", "thirdPersonDistance" });
+            return (float)ObfuscationReflectionHelper.getPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, W_Reflection.F_THIRD_PERSON_DISTANCE);
         }
         catch (Exception e3) {
-            e3.printStackTrace();
+            reportCameraFieldFailure(e3);
             return 4.0f;
         }
     }
@@ -87,21 +113,21 @@ public class W_Reflection
         try {
             roll = MathHelper.wrapAngleTo180_float(roll);
             final Minecraft mc = Minecraft.getMinecraft();
-            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, (Object)roll, new String[] { "camRoll", "camRoll" });
-            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, (Object)roll, new String[] { "prevCamRoll", "prevCamRoll" });
+            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, (Object)roll, W_Reflection.F_CAM_ROLL);
+            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, (Object)roll, W_Reflection.F_PREV_CAM_ROLL);
         }
         catch (Exception e4) {
-            e4.printStackTrace();
+            reportCameraFieldFailure(e4);
         }
     }
     
     public static float getPrevCameraRoll() {
         try {
             final Minecraft mc = Minecraft.getMinecraft();
-            return (float)ObfuscationReflectionHelper.getPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, new String[] { "prevCamRoll", "prevCamRoll" });
+            return (float)ObfuscationReflectionHelper.getPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, W_Reflection.F_PREV_CAM_ROLL);
         }
         catch (Exception e5) {
-            e5.printStackTrace();
+            reportCameraFieldFailure(e5);
             return 0.0f;
         }
     }
@@ -113,10 +139,10 @@ public class W_Reflection
     public static void setCameraZoom(final float zoom) {
         try {
             final Minecraft mc = Minecraft.getMinecraft();
-            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, (Object)zoom, new String[] { "cameraZoom", "cameraZoom" });
+            ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, (Object)zoom, W_Reflection.F_CAMERA_ZOOM);
         }
         catch (Exception e6) {
-            e6.printStackTrace();
+            reportCameraFieldFailure(e6);
         }
     }
     
@@ -172,15 +198,29 @@ public class W_Reflection
         }
     }
     
+    /**
+     * Entity#boundingBox is final in 1.7.10, so the aircraft has to replace it
+     * reflectively. The old code passed the MCP name twice, which is useless:
+     * in a release build the field only exists under its SRG name, and that
+     * made every aircraft construction print "NoSuchFieldException:
+     * boundingBox". Both spellings are passed now and ObfuscationReflectionHelper
+     * maps them onto whatever the running game actually calls the field.
+     */
     public static void setBoundingBox(final Entity entity, final AxisAlignedBB bb) {
-        try {
-            ObfuscationReflectionHelper.setPrivateValue((Class)Entity.class, (Object)entity, (Object)bb, new String[] { "boundingBox", "boundingBox" });
+        if (entity == null || bb == null) {
+            return;
         }
-        catch (Exception e12) {
-            e12.printStackTrace();
+        try {
+            ObfuscationReflectionHelper.setPrivateValue((Class)Entity.class, (Object)entity, (Object)bb, new String[] { "boundingBox", "field_70121_D" });
+        }
+        catch (Exception e) {
+            if (!boundingBoxFieldReported) {
+                boundingBoxFieldReported = true;
+                MCH_Lib.Log("[mcheli] Entity#boundingBox is not writable, custom aircraft hitboxes are disabled (" + e + ")");
+            }
         }
     }
-    
+
     public static List getNetworkManagers() {
         try {
             final List list = (List)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkSystem.class, (Object)MinecraftServer.getServer().getNetworkSystem(), new String[] { "networkManagers", "networkManagers" });
