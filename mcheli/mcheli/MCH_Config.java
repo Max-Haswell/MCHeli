@@ -266,7 +266,6 @@ public class MCH_Config
         MCH_Config.AutoThrottleDownPlane = new MCH_ConfigPrm("AutoThrottleDownPlane", false);
         MCH_Config.AutoThrottleDownTank = new MCH_ConfigPrm("AutoThrottleDownTank", false);
         MCH_Config.DisableItemRender = new MCH_ConfigPrm("DisableItemRender", 1);
-        MCH_Config.DisableItemRender.desc = ";DisableItemRender = 0 ~ 3 (1 = Recommended)";
         MCH_Config.RenderDistanceWeight = new MCH_ConfigPrm("RenderDistanceWeight", 10.0);
         MCH_Config.MobRenderDistanceWeight = new MCH_ConfigPrm("MobRenderDistanceWeight", 1.0);
         MCH_Config.CreativeTabIcon = new MCH_ConfigPrm("CreativeTabIconItem", "fuel");
@@ -279,7 +278,6 @@ public class MCH_Config
         MCH_Config.InfinityAmmo = new MCH_ConfigPrm("InfinityAmmo", false);
         MCH_Config.InfinityFuel = new MCH_ConfigPrm("InfinityFuel", false);
         MCH_Config.HitMarkColor = new MCH_ConfigPrm("HitMarkColor", "255, 255, 0, 0");
-        MCH_Config.HitMarkColor.desc = ";HitMarkColor = Alpha, Red, Green, Blue";
         MCH_Config.SmoothShading = new MCH_ConfigPrm("SmoothShading", true);
         MCH_Config.BulletBreakableBlock = new MCH_ConfigPrm("BulletBreakableBlocks", "glass_pane, stained_glass_pane, tallgrass, double_plant, yellow_flower, red_flower, vine, wheat, reeds, waterlily");
         MCH_Config.BulletBreakableBlock.validVer = "0.10.4";
@@ -294,7 +292,6 @@ public class MCH_Config
         MCH_Config.MouseControlStickModeHeli = new MCH_ConfigPrm("MouseControlStickModeHeli", false);
         MCH_Config.MouseControlStickModePlane = new MCH_ConfigPrm("MouseControlStickModePlane", false);
         MCH_Config.MouseControlFlightSimMode = new MCH_ConfigPrm("MouseControlFlightSimMode", false);
-        MCH_Config.MouseControlFlightSimMode.desc = ";MouseControlFlightSimMode = true ( Yaw:key, Roll=mouse )";
         MCH_Config.SwitchWeaponWithMouseWheel = new MCH_ConfigPrm("SwitchWeaponWithMouseWheel", true);
         MCH_Config.AllHeliSpeed = new MCH_ConfigPrm("AllHeliSpeed", 1.0);
         MCH_Config.AllPlaneSpeed = new MCH_ConfigPrm("AllPlaneSpeed", 1.0);
@@ -359,7 +356,7 @@ public class MCH_Config
         MCH_Config.ItemID_StingerMissile = new MCH_ConfigPrm("ItemID_StingerMissile", 28901);
         MCH_Config.BlockID_DraftingTableOFF = new MCH_ConfigPrm("BlockID_DraftingTable", 3450);
         MCH_Config.BlockID_DraftingTableON = new MCH_ConfigPrm("BlockID_DraftingTableON", 3451);
-        MCH_Config.General = new MCH_ConfigPrm[] { MCH_Config.TestMode, MCH_Config.EnableCommand, null, MCH_Config.PlaceableOnSpongeOnly, MCH_Config.ItemDamage, MCH_Config.ItemFuel, MCH_Config.AutoRepairHP, MCH_Config.Explosion_DestroyBlock, MCH_Config.Explosion_FlamingBlock, MCH_Config.BulletBreakableBlock, MCH_Config.Collision_DestroyBlock, MCH_Config.Collision_Car_BreakableBlock, MCH_Config.Collision_Car_BreakableMaterial, MCH_Config.Collision_Tank_BreakableBlock, MCH_Config.Collision_Tank_BreakableMaterial, MCH_Config.Collision_EntityDamage, MCH_Config.Collision_EntityTankDamage, MCH_Config.InfinityAmmo, MCH_Config.InfinityFuel, MCH_Config.DismountAll, MCH_Config.MountMinecartHeli, MCH_Config.MountMinecartPlane, MCH_Config.MountMinecartVehicle, MCH_Config.MountMinecartTank, MCH_Config.PreventingBroken, MCH_Config.DropItemInCreativeMode, MCH_Config.BreakableOnlyPickaxe, MCH_Config.AllHeliSpeed, MCH_Config.AllPlaneSpeed, MCH_Config.AllTankSpeed, MCH_Config.HurtResistantTime, MCH_Config.StingerLockRange, MCH_Config.RangeFinderSpotDist, MCH_Config.RangeFinderSpotTime, MCH_Config.RangeFinderConsume, MCH_Config.EnablePutRackInFlying, MCH_Config.EnableDebugBoundingBox, MCH_Config.DespawnCount, MCH_Config.HitBoxDelayTick, MCH_Config.EnableRotationLimit, MCH_Config.PitchLimitMax, MCH_Config.PitchLimitMin, MCH_Config.RollLimit, MCH_Config.RangeOfGunner_VsMonster_Horizontal, MCH_Config.RangeOfGunner_VsMonster_Vertical, MCH_Config.RangeOfGunner_VsPlayer_Horizontal, MCH_Config.RangeOfGunner_VsPlayer_Vertical, MCH_Config.FixVehicleAtPlacedPoint, MCH_Config.KillPassengersWhenDestroyed, null, MCH_Config.InvertMouse, MCH_Config.MouseSensitivity, MCH_Config.MouseControlStickModeHeli, MCH_Config.MouseControlStickModePlane, MCH_Config.MouseControlFlightSimMode, MCH_Config.AutoThrottleDownHeli, MCH_Config.AutoThrottleDownPlane, MCH_Config.AutoThrottleDownTank, MCH_Config.SwitchWeaponWithMouseWheel, MCH_Config.LWeaponAutoFire, MCH_Config.DisableItemRender, MCH_Config.HideKeybind, MCH_Config.RenderDistanceWeight, MCH_Config.MobRenderDistanceWeight, MCH_Config.CreativeTabIcon, MCH_Config.CreativeTabIconHeli, MCH_Config.CreativeTabIconPlane, MCH_Config.CreativeTabIconTank, MCH_Config.CreativeTabIconVehicle, MCH_Config.DisableShader, MCH_Config.DefaultExplosionParticle, MCH_Config.AliveTimeOfCartridge, MCH_Config.HitMarkColor, MCH_Config.SmoothShading, MCH_Config.EnableModEntityRender, MCH_Config.EnableUpdateCheck, MCH_Config.DisableRenderLivingSpecials, MCH_Config.DisplayHUDThirdPerson, MCH_Config.DisableCameraDistChange, MCH_Config.EnableReplaceTextureManager, MCH_Config.DisplayEntityMarker, MCH_Config.EntityMarkerSize, MCH_Config.BlockMarkerSize, MCH_Config.ReplaceRenderViewEntity, null, MCH_Config.ItemRecipe_Fuel, MCH_Config.ItemRecipe_GLTD, MCH_Config.ItemRecipe_Chain, MCH_Config.ItemRecipe_Parachute, MCH_Config.ItemRecipe_Container, MCH_Config.ItemRecipe_UavStation[0], MCH_Config.ItemRecipe_UavStation[1], MCH_Config.ItemRecipe_DraftingTable, MCH_Config.ItemRecipe_Wrench, MCH_Config.ItemRecipe_RangeFinder, MCH_Config.ItemRecipe_Stinger, MCH_Config.ItemRecipe_StingerMissile, MCH_Config.ItemRecipe_Javelin, MCH_Config.ItemRecipe_JavelinMissile, MCH_Config.ItemRecipe_GunnerVsMonster, MCH_Config.ItemRecipe_GunnerVsPlayer };
+        MCH_Config.General = new MCH_ConfigPrm[] { MCH_Config.TestMode, MCH_Config.EnableCommand, null, MCH_Config.PlaceableOnSpongeOnly, MCH_Config.ItemDamage, MCH_Config.ItemFuel, MCH_Config.AutoRepairHP, MCH_Config.Explosion_DestroyBlock, MCH_Config.Explosion_FlamingBlock, MCH_Config.BulletBreakableBlock, MCH_Config.Collision_DestroyBlock, MCH_Config.Collision_Car_BreakableBlock, MCH_Config.Collision_Car_NoBreakableBlock, MCH_Config.Collision_Car_BreakableMaterial, MCH_Config.Collision_Tank_BreakableBlock, MCH_Config.Collision_Tank_NoBreakableBlock, MCH_Config.Collision_Tank_BreakableMaterial, MCH_Config.Collision_EntityDamage, MCH_Config.Collision_EntityTankDamage, MCH_Config.InfinityAmmo, MCH_Config.InfinityFuel, MCH_Config.DismountAll, MCH_Config.MountMinecartHeli, MCH_Config.MountMinecartPlane, MCH_Config.MountMinecartVehicle, MCH_Config.MountMinecartTank, MCH_Config.PreventingBroken, MCH_Config.DropItemInCreativeMode, MCH_Config.BreakableOnlyPickaxe, MCH_Config.AllHeliSpeed, MCH_Config.AllPlaneSpeed, MCH_Config.AllTankSpeed, MCH_Config.HurtResistantTime, MCH_Config.StingerLockRange, MCH_Config.RangeFinderSpotDist, MCH_Config.RangeFinderSpotTime, MCH_Config.RangeFinderConsume, MCH_Config.EnablePutRackInFlying, MCH_Config.EnableDebugBoundingBox, MCH_Config.DespawnCount, MCH_Config.HitBoxDelayTick, MCH_Config.EnableRotationLimit, MCH_Config.PitchLimitMax, MCH_Config.PitchLimitMin, MCH_Config.RollLimit, MCH_Config.RangeOfGunner_VsMonster_Horizontal, MCH_Config.RangeOfGunner_VsMonster_Vertical, MCH_Config.RangeOfGunner_VsPlayer_Horizontal, MCH_Config.RangeOfGunner_VsPlayer_Vertical, MCH_Config.FixVehicleAtPlacedPoint, MCH_Config.KillPassengersWhenDestroyed, null, MCH_Config.InvertMouse, MCH_Config.MouseSensitivity, MCH_Config.MouseControlStickModeHeli, MCH_Config.MouseControlStickModePlane, MCH_Config.MouseControlFlightSimMode, MCH_Config.AutoThrottleDownHeli, MCH_Config.AutoThrottleDownPlane, MCH_Config.AutoThrottleDownTank, MCH_Config.SwitchWeaponWithMouseWheel, MCH_Config.LWeaponAutoFire, MCH_Config.DisableItemRender, MCH_Config.HideKeybind, MCH_Config.RenderDistanceWeight, MCH_Config.MobRenderDistanceWeight, MCH_Config.CreativeTabIcon, MCH_Config.CreativeTabIconHeli, MCH_Config.CreativeTabIconPlane, MCH_Config.CreativeTabIconTank, MCH_Config.CreativeTabIconVehicle, MCH_Config.DisableShader, MCH_Config.DefaultExplosionParticle, MCH_Config.AliveTimeOfCartridge, MCH_Config.HitMarkColor, MCH_Config.SmoothShading, MCH_Config.EnableModEntityRender, MCH_Config.EnableUpdateCheck, MCH_Config.DisableRenderLivingSpecials, MCH_Config.DisplayHUDThirdPerson, MCH_Config.DisableCameraDistChange, MCH_Config.EnableReplaceTextureManager, MCH_Config.DisplayEntityMarker, MCH_Config.EntityMarkerSize, MCH_Config.BlockMarkerSize, MCH_Config.ReplaceRenderViewEntity, null, MCH_Config.ItemRecipe_Fuel, MCH_Config.ItemRecipe_GLTD, MCH_Config.ItemRecipe_Chain, MCH_Config.ItemRecipe_Parachute, MCH_Config.ItemRecipe_Container, MCH_Config.ItemRecipe_UavStation[0], MCH_Config.ItemRecipe_UavStation[1], MCH_Config.ItemRecipe_DraftingTable, MCH_Config.ItemRecipe_Wrench, MCH_Config.ItemRecipe_RangeFinder, MCH_Config.ItemRecipe_Stinger, MCH_Config.ItemRecipe_StingerMissile, MCH_Config.ItemRecipe_Javelin, MCH_Config.ItemRecipe_JavelinMissile, MCH_Config.ItemRecipe_GunnerVsMonster, MCH_Config.ItemRecipe_GunnerVsPlayer };
         MCH_Config.DamageVsEntity = new DamageFactor("DamageVsEntity");
         MCH_Config.DamageVsLiving = new DamageFactor("DamageVsLiving");
         MCH_Config.DamageVsPlayer = new DamageFactor("DamageVsPlayer");
@@ -603,7 +600,9 @@ public class MCH_Config
     
     public void load() {
         final MCH_InputFile file = new MCH_InputFile();
-        if (file.open(MCH_Config.configFilePath)) {
+        // UTF-8: the file holds Russian descriptions, so it must not depend on
+        // the platform default charset (cp1251 on a Russian Windows).
+        if (file.openUTF8(MCH_Config.configFilePath)) {
             for (String str = file.readLine(); str != null; str = file.readLine()) {
                 if (str.trim().equalsIgnoreCase("McHeliOutputDebugLog")) {
                     MCH_Config.DebugLog = true;
@@ -629,10 +628,20 @@ public class MCH_Config
     }
     
     private void readConfigData(final String str) {
-        final String[] s = str.split("=");
-        if (s.length != 2) {
+        final String line = (str == null) ? "" : str.trim();
+        // Lines starting with ';' or '#' are comments. Skipping them explicitly
+        // also protects a comment that happens to contain '=' from being taken
+        // for a setting.
+        if (line.isEmpty() || line.startsWith(";") || line.startsWith("#") || line.startsWith("[")) {
             return;
         }
+        // Only the first '=' separates name and value: an item name used as a
+        // value may itself contain '='.
+        final int eq = line.indexOf('=');
+        if (eq <= 0) {
+            return;
+        }
+        final String[] s = new String[] { line.substring(0, eq), line.substring(eq + 1) };
         s[0] = s[0].trim();
         s[1] = s[1].trim();
         if (s[0].equalsIgnoreCase("MOD_Version")) {
@@ -662,11 +671,220 @@ public class MCH_Config
                 return;
             }
         }
+        // The numeric item/block ids are written to the file as well, so they
+        // have to be read back; otherwise editing an id had no effect at all.
+        for (final MCH_ConfigPrm p : MCH_Config.idParameters()) {
+            if (p != null && p.compare(s[0])) {
+                p.setPrm(s[1]);
+                return;
+            }
+        }
+    }
+    
+    /**
+     * Item and block ids that are written to the file under [Item ID].
+     * They are not part of General because they are only needed when another
+     * mod already took the default id.
+     */
+    private static MCH_ConfigPrm[] idParameters() {
+        final MCH_ConfigPrm[] uav = (MCH_Config.ItemID_UavStation != null) ? MCH_Config.ItemID_UavStation : new MCH_ConfigPrm[] { null, null };
+        return new MCH_ConfigPrm[] {
+            MCH_Config.ItemID_Fuel,
+            MCH_Config.ItemID_GLTD,
+            MCH_Config.ItemID_Chain,
+            MCH_Config.ItemID_Parachute,
+            MCH_Config.ItemID_Container,
+            uav[0],
+            uav[1],
+            MCH_Config.ItemID_DraftingTable,
+            MCH_Config.ItemID_Wrench,
+            MCH_Config.ItemID_RangeFinder,
+            MCH_Config.ItemID_Stinger,
+            MCH_Config.ItemID_StingerMissile,
+            MCH_Config.ItemID_InvisibleItem,
+            MCH_Config.BlockID_DraftingTableOFF,
+            MCH_Config.BlockID_DraftingTableON
+        };
+    }
+    
+    /**
+     * Russian one-line descriptions written above each parameter in
+     * mcheli.cfg. They used to be missing for everything except three
+     * options, so the file was a bare list of names. The whole file is
+     * written as UTF-8, so these comments do not depend on the system
+     * charset (a Russian Windows would otherwise produce cp1251).
+     *
+     * Key = the parameter name as it appears in the file (p.name), so an
+     * entry stays attached to its option even if the option is renamed.
+     */
+    private static final Map<String, String> DESC = new HashMap<String, String>();
+    
+    /**
+     * Comment line for a parameter: ";Name = <russian text>".
+     * Empty when no description is known, so unknown options stay as they are.
+     */
+    private static String descOf(final MCH_ConfigPrm p) {
+        final String d = (p == null) ? null : MCH_Config.DESC.get(p.name);
+        return (d == null) ? "" : (";" + p.name + " = " + d);
+    }
+    
+    private static void putDesc(final String name, final String text) {
+        MCH_Config.DESC.put(name, text);
+    }
+    
+    private static void initDescriptions() {
+        // --- Общие ---
+        MCH_Config.putDesc("TestMode", "режим отладки: показывает хитбоксы и отладочную модель техники (для обычной игры выключите)");
+        MCH_Config.putDesc("EnableCommand", "разрешить команду /mcheli (её подкоманды настраиваются в разделе CommandPermission)");
+        MCH_Config.putDesc("PlaceableOnSpongeOnly", "ставить технику можно только на губку (защита от случайной установки на землю)");
+        MCH_Config.putDesc("ItemDamage", "хранить прочность техники в предмете (снятая техника помнит полученный урон)");
+        MCH_Config.putDesc("ItemFuel", "хранить количество топлива в предмете (снятая техника помнит остаток топлива)");
+        MCH_Config.putDesc("AutoRepairHP", "доля прочности, выше которой техника сама чинится по 1% за цикл; 0 выключает автопочинку");
+        MCH_Config.putDesc("Explosion_DestroyBlock", "взрывы ракет и бомб разрушают блоки");
+        MCH_Config.putDesc("Explosion_FlamingBlock", "взрывы зажигают огонь на месте разрушенных блоков");
+        MCH_Config.putDesc("BulletBreakableBlocks", "блоки, которые пули пробивают насквозь (имена через запятую, как в реестре блоков)");
+        MCH_Config.putDesc("Collision_DestroyBlock", "техника при столкновении разрушает блоки (если выключить, она просто останавливается)");
+        MCH_Config.putDesc("Collision_Car_BreakableBlock", "блоки, которые ломает легковая техника при столкновении");
+        MCH_Config.putDesc("Collision_Car_NoBreakBlock", "блоки, которые легковая техника не ломает никогда (например torch)");
+        MCH_Config.putDesc("Collision_Car_BreakableMaterial", "материалы блоков, которые ломает легковая техника (cactus, leaves, plants...)");
+        MCH_Config.putDesc("Collision_Tank_BreakableBlock", "блоки, которые танк ломает при столкновении");
+        MCH_Config.putDesc("Collision_Tank_NoBreakBlock", "блоки, которые танк не ломает никогда (например glowstone)");
+        MCH_Config.putDesc("Collision_Tank_BreakableMaterial", "материалы блоков, которые ломает танк");
+        MCH_Config.putDesc("Collision_EntityDamage", "техника наносит урон существам при наезде");
+        MCH_Config.putDesc("Collision_EntityTankDamage", "танк наносит урон существам при наезде (отдельно от остальной техники)");
+        MCH_Config.putDesc("InfinityAmmo", "бесконечные патроны у всей техники (для песочницы)");
+        MCH_Config.putDesc("InfinityFuel", "бесконечное топливо у всей техники (для песочницы)");
+        MCH_Config.putDesc("DismountAll", "при посадке в технику высаживать всех пассажиров (каждый занимает своё место вручную)");
+        MCH_Config.putDesc("MountMinecartHeli", "вертолёт можно поставить на вагонетку");
+        MCH_Config.putDesc("MountMinecartPlane", "самолёт можно поставить на вагонетку");
+        MCH_Config.putDesc("MountMinecartVehicle", "легковую технику можно поставить на вагонетку");
+        MCH_Config.putDesc("MountMinecartTank", "танк можно поставить на вагонетку");
+        MCH_Config.putDesc("PreventingBroken", "запретить игрокам ломать технику ударами (только взрывы и урон от мобов)");
+        MCH_Config.putDesc("DropItemInCreativeMode", "в креативе при ломании техники выпадает предмет (иначе она просто исчезает)");
+        MCH_Config.putDesc("BreakableOnlyPickaxe", "технику можно ломать только киркой");
+        MCH_Config.putDesc("AllHeliSpeed", "общий множитель максимальной скорости всех вертолётов (1.0 = как в таблицах)");
+        MCH_Config.putDesc("AllPlaneSpeed", "общий множитель максимальной скорости всех самолётов");
+        MCH_Config.putDesc("AllTankSpeed", "общий множитель максимальной скорости всей наземной техники");
+        MCH_Config.putDesc("HurtResistantTime", "множитель паузы неуязвимости после удара (0 = не трогать; 1.0 = стандартное значение игры)");
+        MCH_Config.putDesc("StingerLockRange", "дальность захвата цели ракетой Stinger, в блоках");
+        MCH_Config.putDesc("RangeFinderSpotDist", "дальность дальномера, в блоках");
+        MCH_Config.putDesc("RangeFinderSpotTime", "сколько секунд дальномер держит метку на цели");
+        MCH_Config.putDesc("RangeFinderConsume", "дальномер тратит заряд при каждом измерении");
+        MCH_Config.putDesc("EnablePutRackInFlying", "разрешить брать и ставить оружие на подвеску в полёте");
+        MCH_Config.putDesc("EnableDebugBoundingBox", "показывать хитбоксы (отладочные рамки); обычно включено для проверки модели");
+        MCH_Config.putDesc("DespawnCount", "через сколько тиков брошенная/уничтоженная техника исчезает (25 = 1 секунда); на дронах делится на 10");
+        MCH_Config.putDesc("HitBoxDelayTick", "задержка обновления хитбоксов в тиках (0-50); увеличивайте при лагах на слабом сервере");
+        MCH_Config.putDesc("EnableRotationLimit", "ограничить углы наклона самолёта (pitch/roll) для аркадного управления");
+        MCH_Config.putDesc("PitchLimitMax", "максимальный угол тангажа вверх, в градусах (0-80)");
+        MCH_Config.putDesc("PitchLimitMin", "максимальный угол тангажа вниз, в градусах (отрицательное число)");
+        MCH_Config.putDesc("RollLimit", "максимальный угол крена, в градусах");
+        MCH_Config.putDesc("RangeOfGunner_VsMonster_Horizontal", "дальность наведения турели на монстров по горизонтали");
+        MCH_Config.putDesc("RangeOfGunner_VsMonster_Vertical", "дальность наведения турели на монстров по вертикали");
+        MCH_Config.putDesc("RangeOfGunner_VsPlayer_Horizontal", "дальность наведения турели на игроков по горизонтали");
+        MCH_Config.putDesc("RangeOfGunner_VsPlayer_Vertical", "дальность наведения турели на игроков по вертикали");
+        MCH_Config.putDesc("FixVehicleAtPlacedPoint", "поставленная техника не сдвигается с точки установки (не «уезжает» сама)");
+        MCH_Config.putDesc("KillPassengersWhenDestroyed", "пассажиры погибают вместе с техникой (иначе получают минимальный урон)");
+        // --- Управление мышью ---
+        MCH_Config.putDesc("InvertMouse", "инвертировать мышь по вертикали в кабине");
+        MCH_Config.putDesc("MouseSensitivity", "чувствительность мыши при управлении техникой (10 = стандартная)");
+        MCH_Config.putDesc("MouseControlStickModeHeli", "управление вертолётом мышью как джойстиком (курсор удерживает положение)");
+        MCH_Config.putDesc("MouseControlStickModePlane", "управление самолётом мышью как джойстиком");
+        MCH_Config.putDesc("MouseControlFlightSimMode", "режим «симулятора»: рыскание на клавишах, крен мышью");
+        MCH_Config.putDesc("AutoThrottleDownHeli", "автоматически сбрасывать тягу вертолёта при отпускании клавиш");
+        MCH_Config.putDesc("AutoThrottleDownPlane", "автоматически сбрасывать тягу самолёта при отпускании клавиш");
+        MCH_Config.putDesc("AutoThrottleDownTank", "автоматически сбрасывать тягу танка при отпускании клавиш");
+        MCH_Config.putDesc("SwitchWeaponWithMouseWheel", "переключать оружие колесом мыши");
+        MCH_Config.putDesc("LWeaponAutoFire", "стрелковое оружие в руках стреляет автоматически при удержании кнопки");
+        // --- Отображение ---
+        MCH_Config.putDesc("DisableItemRender", "упрощённая отрисовка предметов техники в руке/инвентаре: 0 = полная, 1 = рекомендуемая, 2-3 = сильнее упростить");
+        MCH_Config.putDesc("HideKeybind", "скрыть подсказки с клавишами в HUD техники (для чистого экрана или видео)");
+        MCH_Config.putDesc("RenderDistanceWeight", "во сколько раз увеличить дальность отрисовки техники (10 = далеко видно даже маленькие модели)");
+        MCH_Config.putDesc("MobRenderDistanceWeight", "множитель дальности отрисовки мобов, которые сидят в технике (0.1-10)");
+        MCH_Config.putDesc("CreativeTabIconItem", "имя предмета-иконки вкладки «предметы» в креативе (например fuel)");
+        MCH_Config.putDesc("CreativeTabIconHeli", "имя вертолёта-иконки вкладки «вертолёты» в креативе");
+        MCH_Config.putDesc("CreativeTabIconPlane", "имя самолёта-иконки вкладки «самолёты» в креативе");
+        MCH_Config.putDesc("CreativeTabIconTank", "имя танка-иконки вкладки «танки» в креативе");
+        MCH_Config.putDesc("CreativeTabIconVehicle", "имя машины-иконки вкладки «техника» в креативе");
+        MCH_Config.putDesc("DisableShader", "отключить шейдеры мода (лечит чёрные/белые модели и конфликты с OptiFine)");
+        MCH_Config.putDesc("DefaultExplosionParticle", "использовать стандартные частицы взрыва Minecraft вместо своих (меньше нагрузки)");
+        MCH_Config.putDesc("AliveTimeOfCartridge", "время жизни вылетевшей гильзы в тиках (200 = 10 секунд)");
+        MCH_Config.putDesc("HitMarkColor", "цвет метки попадания: Альфа, Красный, Зелёный, Синий (по 0-255)");
+        MCH_Config.putDesc("SmoothShading", "плавное затенение моделей техники (выключите для «плоского» вида)");
+        MCH_Config.putDesc("EnableModEntityRender", "рисовать игроков, которые сидят в технике, на своих местах (иначе они невидимы)");
+        MCH_Config.putDesc("EnableUpdateCheck", "проверять новую версию мода на GitHub и писать ссылку в чат");
+        MCH_Config.putDesc("DisableRenderLivingSpecials", "не рисовать эффекты/имена у существ, сидящих в технике");
+        MCH_Config.putDesc("DisplayHUDThirdPerson", "показывать HUD техники и от третьего лица (по умолчанию только из кабины)");
+        MCH_Config.putDesc("DisableThirdPersonCameraDistChange", "запретить менять дистанцию камеры от третьего лица в технике");
+        MCH_Config.putDesc("EnableReplaceTextureManager", "подменять менеджер текстур на время отрисовки техники (нужно для моделей с особыми текстурами)");
+        MCH_Config.putDesc("DisplayEntityMarker", "показывать маркеры целей и техники на экране");
+        MCH_Config.putDesc("DisplayMarkThroughWall", "маркеры целей видны сквозь стены (выключите, чтобы маркер скрывался за блоками)");
+        MCH_Config.putDesc("EntityMarkerSize", "размер маркера техники/игроков на экране (0 = маркеры выключены)");
+        MCH_Config.putDesc("BlockMarkerSize", "размер маркера точки на земле (дальномер, метки)");
+        MCH_Config.putDesc("ReplaceRenderViewEntity", "камера следует за местом игрока в технике (иначе она «прыгает» по центру модели)");
+        // --- Крафт ---
+        MCH_Config.putDesc("ItemRecipe_Fuel", "рецепт канистры топлива: строки сетки, затем пары «буква, предмет»");
+        MCH_Config.putDesc("ItemRecipe_GLTD", "рецепт лазерного целеуказателя (GLTD)");
+        MCH_Config.putDesc("ItemRecipe_Chain", "рецепт цепи для буксировки техники");
+        MCH_Config.putDesc("ItemRecipe_Parachute", "рецепт парашюта");
+        MCH_Config.putDesc("ItemRecipe_Container", "рецепт контейнера с боеприпасами");
+        MCH_Config.putDesc("ItemRecipe_UavStation", "рецепт станции управления БПЛА");
+        MCH_Config.putDesc("ItemRecipe_UavStation2", "рецепт улучшенной станции управления БПЛА");
+        MCH_Config.putDesc("ItemRecipe_DraftingTable", "рецепт чертёжного стола");
+        MCH_Config.putDesc("ItemRecipe_Wrench", "рецепт гаечного ключа");
+        MCH_Config.putDesc("ItemRecipe_RangeFinder", "рецепт дальномера");
+        MCH_Config.putDesc("ItemRecipe_Stinger", "рецепт пусковой установки Stinger");
+        MCH_Config.putDesc("ItemRecipe_StingerMissile", "рецепт ракеты для Stinger");
+        MCH_Config.putDesc("ItemRecipe_Javelin", "рецепт пусковой установки Javelin");
+        MCH_Config.putDesc("ItemRecipe_JavelinMissile", "рецепт ракеты для Javelin");
+        MCH_Config.putDesc("ItemRecipe_GunnerVsMonster", "рецепт турели-стрелка против монстров");
+        MCH_Config.putDesc("ItemRecipe_GunnerVsPlayer", "рецепт турели-стрелка против игроков");
+        // --- Клавиши (коды Minecraft; отрицательное число = кнопка мыши: -100 левая, -99 правая) ---
+        MCH_Config.putDesc("KeyUp", "вперёд / подъём тяги (код клавиши)");
+        MCH_Config.putDesc("KeyDown", "назад / сброс тяги");
+        MCH_Config.putDesc("KeyRight", "вправо / руль вправо");
+        MCH_Config.putDesc("KeyLeft", "влево / руль влево");
+        MCH_Config.putDesc("KeySwitchGunner", "переключиться на место стрелка");
+        MCH_Config.putDesc("KeySwitchHovering", "режим зависания (вертолёт); в самолёте — тормоз");
+        MCH_Config.putDesc("KeyAttack", "атака / использование предмета (по умолчанию -100 = левая кнопка мыши)");
+        MCH_Config.putDesc("KeyUseWeapon", "применить оружие техники (по умолчанию -99 = правая кнопка мыши)");
+        MCH_Config.putDesc("KeySwitchWeapon1", "предыдущее оружие (по умолчанию -98 = средняя кнопка мыши)");
+        MCH_Config.putDesc("KeySwitchWeapon2", "следующее оружие");
+        MCH_Config.putDesc("KeySwitchWeaponMode", "сменить режим оружия (например одиночный/очередь)");
+        MCH_Config.putDesc("KeyZoom", "приближение / складывание крыла");
+        MCH_Config.putDesc("KeyCameraMode", "сменить вид камеры");
+        MCH_Config.putDesc("KeyUnmountMob", "покинуть технику");
+        MCH_Config.putDesc("KeyFlare", "отстрел ловушек (тепловые ловушки)");
+        MCH_Config.putDesc("KeyExtra", "дополнительное действие (у разных моделей своё)");
+        MCH_Config.putDesc("KeyCameraDistanceUp", "увеличить дистанцию камеры");
+        MCH_Config.putDesc("KeyCameraDistanceDown", "уменьшить дистанцию камеры");
+        MCH_Config.putDesc("KeyFreeLook", "свободный обзор (мышь вращает камеру без поворота техники)");
+        MCH_Config.putDesc("KeyGUI", "открыть меню техники");
+        MCH_Config.putDesc("KeyGearUpDown", "шасси вверх/вниз");
+        MCH_Config.putDesc("KeyPutToRack", "повесить оружие на подвеску");
+        MCH_Config.putDesc("KeyDownFromRack", "снять оружие с подвески");
+        MCH_Config.putDesc("KeyScoreboard", "таблица результатов (мультиплеер)");
+        MCH_Config.putDesc("KeyMultiplayManager", "менеджер мультиплеера (мультиплеер)");
+        // --- Числовые ID ---
+        MCH_Config.putDesc("ItemID_Fuel", "ID канистры топлива (по умолчанию 28793)");
+        MCH_Config.putDesc("ItemID_GLTD", "ID лазерного целеуказателя (28799)");
+        MCH_Config.putDesc("ItemID_Chain", "ID цепи (28798)");
+        MCH_Config.putDesc("ItemID_Parachute", "ID парашюта (28797)");
+        MCH_Config.putDesc("ItemID_Container", "ID контейнера (28796)");
+        MCH_Config.putDesc("ItemID_UavStation", "ID станции управления БПЛА (28795)");
+        MCH_Config.putDesc("ItemID_UavStation2", "ID улучшенной станции управления БПЛА (28790)");
+        MCH_Config.putDesc("ItemID_DraftingTable", "ID чертёжного стола (28792)");
+        MCH_Config.putDesc("ItemID_Wrench", "ID гаечного ключа (28791)");
+        MCH_Config.putDesc("ItemID_RangeFinder", "ID дальномера (28789)");
+        MCH_Config.putDesc("ItemID_Stinger", "ID пусковой установки Stinger (28900)");
+        MCH_Config.putDesc("ItemID_StingerMissile", "ID ракеты Stinger (28901)");
+        MCH_Config.putDesc("ItemID_Internal", "служебный невидимый предмет (28794); не меняйте без необходимости");
+        MCH_Config.putDesc("BlockID_DraftingTable", "блочный ID чертёжного стола (3450)");
+        MCH_Config.putDesc("BlockID_DraftingTableON", "блочный ID чертёжного стола в работе (3451)");
     }
     
     public void write() {
         final MCH_OutputFile file = new MCH_OutputFile();
-        if (file.open(MCH_Config.configFilePath)) {
+        if (file.openUTF8(MCH_Config.configFilePath)) {
             this.writeConfigData(file.pw);
             file.close();
             MCH_Lib.Log("update " + file.file.getAbsolutePath(), new Object[0]);
@@ -676,7 +894,33 @@ public class MCH_Config
         }
     }
     
+    /**
+     * Writes one parameter with its Russian description and, where the value
+     * is a closed set, the list of accepted values.
+     */
+    private static void writePrm(final PrintWriter pw, final MCH_ConfigPrm p, final String valid) {
+        if (p == null) {
+            return;
+        }
+        final String d = MCH_Config.descOf(p);
+        if (!d.isEmpty()) {
+            pw.println(d);
+        }
+        if (valid != null) {
+            pw.println(";  допустимые значения: " + valid);
+        }
+        pw.println(p.name + " = " + p);
+    }
+    
     private void writeConfigData(final PrintWriter pw) {
+        pw.println("# ---------------------------------------------------------------------------");
+        pw.println("# mcheli.cfg — настройки мода MC Helicopter (MCHeli)");
+        pw.println("#");
+        pw.println("# Строки, начинающиеся с символа ';', — это комментарии. Они НЕ отключённые");
+        pw.println("# настройки: игра их игнорирует, они нужны только как подсказки.");
+        pw.println("# Чтобы изменить параметр, правьте строку НИЖЕ комментария (формат: имя, знак равно, значение).");
+        pw.println("# После правки выполните /mcheli reconfig (одиночная игра) или перезапустите сервер.");
+        pw.println("# ---------------------------------------------------------------------------");
         pw.println("[General]");
         pw.println("MOD_Name = mcheli");
         pw.println("MOD_Version = " + MCH_MOD.VER);
@@ -688,25 +932,27 @@ public class MCH_Config
         }
         for (final MCH_ConfigPrm p : MCH_Config.General) {
             if (p != null) {
-                if (!p.desc.isEmpty()) {
-                    pw.println(p.desc);
-                }
-                pw.println(p.name + " = " + p);
+                MCH_Config.writePrm(pw, p, MCH_Config.validValues(p));
             }
             else {
                 pw.println("");
             }
         }
         pw.println();
+        pw.println("; --- Множители урона по типам целей ---");
+        pw.println("; Формат: 1.0 — всем; 0.5, EntityZombie — только зомби (совпадение по имени класса).");
+        pw.println("; Меньше 1.0 — урон слабее, больше 1.0 — сильнее, 0 — полная неуязвимость.");
         for (final MCH_ConfigPrm p2 : MCH_Config.DamageVs) {
             pw.println(p2.name + " = " + p2);
         }
         pw.println();
+        pw.println("; --- Пули, которые не наносят урона технике (полное имя класса) ---");
         for (final String s : MCH_Config.IgnoreBulletHitList) {
             pw.println(MCH_Config.IgnoreBulletHitItem.name + " = " + s);
         }
         pw.println();
         pw.println(";CommandPermission = commandName(eg, modlist, status, fill...):playerName1, playerName2, playerName3...");
+        pw.println(";  формат: команда : ник1, ник2 (без пробелов вокруг запятых)");
         if (MCH_Config.CommandPermission.size() == 0) {
             pw.println(";CommandPermission = modlist :example1, example2");
             pw.println(";CommandPermission = status :  example2");
@@ -715,18 +961,70 @@ public class MCH_Config
             pw.println(p2.name + " = " + p2);
         }
         pw.println();
+        pw.println("[Item ID]");
+        pw.println("; Числовые ID предметов и блоков. Их нужно менять только при конфликте");
+        pw.println("; с другим модом, который занял тот же ID. После правки перезапустите игру.");
+        pw.println("; 0 или неверное число — использовать значение по умолчанию.");
+        for (final MCH_ConfigPrm p : MCH_Config.idParameters()) {
+            if (p == null) {
+                continue;
+            }
+            // Item ids are above 255 in this mod; blocks are the two low ids.
+            final String isBlock = (p == MCH_Config.BlockID_DraftingTableOFF || p == MCH_Config.BlockID_DraftingTableON) ? "блочный ID, 0-4095" : "номер предмета, свободный ID";
+            MCH_Config.writePrm(pw, p, isBlock);
+        }
+        pw.println();
         pw.println();
         pw.println("[Key config]");
-        pw.println("http://minecraft.gamepedia.com/Key_codes");
+        pw.println("; Коды клавиш Minecraft (см. таблицу ниже). Отрицательное число — кнопка мыши:");
+        pw.println("; -100 — левая, -99 — правая, -98 — средняя. 0 — действие выключено.");
+        pw.println("; http://minecraft.gamepedia.com/Key_codes");
         pw.println();
         for (final MCH_ConfigPrm p : MCH_Config.KeyConfig) {
-            pw.println(p.name + " = " + p);
+            MCH_Config.writePrm(pw, p, null);
         }
+    }
+    
+    /**
+     * Accepted values for parameters with a closed value set, so the file says
+     * what is allowed instead of leaving the user guessing.
+     */
+    private static String validValues(final MCH_ConfigPrm p) {
+        if (p == null) {
+            return null;
+        }
+        final String n = p.name;
+        if ("DisableItemRender".equalsIgnoreCase(n)) {
+            return "0-3 (1 — рекомендуется)";
+        }
+        if ("HitMarkColor".equalsIgnoreCase(n)) {
+            return "Альфа, Красный, Зелёный, Синий (0-255)";
+        }
+        if ("DespawnCount".equalsIgnoreCase(n)) {
+            return "1 и больше (25 = 1 секунда)";
+        }
+        if ("HitBoxDelayTick".equalsIgnoreCase(n)) {
+            return "0-50";
+        }
+        if ("PitchLimitMax".equalsIgnoreCase(n)) {
+            return "0-80 градусов";
+        }
+        if ("PitchLimitMin".equalsIgnoreCase(n)) {
+            return "-80-0 градусов";
+        }
+        if ("RollLimit".equalsIgnoreCase(n)) {
+            return "0-180 градусов";
+        }
+        if (p.type == 2) {
+            return "true / false";
+        }
+        return null;
     }
     
     static {
         dummyBreakableBlocks = new ArrayList<Block>();
         dummyBreakableMaterials = new ArrayList<Material>();
+        MCH_Config.initDescriptions();
     }
     
     class DamageFactor

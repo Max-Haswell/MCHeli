@@ -123,6 +123,15 @@ public class MCH_GuiTargetMarker extends MCH_Gui
         if (reserve == 100) {
             spotType = MCH_TargetType.POINT;
         }
+        // DisplayMarkThroughWall was a dead option: it was only read by the
+        // settings screen, so markers were always drawn through walls. Hide a
+        // marker whose entity is behind cover when the option is off. Points
+        // (reserve 100) have no entity and are always visible.
+        if (!MCH_Config.DisplayMarkThroughWall.prmBool && reserve != 100 && entity != null) {
+            if (clientPlayer.worldObj == null || !clientPlayer.canEntityBeSeen(entity)) {
+                return;
+            }
+        }
         if (spotType != MCH_TargetType.NONE) {
             final MCH_MarkEntityPos e = new MCH_MarkEntityPos(spotType.ordinal(), entity);
             GL11.glGetFloat(2982, MCH_GuiTargetMarker.matModel);
