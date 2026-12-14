@@ -1085,7 +1085,10 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
             }
         }
         else if (item.equalsIgnoreCase("AddCrawlerTrack")) {
-            this.partCrawlerTrack.add(this.createCrawlerTrack(data, "crawler_track" + this.partCrawlerTrack.size()));
+            final CrawlerTrack ct = this.createCrawlerTrack(data, "crawler_track" + this.partCrawlerTrack.size());
+            if (ct != null) {
+                this.partCrawlerTrack.add(ct);
+            }
         }
         else if (item.equalsIgnoreCase("PivotTurnThrottle")) {
             this.pivotTurnThrottle = this.toFloat(data, 0.0f, 1.0f);
@@ -1116,7 +1119,7 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
                 this.markerWidth = (float)Math.max(this.markerWidth, Math.abs(c6.boundingBox.maxZ) / 2.0);
                 this.markerWidth = (float)Math.max(this.markerWidth, Math.abs(c6.boundingBox.minZ) / 2.0);
                 this.bbZmin = (float)Math.min(this.bbZmin, c6.boundingBox.minZ);
-                this.bbZmax = (float)Math.min(this.bbZmax, c6.boundingBox.maxZ);
+                this.bbZmax = (float)Math.max(this.bbZmax, c6.boundingBox.maxZ);
             }
         }
         else if (item.equalsIgnoreCase("RotorSpeed")) {
@@ -1139,17 +1142,20 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
     public CrawlerTrack createCrawlerTrack(final String data, final String name) {
         final String[] s = this.splitParam(data);
         final int PC = s.length - 3;
-        final boolean REV = this.toBool(s[0]);
-        final float LEN = this.toFloat(s[1], 0.001f, 1000.0f) * 0.9f;
-        final float Z = this.toFloat(s[2]);
         if (PC < 4) {
             return null;
         }
+        final boolean REV = this.toBool(s[0]);
+        final float LEN = this.toFloat(s[1], 0.001f, 1000.0f) * 0.9f;
+        final float Z = this.toFloat(s[2]);
         final double[] cx = new double[PC];
         final double[] cy = new double[PC];
         for (int i = 0; i < PC; ++i) {
             final int idx = REV ? (PC - i - 1) : i;
             final String[] xy = this.splitParamSlash(s[3 + idx]);
+            if (xy.length < 2) {
+                return null;
+            }
             cx[i] = this.toFloat(xy[0]);
             cy[i] = this.toFloat(xy[1]);
         }
@@ -1189,6 +1195,12 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
     }
     
     public String getTextureName() {
+        if (this.textureNameList.isEmpty()) {
+            return this.name;
+        }
+        if (this.textureCount < 0 || this.textureCount >= this.textureNameList.size()) {
+            this.textureCount = 0;
+        }
         final String s = this.textureNameList.get(this.textureCount);
         this.textureCount = (this.textureCount + 1) % this.textureNameList.size();
         return s;
@@ -1213,6 +1225,7 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
         this.invulnerable = false;
         this.textureNameList.clear();
         this.textureNameList.add(this.name);
+        this.textureCount = 0;
         this.cameraList.clear();
         this.cameraPosition.clear();
         this.canopyList.clear();

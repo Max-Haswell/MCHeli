@@ -198,7 +198,9 @@ public class MCH_DraftingTableGui extends W_GuiContainer
     public void setCurrentRecipe(final MCH_CurrentRecipe currentRecipe) {
         MCH_DraftingTableGui.modelPosX = 0.0f;
         MCH_DraftingTableGui.modelPosY = 0.0f;
-        if (this.current == null || currentRecipe == null || !this.current.recipe.getRecipeOutput().isItemEqual(currentRecipe.recipe.getRecipeOutput())) {
+        final IRecipe prevRecipe = (this.current != null) ? this.current.recipe : null;
+        final IRecipe nextRecipe = (currentRecipe != null) ? currentRecipe.recipe : null;
+        if (prevRecipe == null || nextRecipe == null || prevRecipe.getRecipeOutput() == null || nextRecipe.getRecipeOutput() == null || prevRecipe.getRecipeOutput().getItem() == null || nextRecipe.getRecipeOutput().getItem() == null || !prevRecipe.getRecipeOutput().isItemEqual(nextRecipe.getRecipeOutput())) {
             this.drawFace = 0;
         }
         this.current = currentRecipe;
@@ -231,7 +233,10 @@ public class MCH_DraftingTableGui extends W_GuiContainer
         super.updateScreen();
         final MCH_DraftingTableGuiContainer container = (MCH_DraftingTableGuiContainer)this.inventorySlots;
         this.buttonCreate.enabled = false;
-        if (!container.getSlot(container.outputSlotIndex).getHasStack() && MCH_Lib.canPlayerCreateItem(this.current.recipe, this.thePlayer.inventory)) {
+        final int recipeNum = ((this.currentList != null) ? this.currentList.getRecipeListSize() : 0);
+        this.buttonPrev.enabled = (recipeNum > 1);
+        this.buttonNext.enabled = (recipeNum > 1);
+        if (this.current != null && !container.getSlot(container.outputSlotIndex).getHasStack() && MCH_Lib.canPlayerCreateItem(this.current.recipe, this.thePlayer.inventory)) {
             this.buttonCreate.enabled = true;
         }
         if (this.thePlayer.capabilities.isCreativeMode) {
@@ -257,29 +262,41 @@ public class MCH_DraftingTableGui extends W_GuiContainer
         }
         this.buttonClickWait = 3;
         int index = 0;
-        int page = this.current.getDescCurrentPage();
+        int page = ((this.current != null) ? this.current.getDescCurrentPage() : 0);
         switch (button.id) {
             case 30: {
-                MCH_DraftingTableCreatePacket.send(this.current.recipe);
+                if (this.current != null) {
+                    MCH_DraftingTableCreatePacket.send(this.current.recipe);
+                }
                 break;
             }
             case 21: {
+                if (this.current == null) {
+                    break;
+                }
                 if (this.current.isCurrentPageTexture()) {
                     page = 0;
                 }
                 index = this.current.index - 1;
                 if (index < 0) {
-                    index = this.getCurrentList().getRecipeListSize() - 1;
+                    index = Math.max(this.getCurrentList().getRecipeListSize() - 1, 0);
                 }
                 this.setCurrentRecipe(new MCH_CurrentRecipe(this.getCurrentList(), index));
                 this.current.setDescCurrentPage(page);
                 break;
             }
             case 20: {
+                if (this.current == null) {
+                    break;
+                }
                 if (this.current.isCurrentPageTexture()) {
                     page = 0;
                 }
-                index = (this.current.index + 1) % this.getCurrentList().getRecipeListSize();
+                final int listSize = this.getCurrentList().getRecipeListSize();
+                if (listSize <= 0) {
+                    break;
+                }
+                index = (this.current.index + 1) % listSize;
                 this.setCurrentRecipe(new MCH_CurrentRecipe(this.getCurrentList(), index));
                 this.current.setDescCurrentPage(page);
                 break;
@@ -415,8 +432,10 @@ public class MCH_DraftingTableGui extends W_GuiContainer
                     }
                 }
             }
-            this.drawString(this.current.displayName, 120, 20, -1);
-            this.drawItemRecipe(this.current.recipe, 121, 34);
+            if (this.current != null) {
+                this.drawString(this.current.displayName, 120, 20, -1);
+                this.drawItemRecipe(this.current.recipe, 121, 34);
+            }
             if (list.size() > 0) {
                 this.drawHoveringText((List)list, mx - 30, my - 0, this.fontRendererObj);
             }
@@ -429,8 +448,10 @@ public class MCH_DraftingTableGui extends W_GuiContainer
                     if (index + j < this.getCurrentList().getRecipeListSize()) {
                         final int rx = 110 + 140 * c;
                         final int ry = 20 + 70 * r;
-                        final String s = this.getCurrentList().getRecipe(index + j).getRecipeOutput().getDisplayName();
-                        this.drawCenteredString(s, rx, ry, -1);
+                        final IRecipe entry = this.getCurrentList().getRecipe(index + j);
+                        if (entry != null && entry.getRecipeOutput() != null && entry.getRecipeOutput().getItem() != null) {
+                            this.drawCenteredString(entry.getRecipeOutput().getDisplayName(), rx, ry, -1);
+                        }
                     }
                     ++j;
                 }
@@ -485,7 +506,7 @@ public class MCH_DraftingTableGui extends W_GuiContainer
             final ShapedRecipes rcp = (ShapedRecipes)recipe;
             for (int RH = rcp.recipeHeight, h = 0; h < RH; ++h) {
                 for (int w = 0; w < rcp.recipeWidth; ++w) {
-                    final int IDX = h * RH + w;
+                    final int IDX = h * rcp.recipeWidth + w;
                     if (IDX < rcp.recipeItems.length) {
                         this.drawItemStack(rcp.recipeItems[IDX], x + w * 18, y + h * 18);
                     }

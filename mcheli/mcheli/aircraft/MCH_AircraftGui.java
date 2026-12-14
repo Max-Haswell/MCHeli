@@ -168,7 +168,9 @@ public class MCH_AircraftGui extends W_GuiContainer
                 }
                 itemPosX = 85;
                 for (final MCH_WeaponInfo.RoundItem r : ws.getInfo().roundItems) {
-                    this.drawItemStack(r.itemStack, itemPosX, 62);
+                    if (r.itemStack != null) {
+                        this.drawItemStack(r.itemStack, itemPosX, 62);
+                    }
                     itemPosX += 20;
                 }
             }

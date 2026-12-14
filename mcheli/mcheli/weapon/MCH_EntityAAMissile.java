@@ -38,7 +38,7 @@ public class MCH_EntityAAMissile extends MCH_EntityBaseBullet
                         this.setDead();
                         return;
                     }
-                    if (this.getInfo().proximityFuseDist >= 0.1f && d < this.getInfo().proximityFuseDist) {
+                    if (this.getInfo().proximityFuseDist >= 0.1f && d < this.getInfo().proximityFuseDist * this.getInfo().proximityFuseDist) {
                         final MovingObjectPosition mop = new MovingObjectPosition(this.targetEntity);
                         this.posX = (this.targetEntity.posX + this.posX) / 2.0;
                         this.posY = (this.targetEntity.posY + this.posY) / 2.0;

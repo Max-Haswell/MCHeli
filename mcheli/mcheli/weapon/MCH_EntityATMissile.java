@@ -46,6 +46,9 @@ public class MCH_EntityATMissile extends MCH_EntityBaseBullet
     }
     
     public void onUpdateMotion() {
+        if (this.getInfo() == null) {
+            return;
+        }
         final double x = this.targetEntity.posX - this.posX;
         final double y = this.targetEntity.posY - this.posY;
         final double z = this.targetEntity.posZ - this.posZ;
@@ -53,7 +56,7 @@ public class MCH_EntityATMissile extends MCH_EntityBaseBullet
         if (d > 2250000.0 || this.targetEntity.isDead) {
             this.setDead();
         }
-        else if (this.getInfo().proximityFuseDist >= 0.1f && d < this.getInfo().proximityFuseDist) {
+        else if (this.getInfo().proximityFuseDist >= 0.1f && d < this.getInfo().proximityFuseDist * this.getInfo().proximityFuseDist) {
             final MovingObjectPosition mop = new MovingObjectPosition(this.targetEntity);
             mop.entityHit = null;
             this.onImpact(mop, 1.0f);

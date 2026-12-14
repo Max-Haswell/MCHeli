@@ -366,7 +366,13 @@ public class MCH_EntityGunner extends EntityLivingBase
             final float yaw = -ac.getRotYaw() + (wi.maxYaw + wi.minYaw) / 2.0f - wi.defaultYaw;
             v1.rotateAroundY(yaw * 3.1415927f / 180.0f);
             final Vec3 v2 = Vec3.createVectorHelper(entity.posX - pos.xCoord, 0.0, entity.posZ - pos.zCoord).normalize();
-            final double dot = v1.dotProduct(v2);
+            double dot = v1.dotProduct(v2);
+            if (dot > 1.0) {
+                dot = 1.0;
+            }
+            else if (dot < -1.0) {
+                dot = -1.0;
+            }
             final double rad = Math.acos(dot);
             final double deg = rad * 180.0 / 3.141592653589793;
             return deg < Math.abs(wi.maxYaw - wi.minYaw) / 2.0f;

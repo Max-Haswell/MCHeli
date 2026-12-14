@@ -127,7 +127,14 @@ public class MCH_BaseInfo
                     if (!info.canReloadItem(item)) {
                         continue;
                     }
-                    info.loadItemData(item, str.substring(eqIdx + 1).trim());
+                    // One malformed value must not abort the rest of the file:
+                    // skip the line and report it, as MCH_InfoManagerBase does.
+                    try {
+                        info.loadItemData(item, str.substring(eqIdx + 1).trim());
+                    }
+                    catch (RuntimeException ex) {
+                        MCH_Lib.Log("### Bad line %s : line=%d : %s", fileName, line, str);
+                    }
                 }
                 line = 0;
                 info.isValidData();

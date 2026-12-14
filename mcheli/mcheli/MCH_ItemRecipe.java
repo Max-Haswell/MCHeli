@@ -43,6 +43,9 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
     }
     
     public IRecipe getRecipe(final int index) {
+        if (index < 0 || index >= MCH_ItemRecipe.commonItemRecipe.size()) {
+            return null;
+        }
         return MCH_ItemRecipe.commonItemRecipe.get(index);
     }
     
@@ -129,9 +132,14 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
             final MCH_ThrowableInfo info5 = MCH_ThrowableInfoManager.get(name);
             for (final String s : info5.recipeString) {
                 if (s.length() >= 3) {
-                    final IRecipe recipe = addRecipe(info5.item, s, info5.isShapedRecipe);
-                    info5.recipe.add(recipe);
-                    addRecipeList(recipe);
+                    try {
+                        final IRecipe recipe = addRecipe(info5.item, s, info5.isShapedRecipe);
+                        info5.recipe.add(recipe);
+                        addRecipeList(recipe);
+                    }
+                    catch (RuntimeException ex) {
+                        MCH_Lib.Log("### Bad throwable recipe %s : %s : %s", name, s, ex.toString());
+                    }
                 }
             }
             info5.recipeString = null;
@@ -143,9 +151,14 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
         for (final String s : info.recipeString) {
             ++count;
             if (s.length() >= 3) {
-                final IRecipe recipe = addRecipe(item, s, info.isShapedRecipe);
-                info.recipe.add(recipe);
-                im.addRecipe(recipe, count, info.name, s);
+                try {
+                    final IRecipe recipe = addRecipe(item, s, info.isShapedRecipe);
+                    info.recipe.add(recipe);
+                    im.addRecipe(recipe, count, info.name, s);
+                }
+                catch (RuntimeException ex) {
+                    MCH_Lib.Log("### Bad recipe %s : #%d : %s : %s", info.name, count, s, ex.toString());
+                }
             }
         }
         info.recipeString = null;
@@ -172,14 +185,22 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
         int createNum = 1;
         if (isNumber(s[0])) {
             start = 1;
-            createNum = Integer.valueOf(s[0]);
+            try {
+                createNum = Integer.valueOf(s[0]);
+            }
+            catch (NumberFormatException ex) {
+                return null;
+            }
             if (createNum <= 0) {
                 createNum = 1;
             }
         }
         int idx = start;
         for (int i = start; i < 3 + start; ++i) {
-            if (s[idx].length() > 0 && s[idx].charAt(0) == '\"' && s[idx].charAt(s[idx].length() - 1) == '\"') {
+            if (idx >= s.length) {
+                return null;
+            }
+            if (s[idx].length() > 1 && s[idx].charAt(0) == '\"' && s[idx].charAt(s[idx].length() - 1) == '\"') {
                 rcp.add(s[idx].subSequence(1, s[idx].length() - 1));
                 ++idx;
             }
@@ -207,7 +228,12 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
                 int dmg = 0;
                 if (idx + 1 < s.length && isNumber(s[idx + 1])) {
                     ++idx;
-                    dmg = Integer.parseInt(s[idx]);
+                    try {
+                        dmg = Integer.parseInt(s[idx]);
+                    }
+                    catch (NumberFormatException ex) {
+                        return null;
+                    }
                 }
                 if (isNumber(nm)) {
                     return null;
@@ -221,7 +247,11 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
         for (int j = 0; j < recipe.length; ++j) {
             recipe[j] = rcp.get(j);
         }
-        final ShapedRecipes r = (ShapedRecipes)GameRegistry.addShapedRecipe(new ItemStack(item, createNum), recipe);
+        final IRecipe added = GameRegistry.addShapedRecipe(new ItemStack(item, createNum), recipe);
+        if (!(added instanceof ShapedRecipes)) {
+            return added;
+        }
+        final ShapedRecipes r = (ShapedRecipes)added;
         for (int k = 0; k < r.recipeItems.length; ++k) {
             if (r.recipeItems[k] != null && r.recipeItems[k].getItem() == null) {
                 throw new RuntimeException("Error: Invalid ShapedRecipes! " + item + " : " + data);
@@ -238,9 +268,6 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
         }
         final int start = 0;
         int createNum = 1;
-        if (isNumber(s[0]) && createNum <= 0) {
-            createNum = 1;
-        }
         for (int idx = start; idx < s.length; ++idx) {
             if (s[idx].length() <= 0) {
                 return null;
@@ -249,10 +276,21 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
             int dmg = 0;
             if (idx + 1 < s.length && isNumber(s[idx + 1])) {
                 ++idx;
-                dmg = Integer.parseInt(s[idx]);
+                try {
+                    dmg = Integer.parseInt(s[idx]);
+                }
+                catch (NumberFormatException ex) {
+                    return null;
+                }
             }
             if (isNumber(nm)) {
-                final int n = Integer.parseInt(nm);
+                int n;
+                try {
+                    n = Integer.parseInt(nm);
+                }
+                catch (NumberFormatException ex) {
+                    return null;
+                }
                 if (n <= 255) {
                     rcp.add(new ItemStack(W_Block.getBlockById(n), 1, dmg));
                 }

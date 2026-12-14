@@ -38,7 +38,7 @@ public class MCH_CurrentRecipe
             this.recipe = null;
         }
         this.index = idx;
-        this.displayName = ((this.recipe != null) ? this.recipe.getRecipeOutput().getDisplayName() : "None");
+        this.displayName = ((this.recipe != null && this.recipe.getRecipeOutput() != null && this.recipe.getRecipeOutput().getItem() != null) ? this.recipe.getRecipeOutput().getDisplayName() : "None");
         this.descTexture = this.getDescTexture(this.recipe);
         this.descPage = 0;
         this.descMaxPage = this.descTexture.size();
@@ -123,11 +123,8 @@ public class MCH_CurrentRecipe
     
     public void switchPrevPage() {
         --this.descPage;
-        if (this.descPage < 0 && this.descMaxPage >= 2) {
-            this.descPage = this.descMaxPage - 1;
-        }
-        else {
-            this.descPage = 0;
+        if (this.descPage < 0) {
+            this.descPage = ((this.descMaxPage >= 2) ? (this.descMaxPage - 1) : 0);
         }
     }
     
@@ -181,7 +178,7 @@ public class MCH_CurrentRecipe
     
     private List<ResourceLocation> getDescTexture(final IRecipe r) {
         final List<ResourceLocation> list = new ArrayList<ResourceLocation>();
-        if (r != null) {
+        if (r != null && r.getRecipeOutput() != null && r.getRecipeOutput().getItem() != null) {
             for (int i = 0; i < 20; ++i) {
                 String itemName = r.getRecipeOutput().getUnlocalizedName();
                 if (itemName.startsWith("tile.")) {

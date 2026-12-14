@@ -519,7 +519,7 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
     }
     
     public void onUpdateBomblet() {
-        if (!this.worldObj.isRemote && this.sprinkleTime > 0 && !this.isDead) {
+        if (!this.worldObj.isRemote && this.sprinkleTime > 0 && !this.isDead && this.getInfo() != null) {
             --this.sprinkleTime;
             if (this.sprinkleTime == 0) {
                 for (int i = 0; i < this.getInfo().bomblet; ++i) {

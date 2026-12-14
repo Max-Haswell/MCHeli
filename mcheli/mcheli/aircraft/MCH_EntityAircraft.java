@@ -1895,7 +1895,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         for (int ropeIdx = 0; ropeIdx < this.getAcInfo().repellingHooks.size(); ++ropeIdx) {
             final MCH_AircraftInfo.RepellingHook hook = this.getAcInfo().repellingHooks.get(ropeIdx);
-            if (this.getCountOnUpdate() % hook.interval == 0) {
+            if (hook.interval > 0 && this.getCountOnUpdate() % hook.interval == 0) {
                 for (int i = 1; i < this.getSeatNum(); ++i) {
                     final MCH_EntitySeat seat = this.getSeat(i);
                     if (seat != null && seat.riddenByEntity != null && !W_EntityPlayer.isPlayer(seat.riddenByEntity) && !(seat.riddenByEntity instanceof MCH_EntityGunner) && !(this.getSeatInfo(i + 1) instanceof MCH_SeatRackInfo)) {
@@ -1947,7 +1947,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             if (MCH_Lib.getBlockIdY(this, 3, -10) != 0) {
                 this.stopUnmountCrew();
             }
-            else if ((!this.haveHatch() || this.getHatchRotation() > 89.0f) && this.getCountOnUpdate() % this.getAcInfo().mobDropOption.interval == 0 && !this.unmountCrew(true)) {
+            else if ((!this.haveHatch() || this.getHatchRotation() > 89.0f) && this.getAcInfo().mobDropOption.interval > 0 && this.getCountOnUpdate() % this.getAcInfo().mobDropOption.interval == 0 && !this.unmountCrew(true)) {
                 this.stopUnmountCrew();
             }
         }
@@ -2393,7 +2393,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                         int num = ri.num;
                         for (int i = 0; i < player.inventory.mainInventory.length; ++i) {
                             final ItemStack itemStack = player.inventory.mainInventory[i];
-                            if (itemStack != null && itemStack.isItemEqual(ri.itemStack)) {
+                            if (itemStack != null && ri.itemStack != null && itemStack.isItemEqual(ri.itemStack)) {
                                 if (itemStack.getItem() == W_Item.getItemByName("water_bucket") || itemStack.getItem() == W_Item.getItemByName("lava_bucket")) {
                                     if (itemStack.stackSize == 1) {
                                         player.inventory.setInventorySlotContents(i, new ItemStack(W_Item.getItemByName("bucket"), 1));
@@ -2477,7 +2477,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         for (final MCH_WeaponInfo.RoundItem ri : ws.getInfo().roundItems) {
             int num = ri.num;
             for (final ItemStack itemStack : player.inventory.mainInventory) {
-                if (itemStack != null && itemStack.isItemEqual(ri.itemStack)) {
+                if (itemStack != null && ri.itemStack != null && itemStack.isItemEqual(ri.itemStack)) {
                     num -= itemStack.stackSize;
                 }
                 if (num <= 0) {
@@ -2932,12 +2932,22 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (!this.haveFlare()) {
             return 0;
         }
-        return this.getAcInfo().flare.types[this.currentFlareIndex];
+        final int[] types = this.getAcInfo().flare.types;
+        if (this.currentFlareIndex < 0 || this.currentFlareIndex >= types.length) {
+            this.currentFlareIndex = 0;
+        }
+        return types[this.currentFlareIndex];
     }
     
     public void nextFlareType() {
         if (this.haveFlare()) {
-            this.currentFlareIndex = (this.currentFlareIndex + 1) % this.getAcInfo().flare.types.length;
+            final int[] types = this.getAcInfo().flare.types;
+            if (this.currentFlareIndex < 0 || this.currentFlareIndex >= types.length) {
+                this.currentFlareIndex = 0;
+            }
+            else {
+                this.currentFlareIndex = (this.currentFlareIndex + 1) % types.length;
+            }
         }
     }
     
@@ -3047,12 +3057,12 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public MCH_EntitySeat getSeat(final int idx) {
-        return (idx < this.seats.length) ? this.seats[idx] : null;
+        return (idx >= 0 && idx < this.seats.length) ? this.seats[idx] : null;
     }
     
     public void setSeat(final int idx, final MCH_EntitySeat seat) {
-        if (idx < this.seats.length) {
-            MCH_Lib.DbgLog(this.worldObj, "MCH_EntityAircraft.setSeat SeatID=" + idx + " / seat[]" + (this.seats[idx] != null) + " / " + (seat.riddenByEntity != null), new Object[0]);
+        if (idx >= 0 && idx < this.seats.length) {
+            MCH_Lib.DbgLog(this.worldObj, "MCH_EntityAircraft.setSeat SeatID=" + idx + " / seat[]" + (this.seats[idx] != null) + " / " + (seat != null && seat.riddenByEntity != null), new Object[0]);
             if (this.seats[idx] == null || this.seats[idx].riddenByEntity != null) {}
             this.seats[idx] = seat;
         }
@@ -3100,7 +3110,16 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 seat.prevPosX = seat.posX;
                 seat.prevPosY = seat.posY;
                 seat.prevPosZ = seat.posZ;
-                final MCH_SeatInfo si = (i < info.length) ? info[i] : info[0];
+                MCH_SeatInfo si = null;
+                if (info != null && info.length > 0) {
+                    si = ((i < info.length) ? info[i] : info[0]);
+                    if (si == null) {
+                        si = info[0];
+                    }
+                }
+                if (si == null) {
+                    continue;
+                }
                 final Vec3 v2 = this.getTransformedPosition(si.pos.xCoord, si.pos.yCoord + offsetY, si.pos.zCoord, px, py, pz, si.rotSeat);
                 seat.setPosition(v2.xCoord, v2.yCoord, v2.zCoord);
                 seat.rotationPitch = this.getRotPitch();
@@ -3160,6 +3179,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public Vec3 calcOnTurretPos(final Vec3 pos) {
+        if (this.getAcInfo() == null) {
+            return pos;
+        }
         float ry = this.getLastRiderYaw();
         if (this.getRiddenByEntity() != null) {
             ry = this.getRiddenByEntity().rotationYaw;
@@ -3225,7 +3247,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public Vec3 getTurretPos(final Vec3 pos, final boolean turret) {
-        if (turret) {
+        if (turret && this.getAcInfo() != null) {
             float ry = this.getLastRiderYaw();
             if (this.getRiddenByEntity() != null) {
                 ry = this.getRiddenByEntity().rotationYaw;
@@ -3271,8 +3293,8 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             final MCH_AircraftInfo info = this.getAcInfo();
             final Vec3 tv = MCH_Lib.RotVec3(x - info.turretPosition.xCoord, y - info.turretPosition.yCoord, z - info.turretPosition.zCoord, -this.getLastRiderYaw() + this.getRotYaw(), 0.0f, 0.0f);
             x = tv.xCoord + info.turretPosition.xCoord;
-            y = tv.yCoord + info.turretPosition.xCoord;
-            z = tv.zCoord + info.turretPosition.xCoord;
+            y = tv.yCoord + info.turretPosition.yCoord;
+            z = tv.zCoord + info.turretPosition.zCoord;
         }
         final Vec3 v = MCH_Lib.RotVec3(x, y, z, -this.getRotYaw(), -this.getRotPitch(), -this.getRotRoll());
         return v.addVector(px, py, pz);
@@ -3283,7 +3305,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             return this.seatsInfo;
         }
         this.newSeatsPos();
-        return this.seatsInfo;
+        // newSeatsPos() only fills the array when the aircraft type is known;
+        // an empty array keeps the callers below from dereferencing null.
+        return (this.seatsInfo != null) ? this.seatsInfo : new MCH_SeatInfo[0];
     }
     
     public MCH_SeatInfo getSeatInfo(final int index) {
@@ -3903,7 +3927,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 final MCH_SeatRackInfo info = (MCH_SeatRackInfo)this.getSeatInfo(sid + 1);
                 final Entity entity = seat.riddenByEntity;
                 Vec3 pos = info.getEntryPos();
-                if (entity instanceof MCH_EntityAircraft) {
+                if (entity instanceof MCH_EntityAircraft && this.getAcInfo() != null) {
                     if (pos.zCoord >= this.getAcInfo().bbZ) {
                         pos = pos.addVector(0.0, 0.0, 12.0);
                     }

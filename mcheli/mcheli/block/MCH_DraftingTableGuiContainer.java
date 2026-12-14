@@ -140,7 +140,7 @@ public class MCH_DraftingTableGuiContainer extends Container
     public IRecipe isValidRecipe(final MCH_IRecipeList list, final ItemStack itemStack, final int startIndex, final Map<Item, Integer> map) {
         for (int index = startIndex; index >= 0 && index < list.getRecipeListSize(); ++index) {
             final IRecipe recipe = list.getRecipe(index);
-            if (!itemStack.isItemEqual(recipe.getRecipeOutput())) {
+            if (recipe == null || recipe.getRecipeOutput() == null || recipe.getRecipeOutput().getItem() == null || !itemStack.isItemEqual(recipe.getRecipeOutput())) {
                 return null;
             }
             final Map<Item, Integer> mapRecipe = MCH_Lib.getItemMapFromRecipe(recipe);
@@ -160,7 +160,8 @@ public class MCH_DraftingTableGuiContainer extends Container
     
     public int searchRecipeFromList(final MCH_IRecipeList list, final ItemStack item) {
         for (int i = 0; i < list.getRecipeListSize(); ++i) {
-            if (list.getRecipe(i).getRecipeOutput().isItemEqual(item)) {
+            final IRecipe recipe = list.getRecipe(i);
+            if (recipe != null && recipe.getRecipeOutput() != null && recipe.getRecipeOutput().getItem() != null && recipe.getRecipeOutput().isItemEqual(item)) {
                 return i;
             }
         }

@@ -24,6 +24,9 @@ public abstract class MCH_AircraftInfoManager extends MCH_InfoManagerBase implem
     
     @Override
     public IRecipe getRecipe(final int index) {
+        if (index < 0 || index >= this.listItemRecipe.size()) {
+            return null;
+        }
         return this.listItemRecipe.get(index);
     }
     
@@ -38,7 +41,7 @@ public abstract class MCH_AircraftInfoManager extends MCH_InfoManagerBase implem
     
     public MCH_AircraftInfo getAcInfoFromItem(final IRecipe recipe) {
         final Map<String, MCH_AircraftInfo> map = (Map<String, MCH_AircraftInfo>)this.getMap();
-        if (recipe != null) {
+        if (recipe != null && recipe.getRecipeOutput() != null) {
             return this.getAcInfoFromItem(recipe.getRecipeOutput().getItem());
         }
         return null;

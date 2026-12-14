@@ -79,10 +79,10 @@ public class MCH_Flare
     public boolean use(final int type) {
         boolean result = false;
         MCH_Lib.DbgLog(this.aircraft.worldObj, "MCH_Flare.use type = %d", type);
-        this.flareType = type;
-        if (type <= 0 && type >= MCH_Flare.FLARE_DATA.length) {
+        if (type <= 0 || type >= MCH_Flare.FLARE_DATA.length) {
             return false;
         }
+        this.flareType = type;
         if (this.worldObj.isRemote) {
             if (this.tick == 0) {
                 this.tick = MCH_Flare.FLARE_DATA[this.getFlareType()].tickWait;
@@ -102,13 +102,13 @@ public class MCH_Flare
     
     public void update() {
         final int type = this.getFlareType();
-        if (this.aircraft == null || this.aircraft.isDead || type <= 0 || type > MCH_Flare.FLARE_DATA.length) {
+        if (this.aircraft == null || this.aircraft.isDead || type <= 0 || type >= MCH_Flare.FLARE_DATA.length) {
             return;
         }
         if (this.tick > 0) {
             --this.tick;
         }
-        if (!this.worldObj.isRemote && this.tick > 0 && this.tick % MCH_Flare.FLARE_DATA[type].interval == 0 && this.numFlare < MCH_Flare.FLARE_DATA[type].numFlareMax) {
+        if (!this.worldObj.isRemote && this.tick > 0 && MCH_Flare.FLARE_DATA[type].interval > 0 && this.tick % MCH_Flare.FLARE_DATA[type].interval == 0 && this.numFlare < MCH_Flare.FLARE_DATA[type].numFlareMax) {
             Vec3 v = this.aircraft.getAcInfo().flare.pos;
             v = this.aircraft.getTransformedPosition(v.xCoord, v.yCoord, v.zCoord, this.aircraft.prevPosX, this.aircraft.prevPosY, this.aircraft.prevPosZ);
             this.spawnFlare(v);

@@ -172,7 +172,13 @@ public class MCH_MOD
         final MCH_CreativeTabs creativeTabsVehicle = MCH_MOD.creativeTabsVehicle;
         final MCH_Config config5 = MCH_MOD.config;
         creativeTabsVehicle.setFixedIconItem(MCH_Config.CreativeTabIconVehicle.prmString);
-        MCH_ItemRecipe.registerItemRecipe();
+        try {
+            MCH_ItemRecipe.registerItemRecipe();
+        }
+        catch (Exception ex) {
+            MCH_Lib.Log("### Item recipe registration failed : %s", ex.toString());
+            ex.printStackTrace();
+        }
         MCH_WeaponInfoManager.setRoundItems();
         MCH_MOD.proxy.readClientModList();
         // The lit drafting table is the same block switched on, has no recipe

@@ -109,7 +109,12 @@ public class MCH_WeaponInfoManager
         for (final MCH_WeaponInfo w : MCH_WeaponInfoManager.map.values()) {
             for (final MCH_WeaponInfo.RoundItem r : w.roundItems) {
                 final Item item = W_Item.getItemByName(r.itemName);
-                r.itemStack = new ItemStack(item, 1, r.damage);
+                if (item == null) {
+                    MCH_Lib.Log("[mcheli] Unknown round item '%s'", r.itemName);
+                }
+                else {
+                    r.itemStack = new ItemStack(item, 1, r.damage);
+                }
             }
         }
     }
