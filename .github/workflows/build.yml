@@ -22,10 +22,10 @@ jobs:
           ./gradlew build --stacktrace --no-daemon --console=plain > /tmp/build.log 2>&1
           echo $? > /tmp/rc.txt
 
-      # The workflow log and run artifacts are not reachable from all tooling,
-      # so every diagnostic is forwarded through check-run annotations:
-      #   ERR <file>:<line> <message> | symbol: ... | location: ...
-      # compressed + base64 in numbered chunks (max 9 annotations per step).
+      # The workflow log and run artifacts are unreachable from the tooling, so
+      # the raw javac output is forwarded through annotations: the log slice
+      # that starts at the first "error:" is gzip+base64 encoded into numbered
+      # chunks (9 x ~5 KB is plenty for one compile round).
       - name: Report diagnostics
         if: always()
         shell: bash
@@ -33,43 +33,17 @@ jobs:
           python3 - << 'PYEOF'
           import base64, gzip, re
 
-          LOG = '/tmp/build.log'
-          MAXLEN = 48000  # total payload budget across 9 annotations
-
-          lines = open(LOG, errors='ignore').read().splitlines()
-          errs = []
-          i = 0
-          while i < len(lines):
-              l = lines[i].replace('/home/runner/work/MCHeli/MCHeli/', '')
-              m = re.match(r'^(.*?:\d+): error: (.*)$', l)
-              if m:
-                  item = ['%s  %s' % (m.group(1), m.group(2))]
-                  j = i + 1
-                  while j < len(lines) and j < i + 8:
-                      s = lines[j].replace('/home/runner/work/MCHeli/MCHeli/', '').strip()
-                      if re.match(r'^(symbol|location|required|found|candidate|reason):', s):
-                          item.append('   ' + s)
-                          j += 1
-                          continue
-                      if re.match(r'^(\^+|[0-9]+ errors?)$', s):
-                          j += 1
-                          continue
-                      break
-                  errs.append('\n'.join(item))
-                  i = j
-                  continue
-              i += 1
-
-          head = 'errors=%d loglines=%d' % (len(errs), len(lines))
-          body = head + '\n\n' + '\n'.join(errs)
-          data = gzip.compress(body.encode())
-          b64 = base64.b64encode(data).decode()
-          print('::error::' + head + ' b64len=%d' % len(b64))
-          if len(b64) > MAXLEN:
-              b64 = b64[:MAXLEN]
-          CH = 5200
+          lines = open('/tmp/build.log', errors='ignore').read().splitlines()
+          idx = [i for i, l in enumerate(lines) if re.search(r'error:', l)]
+          start = idx[0] if idx else max(0, len(lines) - 200)
+          chunk = lines[start:start + 700]
+          body = ('lines=%d total=%d start=%d\n' % (len(chunk), len(lines), start)) + '\n'.join(chunk)
+          b64 = base64.b64encode(gzip.compress(body.encode())).decode()
+          print('::error::payload_len=%d' % len(b64))
+          CH = 5000
           for n, off in enumerate(range(0, len(b64), CH)):
-              print('::error::B64PART%d:%s' % (n, b64[off:off + CH]))
-          print('\n'.join(errs[-25:]))
+              if n > 8:
+                  break
+              print('::error::RAW%d:%s' % (n, b64[off:off + CH]))
           PYEOF
           exit $(cat /tmp/rc.txt)
