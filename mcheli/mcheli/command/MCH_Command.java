@@ -142,7 +142,7 @@ public class MCH_Command extends CommandBase
             if (prm.length < 4) {
                 throw new WrongUsageException("Parameter error! : /mcheli title time[1~180] position[0~4] messege[JSON format]", new Object[0]);
             }
-            final String s = CommandBase.func_96332_d(sender, prm[3]);
+            final String s = CommandBase.getStringFromNthArg(sender, prm, 3);
             int showTime = Integer.valueOf(prm[1]);
             if (showTime < 1) {
                 showTime = 1;
@@ -158,7 +158,7 @@ public class MCH_Command extends CommandBase
                 pos = 5;
             }
             try {
-                final IChatComponent ichatcomponent = IChatComponent.Serializer.func_150699_a(s);
+                final IChatComponent ichatcomponent = IChatComponent.Serializer.jsonToComponent(s);
                 MCH_PacketTitle.send(ichatcomponent, 20 * showTime, pos);
             }
             catch (JsonParseException jsonparseexception) {
@@ -382,18 +382,18 @@ public class MCH_Command extends CommandBase
         if (args.length < 8) {
             throw new WrongUsageException("/mcheli fill <x1> <y1> <z1> <x2> <y2> <z2> <block name> [meta data] [oldBlockHandling] [data tag]", new Object[0]);
         }
-        int x1 = sender.getPlayerCoordinates().posX;
-        int y1 = sender.getPlayerCoordinates().posY;
-        int z1 = sender.getPlayerCoordinates().posZ;
-        int x2 = sender.getPlayerCoordinates().posX;
-        int y2 = sender.getPlayerCoordinates().posY;
-        int z2 = sender.getPlayerCoordinates().posZ;
-        x1 = MathHelper.floor_double(CommandBase.func_110666_a(sender, (double)x1, args[1]));
-        y1 = MathHelper.floor_double(CommandBase.func_110666_a(sender, (double)y1, args[2]));
-        z1 = MathHelper.floor_double(CommandBase.func_110666_a(sender, (double)z1, args[3]));
-        x2 = MathHelper.floor_double(CommandBase.func_110666_a(sender, (double)x2, args[4]));
-        y2 = MathHelper.floor_double(CommandBase.func_110666_a(sender, (double)y2, args[5]));
-        z2 = MathHelper.floor_double(CommandBase.func_110666_a(sender, (double)z2, args[6]));
+        int x1 = sender.getCommandSenderPosition().posX;
+        int y1 = sender.getCommandSenderPosition().posY;
+        int z1 = sender.getCommandSenderPosition().posZ;
+        int x2 = sender.getCommandSenderPosition().posX;
+        int y2 = sender.getCommandSenderPosition().posY;
+        int z2 = sender.getCommandSenderPosition().posZ;
+        x1 = MathHelper.floor_double(CommandBase.clamp_coord(sender, (double)x1, args[1]));
+        y1 = MathHelper.floor_double(CommandBase.clamp_coord(sender, (double)y1, args[2]));
+        z1 = MathHelper.floor_double(CommandBase.clamp_coord(sender, (double)z1, args[3]));
+        x2 = MathHelper.floor_double(CommandBase.clamp_coord(sender, (double)x2, args[4]));
+        y2 = MathHelper.floor_double(CommandBase.clamp_coord(sender, (double)y2, args[5]));
+        z2 = MathHelper.floor_double(CommandBase.clamp_coord(sender, (double)z2, args[6]));
         final Block block = CommandBase.getBlockByText(sender, args[7]);
         int metadata = 0;
         if (args.length >= 9) {
@@ -429,7 +429,7 @@ public class MCH_Command extends CommandBase
         NBTTagCompound nbttagcompound = new NBTTagCompound();
         boolean flag = false;
         if (args.length >= 11 && block.hasTileEntity()) {
-            final String s = CommandBase.func_147176_a(sender, args, 10, false).getUnformattedText();
+            final String s = CommandBase.getChatComponentFromNthArg(sender, args, 10).getUnformattedText();
             try {
                 final NBTBase nbtbase = JsonToNBT.func_150315_a(s);
                 if (!(nbtbase instanceof NBTTagCompound)) {
@@ -484,7 +484,7 @@ public class MCH_Command extends CommandBase
             }
         }
         if (result) {
-            notifyAdmins(sender, "commands.setblock.success", new Object[0]);
+            notifyOperators(sender, (ICommand)this, "commands.setblock.success", new Object[0]);
             return;
         }
         throw new CommandException("commands.setblock.noChange", new Object[0]);

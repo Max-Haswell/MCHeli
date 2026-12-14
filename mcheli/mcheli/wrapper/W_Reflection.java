@@ -156,7 +156,7 @@ public class W_Reflection
     
     public static List getNetworkManagers() {
         try {
-            final List list = (List)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkSystem.class, (Object)MinecraftServer.getServer().func_147137_ag(), new String[] { "networkManagers", "networkManagers" });
+            final List list = (List)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkSystem.class, (Object)MinecraftServer.getServer().getNetworkSystem(), new String[] { "networkManagers", "networkManagers" });
             return list;
         }
         catch (Exception e) {

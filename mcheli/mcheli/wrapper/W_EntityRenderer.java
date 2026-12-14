@@ -53,6 +53,6 @@ public class W_EntityRenderer
     }
     
     public static void renderEntityWithPosYaw(final RenderManager rm, final Entity par1Entity, final double par2, final double par4, final double par6, final float par8, final float par9, final boolean b) {
-        rm.func_147939_a(par1Entity, par2, par4, par6, par8, par9, b);
+        rm.doRenderEntity(par1Entity, par2, par4, par6, par8, par9, b);
     }
 }

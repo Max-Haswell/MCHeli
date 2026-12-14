@@ -103,7 +103,7 @@ public abstract class MCH_GuiScoreboard_Base extends W_GuiContainer
                 for (int l = 0; l < this.buttonList.size(); ++l) {
                     final GuiButton guibutton = (net.minecraft.client.gui.GuiButton)this.buttonList.get(l);
                     if (guibutton.mousePressed(this.mc, mouseX, mouseY)) {
-                        guibutton.func_146113_a(this.mc.getSoundHandler());
+                        guibutton.playPressSound(this.mc.getSoundHandler());
                         this.actionPerformed(guibutton);
                     }
                 }
@@ -174,7 +174,7 @@ public abstract class MCH_GuiScoreboard_Base extends W_GuiContainer
         final ScaledResolution scaledresolution = new W_ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
         final int ScaledWidth = scaledresolution.getScaledWidth();
         final int ScaledHeight = scaledresolution.getScaledHeight();
-        final ScoreObjective scoreobjective = mc.theWorld.getScoreboard().func_96539_a(0);
+        final ScoreObjective scoreobjective = mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(0);
         final NetHandlerPlayClient nethandlerplayclient = mc.thePlayer.sendQueue;
         final List list = nethandlerplayclient.playerInfoList;
         int MaxPlayers = (list.size() / 5 + 1) * 5;
@@ -218,7 +218,7 @@ public abstract class MCH_GuiScoreboard_Base extends W_GuiContainer
                     final int j4 = x + fontRendererObj.getStringWidth(playerName) + 5;
                     final int k4 = x + width - 12 - 5;
                     if (k4 - j4 > 5) {
-                        final Score score = scoreobjective.getScoreboard().func_96529_a(guiplayerinfo.name, scoreobjective);
+                        final Score score = scoreobjective.getScoreboard().getValueFromObjective(guiplayerinfo.name, scoreobjective);
                         final String s1 = EnumChatFormatting.YELLOW + "" + score.getScorePoints();
                         fontRendererObj.drawStringWithShadow(s1, k4 - fontRendererObj.getStringWidth(s1), y, 16777215);
                     }
