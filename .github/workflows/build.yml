@@ -33,16 +33,20 @@ jobs:
           python3 - << 'PYEOF'
           import base64, gzip, subprocess
           jar = '/home/runner/.gradle/caches/minecraft/net/minecraftforge/forge/1.7.10-10.13.2.1230/stable/12/forgeBin-1.7.10-10.13.2.1230.jar'
+          classes = ['net.minecraft.command.CommandBase','net.minecraft.command.ICommandSender',
+                     'net.minecraft.util.IChatComponent','net.minecraft.util.IChatComponent$Serializer',
+                     'net.minecraft.util.ChatComponentText','net.minecraft.client.gui.GuiButton',
+                     'net.minecraft.scoreboard.Scoreboard','net.minecraft.client.gui.GuiTextField',
+                     'net.minecraft.client.audio.SoundManager','net.minecraft.block.BlockDispenser']
           out = []
-          for cls in ['net.minecraft.item.Item', 'net.minecraft.item.ItemStack',
-                      'net.minecraft.inventory.IInventory', 'net.minecraft.item.ItemCoal']:
-              r = subprocess.run(['bash','-lc','javap -classpath %s %s 2>&1 | head -80' % (jar, cls)],
+          for cls in classes:
+              r = subprocess.run(['bash','-lc','javap -classpath %s "%s" 2>&1 | head -70' % (jar, cls)],
                                  capture_output=True, text=True)
               out.append('=== ' + cls)
               out.extend(r.stdout.splitlines())
-          body = '\n'.join(out[:900])
+          body = '\n'.join(out)
+          print('::error::body_len=%d' % len(body))
           b64 = base64.b64encode(gzip.compress(body.encode())).decode()
-          print('::error::facts_len=%d' % len(b64))
           for n, off in enumerate(range(0, len(b64), 5000)):
               if n > 8: break
               print('::error::FACT%d:%s' % (n, b64[off:off + 5000]))
