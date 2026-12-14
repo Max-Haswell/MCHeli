@@ -99,36 +99,98 @@ jobs:
         run: |
           set -euo pipefail
           exec 2> >(tee /tmp/rel.err >&2)
+
           version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+          mcver=$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '[:space:]')
+          forgever=$(sed -n 's/^forge_version=//p' gradle.properties | tr -d '[:space:]')
           tag="v${version}"
           jar="dist/mcheli-${version}.jar"
           short=$(git rev-parse --short "$SHA")
           branch="${GITHUB_REF_NAME}"
 
-          # Release notes: title, build metadata and the commits in this build.
-          {
-            echo "MCHeli ${version} for Minecraft 1.7.10 (Forge 10.13.2.1230)."
-            echo
-            echo "| | |"
-            echo "|---|---|"
-            echo "| Branch | \`${branch}\` |"
-            echo "| Commit | \`${short}\` |"
-            echo "| Build | [run](${RUN_URL}) |"
-            echo "| Jar | \`mcheli-${version}.jar\` (reobfuscated, drop into \`mods/\`) |"
-            echo
-            echo "### Changes"
-            echo
-            git log --no-merges --pretty='- %s (`%h`)' -n 20 "$SHA"
-          } > /tmp/notes.md
+          # ---------------------------------------------------------------
+          # Release notes (Russian, same layout as the other mods):
+          #   ## Внесённые изменения  ->  table: # | Описание изменения | Коммит
+          #   ## Установка           ->  numbered install steps
+          # ---------------------------------------------------------------
+          python3 - "$SHA" "$tag" "$jar" "$branch" "$short" "$mcver" "$forgever" "$RUN_URL" > /tmp/notes.md << 'PYEOF'
+          import subprocess
+          import sys
 
-          # Keep one release per mod version: drop the previous one (and its
-          # tag) so the release always points at the freshest commit.
+          sha, tag, jar, branch, short, mcver, forgever, run_url = sys.argv[1:9]
+
+          def git(*args):
+              return subprocess.run(['git', *args], capture_output=True, text=True,
+                                    check=True).stdout.strip()
+
+          def read_log(range_expr):
+              try:
+                  out = git('log', '--no-merges', '--pretty=%h\x1f%s', range_expr)
+              except subprocess.CalledProcessError:
+                  return []
+              return [line.split('\x1f', 1) for line in out.splitlines() if '\x1f' in line]
+
+          # Changes since the previous release; on the very first release fall
+          # back to the full history of the branch. Purely infrastructural
+          # commits ("CI: ...") are not interesting to players.
+          prev = [t for t in git('tag', '--list', 'v*', '--sort=-creatordate').split()
+                  if t != tag]
+          commits = read_log('%s..%s' % (prev[0], sha)) if prev else read_log(sha)
+          user_facing = [c for c in commits if not c[1].lower().startswith('ci:')]
+          commits = (user_facing or commits)[:30]
+
+          def row(n, subject, csha):
+              subject = subject.replace('|', '\\|').strip()
+              if len(subject) > 150:
+                  subject = subject[:147] + '...'
+              link = 'https://github.com/%s/commit/%s' % (REPO, csha)
+              return '| %d | %s | [%s](%s) |' % (n, subject, csha, link)
+
+          REPO = run_url.split('/actions/runs/')[0].replace('https://github.com/', '')
+
+          lines = []
+          lines.append('## Внесённые изменения')
+          lines.append('')
+          if commits:
+              lines.append('| # | Описание изменения | Коммит |')
+              lines.append('|---|--------------------|--------|')
+              for i, (csha, subject) in enumerate(commits, 1):
+                  lines.append(row(i, subject, csha))
+          else:
+              lines.append('_Изменения для этой сборки не найдены._')
+          lines.append('')
+          lines.append('---')
+          lines.append('')
+          lines.append('## Установка')
+          lines.append('')
+          lines.append('1. Установите Minecraft %s и совместимый Forge (сборка '
+                       'проверена на Forge %s).' % (mcver, forgever))
+          lines.append('2. Поместите `%s` в папку `mods`.' % jar.split('/')[-1])
+          lines.append('3. Удалите предыдущие версии MCHeli из папки `mods`, '
+                       'если таковые имеются.')
+          lines.append('4. При первом запуске появится конфиг `config/mcheli.cfg` — '
+                       'отредактируйте его при необходимости и примените изменения '
+                       'командой `/mcheli reconfig` (в одиночной игре) или '
+                       'перезапуском сервера.')
+          lines.append('')
+          lines.append('> Сборка: [%s](%s) · ветка `%s` · коммит `%s` · '
+                       'Minecraft %s / Forge %s' % (short, run_url, branch, short,
+                                                    mcver, forgever))
+          lines.append('')
+          print('\n'.join(lines))
+          PYEOF
+
+          echo "===== notes ====="
+          cat /tmp/notes.md
+
+          # One release per mod version: drop the previous release and its tag so
+          # the release always points at the freshest commit.
           gh release delete "$tag" --repo "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true
 
           gh release create "$tag" "$jar" \
             --repo "$REPO" \
             --target "$SHA" \
-            --title "MCHeli ${version}" \
+            --title "MCHeli v${version}" \
             --notes-file /tmp/notes.md \
             --draft=false \
             --prerelease=false \
