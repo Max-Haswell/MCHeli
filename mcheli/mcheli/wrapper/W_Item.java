@@ -29,17 +29,15 @@ public class W_Item extends Item
     }
 
     /**
-     * Item#setMaxDamage(int) and Item#getMaxDamage() are protected in 1.7.10.
-     * These helpers are only a convenience for the mod's own item classes,
-     * which already inherit the protected setter - external callers use the
-     * (public) getter through {@link #getMaxDamageOf(Item)}.
+     * Item#setMaxDurability(int) returns Item, which is handy for the chained
+     * registrations in MCH_MOD where the field assignment happens first.
      */
-    public static Item setMaxDamageOf(final W_Item item, final int damage) {
-        return item.setMaxDamage(damage);
+    public static Item setMaxDurabilityOf(final Item item, final int damage) {
+        return item.setMaxDurability(damage);
     }
 
-    public static int getMaxDamageOf(final Item item) {
-        return item.getMaxDamage();
+    public static int getMaxDurabilityOf(final Item item) {
+        return item.getMaxDurability();
     }
 
     public static Item setMaxStackSizeOf(final Item item, final int size) {

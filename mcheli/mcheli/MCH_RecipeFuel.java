@@ -19,7 +19,7 @@ public class MCH_RecipeFuel implements IRecipe
             final ItemStack is = inv.getStackInSlot(i);
             if (is != null) {
                 if (is.getItem() instanceof MCH_ItemFuel) {
-                    if (is.getItemDamage() == 0) {
+                    if (is.getMetadata() == 0) {
                         return false;
                     }
                     if (++jcnt > 1) {
@@ -42,7 +42,7 @@ public class MCH_RecipeFuel implements IRecipe
         for (int i = 0; i < inv.getSizeInventory(); ++i) {
             final ItemStack is = inv.getStackInSlot(i);
             if (is != null && is.getItem() instanceof MCH_ItemFuel) {
-                output.setItemDamage(is.getItemDamage());
+                output.setMetadata(is.getMetadata());
                 break;
             }
         }
@@ -50,14 +50,14 @@ public class MCH_RecipeFuel implements IRecipe
             final ItemStack is = inv.getStackInSlot(i);
             if (is != null && is.getItem() instanceof ItemCoal) {
                 int sp = 100;
-                if (is.getItemDamage() == 1) {
+                if (is.getMetadata() == 1) {
                     sp = 75;
                 }
-                if (output.getItemDamage() > sp) {
-                    output.setItemDamage(output.getItemDamage() - sp);
+                if (output.getMetadata() > sp) {
+                    output.setMetadata(output.getMetadata() - sp);
                 }
                 else {
-                    output.setItemDamage(0);
+                    output.setMetadata(0);
                 }
             }
         }

@@ -93,8 +93,8 @@ public class MCH_ClientToolTickHandler extends MCH_ClientTickHandlerBase
         }
         final ItemStack itemStack = player.getCurrentEquippedItem();
         if (itemStack != null && itemStack.getItem() instanceof MCH_ItemWrench) {
-            final int maxdm = itemStack.getMaxDamage();
-            final int dm = itemStack.getItemDamage();
+            final int maxdm = itemStack.getMaxDurability();
+            final int dm = itemStack.getMetadata();
             if (dm <= maxdm) {
                 final ItemStack renderItemstack = W_Reflection.getItemRenderer_ItemToRender();
                 if (renderItemstack == null || itemStack.getItem() == renderItemstack.getItem()) {

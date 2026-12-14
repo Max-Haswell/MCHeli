@@ -484,8 +484,8 @@ public class MCH_ClientCommonTickHandler extends W_TickHandler
         if (player.worldObj.isRemote) {
             final ItemStack currentItemstack = player.getCurrentEquippedItem();
             if (currentItemstack != null && currentItemstack.getItem() instanceof MCH_ItemWrench && player.getItemInUseCount() > 0 && player.getItemInUse() != currentItemstack) {
-                final int maxdm = currentItemstack.getMaxDamage();
-                final int dm = currentItemstack.getItemDamage();
+                final int maxdm = currentItemstack.getMaxDurability();
+                final int dm = currentItemstack.getMetadata();
                 if (dm <= maxdm && dm > 0) {
                     player.setItemInUse(currentItemstack, player.getItemInUseCount());
                 }

@@ -89,10 +89,10 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
         return !this.isDead && par1EntityPlayer.getDistanceSqToEntity((Entity)this) <= 64.0;
     }
     
-    public void openInventory() {
+    public void openChest() {
     }
     
-    public void closeInventory() {
+    public void closeChest() {
     }
     
     public boolean isItemValidForSlot(final int par1, final ItemStack par2ItemStack) {
@@ -107,12 +107,8 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
         return this.getInvName();
     }
     
-    public boolean isInventoryNameLocalized() {
+    public boolean isCustomInventoryName() {
         return false;
-    }
-    
-    public boolean hasCustomInventoryName() {
-        return this.isInventoryNameLocalized();
     }
     
     public int getInventoryStackLimit() {
@@ -134,7 +130,7 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
                         }
                         final ItemStack itemStack = itemstack;
                         itemStack.stackSize -= j;
-                        final EntityItem entityitem = new EntityItem(this.worldObj, this.posX + x, this.posY + y, this.posZ + z, new ItemStack(itemstack.getItem(), j, itemstack.getItemDamage()));
+                        final EntityItem entityitem = new EntityItem(this.worldObj, this.posX + x, this.posY + y, this.posZ + z, new ItemStack(itemstack.getItem(), j, itemstack.getMetadata()));
                         if (itemstack.hasTagCompound()) {
                             entityitem.getEntityItem().setTagCompound((NBTTagCompound)itemstack.getTagCompound().copy());
                         }

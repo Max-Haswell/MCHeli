@@ -23,7 +23,7 @@ public class MCH_ItemRangeFinder extends W_Item
     public MCH_ItemRangeFinder(final int itemId) {
         super(itemId);
         this.maxStackSize = 1;
-        this.setMaxDamage(10);
+        this.setMaxDurability(10);
     }
     
     public static boolean canUse(final EntityPlayer player) {
@@ -72,7 +72,7 @@ public class MCH_ItemRangeFinder extends W_Item
                 MCH_ItemRangeFinder.rangeFinderUseCooldown = 60;
                 MCH_PacketIndSpotEntity.send((EntityLivingBase)player, 0);
             }
-            else if (itemStack.getItemDamage() < itemStack.getMaxDamage()) {
+            else if (itemStack.getMetadata() < itemStack.getMaxDurability()) {
                 MCH_ItemRangeFinder.rangeFinderUseCooldown = 60;
                 MCH_PacketIndSpotEntity.send((EntityLivingBase)player, (MCH_ItemRangeFinder.mode == 0) ? 60 : 3);
             }

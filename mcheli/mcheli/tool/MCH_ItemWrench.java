@@ -30,7 +30,7 @@ public class MCH_ItemWrench extends W_Item
         super(itemId);
         this.toolMaterial = material;
         this.maxStackSize = 1;
-        this.setMaxDamage(material.getMaxUses());
+        this.setMaxDurability(material.getMaxUses());
         this.damageVsEntity = 4.0f + material.getDamageVsEntity();
     }
     

@@ -32,7 +32,7 @@ public class MCH_ToolPacketHandler
                     W_WorldFunc.MOD_playSoundAtEntity((Entity)player, "ng", 1.0f, 1.0f);
                 }
             }
-            else if (itemStack.getItemDamage() < itemStack.getMaxDamage()) {
+            else if (itemStack.getMetadata() < itemStack.getMaxDurability()) {
                 final MCH_Config config = MCH_MOD.config;
                 if (MCH_Config.RangeFinderConsume.prmBool) {
                     itemStack.damageItem(1, (EntityLivingBase)player);

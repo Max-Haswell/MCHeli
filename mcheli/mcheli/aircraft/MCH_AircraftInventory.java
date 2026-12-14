@@ -81,7 +81,7 @@ public class MCH_AircraftInventory implements IInventory
                         }
                         final ItemStack itemStack = itemstack;
                         itemStack.stackSize -= j;
-                        final EntityItem entityitem = new EntityItem(this.aircraft.worldObj, this.aircraft.posX + x, this.aircraft.posY + y, this.aircraft.posZ + z, new ItemStack(itemstack.getItem(), j, itemstack.getItemDamage()));
+                        final EntityItem entityitem = new EntityItem(this.aircraft.worldObj, this.aircraft.posX + x, this.aircraft.posY + y, this.aircraft.posZ + z, new ItemStack(itemstack.getItem(), j, itemstack.getMetadata()));
                         if (itemstack.hasTagCompound()) {
                             entityitem.getEntityItem().setTagCompound((NBTTagCompound)itemstack.getTagCompound().copy());
                         }
@@ -140,12 +140,8 @@ public class MCH_AircraftInventory implements IInventory
         return (s.length() <= 32) ? s : s.substring(0, 31);
     }
     
-    public boolean isInventoryNameLocalized() {
+    public boolean isCustomInventoryName() {
         return this.aircraft.getAcInfo() != null;
-    }
-    
-    public boolean hasCustomInventoryName() {
-        return this.isInventoryNameLocalized();
     }
     
     public int getInventoryStackLimit() {
@@ -163,10 +159,10 @@ public class MCH_AircraftInventory implements IInventory
         return true;
     }
     
-    public void openInventory() {
+    public void openChest() {
     }
     
-    public void closeInventory() {
+    public void closeChest() {
     }
     
     protected void writeEntityToNBT(final NBTTagCompound par1NBTTagCompound) {

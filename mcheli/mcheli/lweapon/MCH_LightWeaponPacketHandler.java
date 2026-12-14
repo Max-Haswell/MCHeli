@@ -39,7 +39,7 @@ public class MCH_LightWeaponPacketHandler
         if (pc.camMode > 0) {
             MCH_Lib.DbgLog(false, "MCH_LightWeaponPacketHandler NV=%s", (pc.camMode == 2) ? "ON" : "OFF");
         }
-        if (pc.useWeapon && is.getItemDamage() < is.getMaxDamage()) {
+        if (pc.useWeapon && is.getMetadata() < is.getMaxDurability()) {
             final String name = MCH_ItemLightWeaponBase.getName(player.getHeldItem());
             final MCH_WeaponBase w = MCH_WeaponCreator.createWeapon(player.worldObj, name, Vec3.createVectorHelper(0.0, 0.0, 0.0), 0.0f, 0.0f, null, false);
             final MCH_WeaponParam prm = new MCH_WeaponParam();
@@ -49,19 +49,19 @@ public class MCH_LightWeaponPacketHandler
             prm.option1 = pc.useWeaponOption1;
             prm.option2 = pc.useWeaponOption2;
             w.shot(prm);
-            if (!player.capabilities.isCreativeMode && is.getMaxDamage() == 1) {
+            if (!player.capabilities.isCreativeMode && is.getMaxDurability() == 1) {
                 final ItemStack itemStack = is;
                 --itemStack.stackSize;
             }
-            if (is.getMaxDamage() > 1) {
-                is.setItemDamage(is.getMaxDamage());
+            if (is.getMaxDurability() > 1) {
+                is.setMetadata(is.getMaxDurability());
             }
         }
-        else if (pc.cmpReload > 0 && is.getItemDamage() > 1 && W_EntityPlayer.hasItem(player, (Item)lweapon.bullet)) {
+        else if (pc.cmpReload > 0 && is.getMetadata() > 1 && W_EntityPlayer.hasItem(player, (Item)lweapon.bullet)) {
             if (!player.capabilities.isCreativeMode) {
                 W_EntityPlayer.consumeInventoryItem(player, (Item)lweapon.bullet);
             }
-            is.setItemDamage(0);
+            is.setMetadata(0);
         }
     }
 }
