@@ -65,6 +65,12 @@ public class MCH_Hud extends MCH_BaseInfo
                 String s = prm[2];
                 if (s.charAt(0) == '\"' && s.charAt(s.length() - 1) == '\"') {
                     s = s.substring(1, s.length() - 1);
+                    // The HUD tables are shipped in English, but the labels
+                    // ("FREE LOOK", "HOVERING", "NIGHT VISION", ...) should
+                    // follow the game language. A translation is looked up for
+                    // the exact text; when there is none the original label is
+                    // kept, so the tables still work as is.
+                    s = W_LanguageRegistry.translateHudLabel(s);
                     this.list.add(new MCH_HudItemString(fileLine, prm[0], prm[1], s, prm, item.equalsIgnoreCase("DrawCenteredString")));
                 }
             }

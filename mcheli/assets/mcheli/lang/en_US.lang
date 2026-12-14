@@ -132,7 +132,7 @@ item.mcheli:searam.name=Mk.15 mod.31 SeaRAM
 item.mcheli:sea_sparrow.name=Mk29 Missile Launcher
 item.mcheli:type93_launcher.name=Type 93 torpedo
 item.mcheli:vads.name=VADS
-tile.drafting_table.name=Drafting Table
+tile.mcheli:drafting_table.name=Drafting Table
 achievement.McHeliWelcome=Welcome to MC Helicopter MOD
 achievement.McHeliWelcome.desc=Put the helicopter
 achievement.McHeliSupplyFuel=Refueling
@@ -145,3 +145,73 @@ achievement.McHeliAintWarHell=Ain't war hell?
 achievement.McHeliAintWarHell.desc=?
 achievement.McHeliReliefSupplies=Relief supplies
 achievement.McHeliReliefSupplies.desc=Drop a container
+
+# Entity names (shown over the entity and in the F3 debug screen)
+entity.MCH.E.Heli.name=Helicopter
+entity.MCH.E.Plane.name=Plane
+entity.MCH.E.Tank.name=Tank
+entity.MCH.E.Vehicle.name=Vehicle
+entity.MCH.E.Container.name=Container
+entity.MCH.E.Seat.name=Seat
+entity.MCH.E.PSeat.name=Passenger Seat
+entity.MCH.E.HitBox.name=Hit Box
+entity.MCH.E.GLTD.name=GLTD
+entity.MCH.E.Chain.name=Chain
+entity.MCH.E.Parachute.name=Parachute
+entity.MCH.E.UavStation.name=UAV Station
+entity.MCH.E.Hide.name=Rope
+entity.MCH.E.Gunner.name=Gunner
+entity.MCH.E.Bullet.name=Bullet
+entity.MCH.E.Rocket.name=Rocket
+entity.MCH.E.AAM.name=Air-to-Air Missile
+entity.MCH.E.ASM.name=Air-to-Surface Missile
+entity.MCH.E.ATMissle.name=Anti-Tank Missile
+entity.MCH.E.Bomb.name=Bomb
+entity.MCH.E.MkRocket.name=Marker Rocket
+entity.MCH.E.Torpedo.name=Torpedo
+entity.MCH.E.TvMissle.name=TV Missile
+entity.MCH.E.Flare.name=Flare
+entity.MCH.E.Throwable.name=Throwable
+entity.MCH.E.DispItem.name=Dispenser Item
+
+# GUI of the drafting table and aircraft info cards
+mcheli.gui.helicopter_list=Helicopter List
+mcheli.gui.plane_list=Plane List
+mcheli.gui.vehicle_list=Vehicle List
+mcheli.gui.tank_list=Tank List
+mcheli.gui.item_list=Item List
+mcheli.gui.create=Create
+mcheli.gui.prev_page=Prev Page
+mcheli.gui.next_page=Next Page
+mcheli.gui.select=Select
+mcheli.gui.yes=YES
+mcheli.gui.no=NO
+mcheli.gui.info.name=Name
+mcheli.gui.info.hp=HP
+mcheli.gui.info.seat=Num of Seat
+mcheli.gui.info.gunner_mode=GunnerMode
+mcheli.gui.info.night_vision=NightVision
+mcheli.gui.info.radar=Radar
+mcheli.gui.info.inventory=Inventory
+mcheli.gui.info.vtol=VTOL
+mcheli.gui.info.armed=Armed----------------
+container.mcheli.chest=Container
+
+# HUD labels taken from assets/mcheli/hud/*.txt
+mcheli.hud.free_look=FREE LOOK
+mcheli.hud.hovering=HOVERING
+mcheli.hud.night_vision=NIGHT VISION
+mcheli.hud.thermal_vision=THERMAL VISION
+mcheli.hud.auto_pilot=Auto Pilot
+mcheli.hud.flare=[ FLARE ]
+mcheli.hud.vtol=VTOL
+mcheli.hud.dist=DIST = ----
+mcheli.hud.hp_slash=/
+
+# Buttons of the aircraft and config GUIs
+mcheli.gui.reload=Reload
+mcheli.gui.inventory=Inventory
+mcheli.gui.mod_options=MOD Options
+mcheli.gui.close=Close
+mcheli.gui.save_close=Save & Close
+mcheli.gui.cancel=Cancel

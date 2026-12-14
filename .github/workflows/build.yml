@@ -197,6 +197,67 @@ jobs:
           print('DataWatcher slot types match (%d reads checked)' % checked)
           PYEOF
 
+      # A translation only works when both sides agree on the key. The entity
+      # names were shipped as "entity.mcheli.MCH.E.Container.hame" (typo in the
+      # suffix), and the in-game name is built as "entity.<id>.name" from
+      # EntityList, so those entries never matched and raw ids like
+      # "entity.mcheli.MCH.E.Heli.name" were shown instead.
+      - name: Check language keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import glob
+          import re
+          import sys
+
+          # Suffixes the game actually uses for names.
+          ALLOWED_SUFFIXES = ('.name', '.desc')
+
+          problems = []
+          tables = {}
+          for path in sorted(glob.glob('mcheli/assets/mcheli/lang/*.lang')):
+              keys = {}
+              for number, raw in enumerate(open(path, encoding='utf-8', errors='replace'), 1):
+                  line = raw.strip()
+                  if not line or line.startswith('#') or '=' not in line:
+                      continue
+                  key, value = line.split('=', 1)
+                  key = key.strip()
+                  if not key:
+                      problems.append('%s:%d empty key' % (path, number))
+                      continue
+                  if key in keys:
+                      problems.append('%s:%d duplicate key %s (also on line %d)'
+                                      % (path, number, key, keys[key]))
+                      continue
+                  keys[key] = number
+                  # entity.*.name / entity.*.desc only
+                  if key.startswith('entity.') and not key.endswith(ALLOWED_SUFFIXES):
+                      problems.append('%s:%d suspicious entity key "%s": the game '
+                                      'builds "entity.<id>.name"' % (path, number, key))
+              tables[path] = keys
+
+          reference = tables.get('mcheli/assets/mcheli/lang/en_US.lang')
+          if reference is None:
+              problems.append('en_US.lang is missing')
+          else:
+              for path, keys in tables.items():
+                  if path.endswith('en_US.lang'):
+                      continue
+                  missing = sorted(set(reference) - set(keys))
+                  if missing:
+                      problems.append('%s misses %d keys present in en_US.lang: %s'
+                                      % (path, len(missing), ', '.join(missing[:8])))
+
+          if problems:
+              for problem in problems:
+                  print('::error::' + problem)
+              sys.exit(1)
+          print('language tables OK (%s)' % ', '.join(
+              '%s: %d' % (p.split('/')[-1], len(k)) for p, k in tables.items()))
+          PYEOF
+
       - uses: actions/upload-artifact@v4
         with:
           name: mcheli-release-jar

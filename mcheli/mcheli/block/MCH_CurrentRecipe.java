@@ -10,6 +10,7 @@ import mcheli.wrapper.modelloader.*;
 import mcheli.aircraft.*;
 import java.util.*;
 import mcheli.plane.*;
+import mcheli.wrapper.W_LanguageRegistry;
 import mcheli.weapon.*;
 import mcheli.*;
 import java.io.*;
@@ -71,20 +72,20 @@ public class MCH_CurrentRecipe
         if (info == null) {
             return;
         }
-        this.getAcInfoTextSub("Name", info.getItemStack().getDisplayName());
-        this.getAcInfoTextSub("HP", "" + info.maxHp);
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.name"), info.getItemStack().getDisplayName());
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.hp"), "" + info.maxHp);
         final int seatNum = info.isUAV ? (info.getNumSeat() - 1) : info.getNumSeat();
-        this.getAcInfoTextSub("Num of Seat", "" + seatNum);
-        this.getAcInfoTextSub("GunnerMode", info.isEnableGunnerMode ? "YES" : "NO");
-        this.getAcInfoTextSub("NightVision", info.isEnableNightVision ? "YES" : "NO");
-        this.getAcInfoTextSub("Radar", info.isEnableEntityRadar ? "YES" : "NO");
-        this.getAcInfoTextSub("Inventory", "" + info.inventorySize);
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.seat"), "" + seatNum);
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.gunner_mode"), info.isEnableGunnerMode ? W_LanguageRegistry.translate("mcheli.gui.yes") : W_LanguageRegistry.translate("mcheli.gui.no"));
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.night_vision"), info.isEnableNightVision ? W_LanguageRegistry.translate("mcheli.gui.yes") : W_LanguageRegistry.translate("mcheli.gui.no"));
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.radar"), info.isEnableEntityRadar ? W_LanguageRegistry.translate("mcheli.gui.yes") : W_LanguageRegistry.translate("mcheli.gui.no"));
+        this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.inventory"), "" + info.inventorySize);
         if (info instanceof MCP_PlaneInfo) {
             final MCP_PlaneInfo pinfo = (MCP_PlaneInfo)info;
-            this.getAcInfoTextSub("VTOL", pinfo.isEnableVtol ? "YES" : "NO");
+            this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.vtol"), pinfo.isEnableVtol ? W_LanguageRegistry.translate("mcheli.gui.yes") : W_LanguageRegistry.translate("mcheli.gui.no"));
         }
         if (info.getWeaponNum() > 0) {
-            this.getAcInfoTextSub("Armed----------------");
+            this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.armed"));
             for (int i = 0; i < info.getWeaponNum(); ++i) {
                 final String type = info.getWeaponSetById(i).type;
                 final MCH_WeaponInfo winfo = MCH_WeaponInfoManager.get(type);

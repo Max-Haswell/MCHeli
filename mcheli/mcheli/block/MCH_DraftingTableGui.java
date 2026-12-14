@@ -85,11 +85,11 @@ public class MCH_DraftingTableGui extends W_GuiContainer
         this.screenButtonList.add(new ArrayList<GuiButton>());
         List<GuiButton> list = null;
         list = this.screenButtonList.get(0);
-        final GuiButton btnHeli = new GuiButton(10, this.guiLeft + 20, this.guiTop + 20, 90, 20, "Helicopter List");
-        final GuiButton btnPlane = new GuiButton(11, this.guiLeft + 20, this.guiTop + 40, 90, 20, "Plane List");
-        final GuiButton btnVehicle = new GuiButton(12, this.guiLeft + 20, this.guiTop + 60, 90, 20, "Vehicle List");
-        final GuiButton btnTank = new GuiButton(13, this.guiLeft + 20, this.guiTop + 80, 90, 20, "Tank List");
-        final GuiButton btnItem = new GuiButton(14, this.guiLeft + 20, this.guiTop + 100, 90, 20, "Item List");
+        final GuiButton btnHeli = new GuiButton(10, this.guiLeft + 20, this.guiTop + 20, 90, 20, W_LanguageRegistry.translate("mcheli.gui.helicopter_list"));
+        final GuiButton btnPlane = new GuiButton(11, this.guiLeft + 20, this.guiTop + 40, 90, 20, W_LanguageRegistry.translate("mcheli.gui.plane_list"));
+        final GuiButton btnVehicle = new GuiButton(12, this.guiLeft + 20, this.guiTop + 60, 90, 20, W_LanguageRegistry.translate("mcheli.gui.vehicle_list"));
+        final GuiButton btnTank = new GuiButton(13, this.guiLeft + 20, this.guiTop + 80, 90, 20, W_LanguageRegistry.translate("mcheli.gui.tank_list"));
+        final GuiButton btnItem = new GuiButton(14, this.guiLeft + 20, this.guiTop + 100, 90, 20, W_LanguageRegistry.translate("mcheli.gui.item_list"));
         btnHeli.enabled = (MCH_HeliInfoManager.getInstance().getRecipeListSize() > 0);
         btnPlane.enabled = (MCP_PlaneInfoManager.getInstance().getRecipeListSize() > 0);
         btnVehicle.enabled = (MCH_VehicleInfoManager.getInstance().getRecipeListSize() > 0);
@@ -100,14 +100,14 @@ public class MCH_DraftingTableGui extends W_GuiContainer
         list.add(btnVehicle);
         list.add(btnTank);
         list.add(btnItem);
-        this.buttonCreate = new GuiButton(30, this.guiLeft + 120, this.guiTop + 89, 50, 20, "Create");
+        this.buttonCreate = new GuiButton(30, this.guiLeft + 120, this.guiTop + 89, 50, 20, W_LanguageRegistry.translate("mcheli.gui.create"));
         this.buttonPrev = new GuiButton(21, this.guiLeft + 120, this.guiTop + 111, 36, 20, "<<");
         this.buttonNext = new GuiButton(20, this.guiLeft + 155, this.guiTop + 111, 35, 20, ">>");
         list.add(this.buttonCreate);
         list.add(this.buttonPrev);
         list.add(this.buttonNext);
-        this.buttonPrevPage = new GuiButton(51, this.guiLeft + 210, this.guiTop + 210, 60, 20, "Prev Page");
-        this.buttonNextPage = new GuiButton(50, this.guiLeft + 270, this.guiTop + 210, 60, 20, "Next Page");
+        this.buttonPrevPage = new GuiButton(51, this.guiLeft + 210, this.guiTop + 210, 60, 20, W_LanguageRegistry.translate("mcheli.gui.prev_page"));
+        this.buttonNextPage = new GuiButton(50, this.guiLeft + 270, this.guiTop + 210, 60, 20, W_LanguageRegistry.translate("mcheli.gui.next_page"));
         list.add(this.buttonPrevPage);
         list.add(this.buttonNextPage);
         list = this.screenButtonList.get(1);
@@ -117,7 +117,7 @@ public class MCH_DraftingTableGui extends W_GuiContainer
             for (int x = 0; x < 2; ++x, ++i) {
                 final int px = this.guiLeft + 30 + x * 140;
                 final int py = this.guiTop + 40 + y * 70;
-                list.add(new GuiButton(40 + i, px, py, 45, 20, "Select"));
+                list.add(new GuiButton(40 + i, px, py, 45, 20, W_LanguageRegistry.translate("mcheli.gui.select")));
             }
             ++y;
         }

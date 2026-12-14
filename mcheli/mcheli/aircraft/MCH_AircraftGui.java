@@ -47,15 +47,15 @@ public class MCH_AircraftGui extends W_GuiContainer
     public void initGui() {
         super.initGui();
         this.buttonList.clear();
-        this.buttonReload = new GuiButton(1, this.guiLeft + 85, this.guiTop + 40, 50, 20, "Reload");
+        this.buttonReload = new GuiButton(1, this.guiLeft + 85, this.guiTop + 40, 50, 20, W_LanguageRegistry.translate("mcheli.gui.reload"));
         this.buttonNext = new GuiButton(3, this.guiLeft + 140, this.guiTop + 40, 20, 20, "<<");
         this.buttonPrev = new GuiButton(2, this.guiLeft + 160, this.guiTop + 40, 20, 20, ">>");
         this.buttonReload.enabled = this.canReload(this.thePlayer);
         this.buttonNext.enabled = (this.aircraft.getWeaponNum() >= 2);
         this.buttonPrev.enabled = (this.aircraft.getWeaponNum() >= 2);
-        this.buttonInventory = new GuiButton(6, this.guiLeft + 210 - 30 - 60, this.guiTop + 90, 80, 20, "Inventory");
-        this.buttonList.add(new GuiButton(5, this.guiLeft + 210 - 30 - 60, this.guiTop + 110, 80, 20, "MOD Options"));
-        this.buttonList.add(new GuiButton(4, this.guiLeft + 210 - 30 - 20, this.guiTop + 10, 40, 20, "Close"));
+        this.buttonInventory = new GuiButton(6, this.guiLeft + 210 - 30 - 60, this.guiTop + 90, 80, 20, W_LanguageRegistry.translate("mcheli.gui.inventory"));
+        this.buttonList.add(new GuiButton(5, this.guiLeft + 210 - 30 - 60, this.guiTop + 110, 80, 20, W_LanguageRegistry.translate("mcheli.gui.mod_options")));
+        this.buttonList.add(new GuiButton(4, this.guiLeft + 210 - 30 - 20, this.guiTop + 10, 40, 20, W_LanguageRegistry.translate("mcheli.gui.close")));
         this.buttonList.add(this.buttonReload);
         this.buttonList.add(this.buttonNext);
         this.buttonList.add(this.buttonPrev);

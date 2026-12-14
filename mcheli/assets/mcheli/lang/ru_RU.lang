@@ -146,8 +146,8 @@ item.mcheli:searam.name=Mk.15 mod.31 SeaRAM
 item.mcheli:sea_sparrow.name=Mk.29 — пусковая установка
 item.mcheli:type93_launcher.name=610-мм торпеда Тип 93
 item.mcheli:vads.name=M167 VADS (20 мм)
-tile.drafting_table.name=Чертёжный стол
-tile.lit_drafting_table.name=Чертёжный стол
+tile.mcheli:drafting_table.name=Чертёжный стол
+tile.mcheli:lit_drafting_table.name=Чертёжный стол
 achievement.McHeliWelcome=Добро пожаловать в MC Helicopter
 achievement.McHeliWelcome.desc=Разместите вертолёт
 achievement.McHeliSupplyFuel=Дозаправка
@@ -160,3 +160,73 @@ achievement.McHeliAintWarHell=Война — это ад, верно?
 achievement.McHeliAintWarHell.desc=?
 achievement.McHeliReliefSupplies=Гуманитарный груз
 achievement.McHeliReliefSupplies.desc=Сбросьте контейнер
+
+# Entity names (shown over the entity and in the F3 debug screen)
+entity.MCH.E.Heli.name=Вертолёт
+entity.MCH.E.Plane.name=Самолёт
+entity.MCH.E.Tank.name=Танк
+entity.MCH.E.Vehicle.name=Техника
+entity.MCH.E.Container.name=Контейнер
+entity.MCH.E.Seat.name=Сиденье
+entity.MCH.E.PSeat.name=Пассажирское сиденье
+entity.MCH.E.HitBox.name=Точка попадания
+entity.MCH.E.GLTD.name=GLTD
+entity.MCH.E.Chain.name=Цепь
+entity.MCH.E.Parachute.name=Парашют
+entity.MCH.E.UavStation.name=Станция БПЛА
+entity.MCH.E.Hide.name=Трос
+entity.MCH.E.Gunner.name=Стрелок
+entity.MCH.E.Bullet.name=Пуля
+entity.MCH.E.Rocket.name=Ракета
+entity.MCH.E.AAM.name=Ракета «воздух-воздух»
+entity.MCH.E.ASM.name=Ракета «воздух-земля»
+entity.MCH.E.ATMissle.name=Противотанковая ракета
+entity.MCH.E.Bomb.name=Бомба
+entity.MCH.E.MkRocket.name=Маркерная ракета
+entity.MCH.E.Torpedo.name=Торпеда
+entity.MCH.E.TvMissle.name=Телеракета
+entity.MCH.E.Flare.name=Тепловая ловушка
+entity.MCH.E.Throwable.name=Метательный предмет
+entity.MCH.E.DispItem.name=Предмет раздатчика
+
+# GUI of the drafting table and aircraft info cards
+mcheli.gui.helicopter_list=Вертолёты
+mcheli.gui.plane_list=Самолёты
+mcheli.gui.vehicle_list=Техника
+mcheli.gui.tank_list=Танки
+mcheli.gui.item_list=Предметы
+mcheli.gui.create=Создать
+mcheli.gui.prev_page=Назад
+mcheli.gui.next_page=Вперёд
+mcheli.gui.select=Выбрать
+mcheli.gui.yes=ДА
+mcheli.gui.no=НЕТ
+mcheli.gui.info.name=Название
+mcheli.gui.info.hp=Прочность
+mcheli.gui.info.seat=Мест
+mcheli.gui.info.gunner_mode=Режим стрелка
+mcheli.gui.info.night_vision=Ночное зрение
+mcheli.gui.info.radar=Радар
+mcheli.gui.info.inventory=Инвентарь
+mcheli.gui.info.vtol=ВВП (VTOL)
+mcheli.gui.info.armed=Вооружение--------------
+container.mcheli.chest=Контейнер
+
+# HUD labels taken from assets/mcheli/hud/*.txt
+mcheli.hud.free_look=СВОБОДНЫЙ ВЗГЛЯД
+mcheli.hud.hovering=ЗАВИСАНИЕ
+mcheli.hud.night_vision=НОЧНОЕ ЗРЕНИЕ
+mcheli.hud.thermal_vision=ТЕПЛОВОЕ ЗРЕНИЕ
+mcheli.hud.auto_pilot=Автопилот
+mcheli.hud.flare=[ ЛОВУШКА ]
+mcheli.hud.vtol=ВВП
+mcheli.hud.dist=ДИСТ = ----
+mcheli.hud.hp_slash=/
+
+# Buttons of the aircraft and config GUIs
+mcheli.gui.reload=Перезарядка
+mcheli.gui.inventory=Инвентарь
+mcheli.gui.mod_options=Настройки мода
+mcheli.gui.close=Закрыть
+mcheli.gui.save_close=Сохранить и выйти
+mcheli.gui.cancel=Отмена

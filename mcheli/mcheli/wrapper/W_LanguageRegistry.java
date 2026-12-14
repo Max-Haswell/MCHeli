@@ -7,6 +7,7 @@ package mcheli.wrapper;
 import net.minecraft.item.*;
 import net.minecraft.block.*;
 import net.minecraft.stats.*;
+import net.minecraft.util.StatCollector;
 import cpw.mods.fml.common.registry.LanguageRegistry;
 import mcheli.*;
 import java.util.*;
@@ -14,6 +15,52 @@ import java.io.*;
 
 public class W_LanguageRegistry
 {
+    /**
+     * Translates a key through the game's language table, falling back to the
+     * key itself when no translation is present. Used by the mod's GUIs: they
+     * used to contain hardcoded English strings, so the Russian translation
+     * shipped in the jar could not reach them.
+     */
+    public static String translate(final String key) {
+        try {
+            final String value = StatCollector.translateToLocal(key);
+            return (value == null || value.isEmpty()) ? key : value;
+        }
+        catch (Throwable t) {
+            return key;
+        }
+    }
+
+    /**
+     * Translates a HUD label taken from the mod's .txt HUD tables.
+     *
+     * Those tables are part of the mod's own data files and contain English
+     * words ("FREE LOOK", "HOVERING", "NIGHT VISION"). The text is used as the
+     * translation key with a HUD prefix, so a shipped language file can
+     * translate it without the tables having to be rewritten; text that has no
+     * translation is returned unchanged.
+     */
+    public static String translateHudLabel(final String label) {
+        if (label == null || label.isEmpty()) {
+            return label;
+        }
+        final String key = "mcheli.hud." + label.trim().toLowerCase().replace(' ', '_');
+        final String value = translate(key);
+        return (value == null || value.equals(key)) ? label : value;
+    }
+
+    /**
+     * Same, with %s/%d placeholders filled in.
+     */
+    public static String format(final String key, final Object... args) {
+        try {
+            return StatCollector.translateToLocalFormatted(key, args);
+        }
+        catch (Throwable t) {
+            return key;
+        }
+    }
+
     private static HashMap<String, ArrayList<String>> map;
     
     public static void addName(final Object objectToName, final String name) {

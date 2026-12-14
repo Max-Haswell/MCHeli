@@ -334,8 +334,8 @@ public class MCH_ConfigGui extends W_GuiContainer
         for (final GuiButton b2 : this.listDevelopButtons) {
             this.buttonList.add(b2);
         }
-        this.buttonList.add(new GuiButton(100, x2, y + 175, 80, 20, "Save & Close"));
-        this.buttonList.add(new GuiButton(101, x2 + 90, y + 175, 60, 20, "Cancel"));
+        this.buttonList.add(new GuiButton(100, x2, y + 175, 80, 20, W_LanguageRegistry.translate("mcheli.gui.save_close")));
+        this.buttonList.add(new GuiButton(101, x2 + 90, y + 175, 60, 20, W_LanguageRegistry.translate("mcheli.gui.cancel")));
         this.switchScreen(0);
         this.applySwitchScreen();
         this.getAllStatusFromConfig();
