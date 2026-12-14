@@ -53,7 +53,7 @@ public class MCH_PacketNotifySpotedEntity extends MCH_Packet
                 dos.writeInt(this.entityId[i]);
             }
         }
-        catch (Exception e) {
+        catch (Exception e2) {
             e.printStackTrace();
         }
     }

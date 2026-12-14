@@ -35,7 +35,7 @@ public class MCH_PacketIndSpotEntity extends MCH_Packet
         try {
             dos.writeInt(this.targetFilter);
         }
-        catch (Exception e) {
+        catch (Exception e2) {
             e.printStackTrace();
         }
     }

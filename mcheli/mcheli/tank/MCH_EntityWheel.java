@@ -63,16 +63,16 @@ public class MCH_EntityWheel extends W_Entity
         final AxisAlignedBB axisalignedbb = this.boundingBox.copy();
         List list = this.getCollidingBoundingBoxes(this, this.boundingBox.addCoord(parX, parY, parZ));
         for (int i = 0; i < list.size(); ++i) {
-            parY = list.get(i).calculateYOffset(this.boundingBox, parY);
+            parY = ((AxisAlignedBB)list.get(i)).calculateYOffset(this.boundingBox, parY);
         }
         this.boundingBox.offset(0.0, parY, 0.0);
         final boolean flag1 = this.onGround || (my != parY && my < 0.0);
         for (int j = 0; j < list.size(); ++j) {
-            parX = list.get(j).calculateXOffset(this.boundingBox, parX);
+            parX = ((AxisAlignedBB)list.get(j)).calculateXOffset(this.boundingBox, parX);
         }
         this.boundingBox.offset(parX, 0.0, 0.0);
         for (int k = 0; k < list.size(); ++k) {
-            parZ = list.get(k).calculateZOffset(this.boundingBox, parZ);
+            parZ = ((AxisAlignedBB)list.get(k)).calculateZOffset(this.boundingBox, parZ);
         }
         this.boundingBox.offset(0.0, 0.0, parZ);
         if (this.stepHeight > 0.0f && flag1 && this.yOffset2 < 0.05f && (mx != parX || mz != parZ)) {
@@ -86,20 +86,20 @@ public class MCH_EntityWheel extends W_Entity
             this.boundingBox.setBB(axisalignedbb);
             list = this.getCollidingBoundingBoxes(this, this.boundingBox.addCoord(mx, parY, mz));
             for (int l = 0; l < list.size(); ++l) {
-                parY = list.get(l).calculateYOffset(this.boundingBox, parY);
+                parY = ((AxisAlignedBB)list.get(l)).calculateYOffset(this.boundingBox, parY);
             }
             this.boundingBox.offset(0.0, parY, 0.0);
             for (int l = 0; l < list.size(); ++l) {
-                parX = list.get(l).calculateXOffset(this.boundingBox, parX);
+                parX = ((AxisAlignedBB)list.get(l)).calculateXOffset(this.boundingBox, parX);
             }
             this.boundingBox.offset(parX, 0.0, 0.0);
             for (int l = 0; l < list.size(); ++l) {
-                parZ = list.get(l).calculateZOffset(this.boundingBox, parZ);
+                parZ = ((AxisAlignedBB)list.get(l)).calculateZOffset(this.boundingBox, parZ);
             }
             this.boundingBox.offset(0.0, 0.0, parZ);
             parY = -this.stepHeight;
             for (int l = 0; l < list.size(); ++l) {
-                parY = list.get(l).calculateYOffset(this.boundingBox, parY);
+                parY = ((AxisAlignedBB)list.get(l)).calculateYOffset(this.boundingBox, parY);
             }
             this.boundingBox.offset(0.0, parY, 0.0);
             if (bkParX * bkParX + bkParZ * bkParZ >= parX * parX + parZ * parZ) {

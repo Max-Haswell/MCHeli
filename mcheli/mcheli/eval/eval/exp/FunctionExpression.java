@@ -65,7 +65,7 @@ public class FunctionExpression extends Col1Expression
         final List args = this.evalArgsLong();
         try {
             final Long[] arr = new Long[args.size()];
-            return this.share.func.evalLong(obj, this.name, args.toArray(arr));
+            return this.share.func.evalLong(obj, this.name, (Long[])args.toArray(arr));
         }
         catch (EvalException e) {
             throw e;

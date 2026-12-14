@@ -43,7 +43,7 @@ public class MCH_Explosion extends Explosion
         this.isPlaySound = true;
         this.isInWater = false;
         this.result = null;
-        this.explodedPlayer = ((player instanceof EntityPlayer) ? player : null);
+        this.explodedPlayer = ((player instanceof EntityPlayer) ? (EntityPlayer)player : null);
     }
     
     public boolean isRemote() {
@@ -154,7 +154,7 @@ public class MCH_Explosion extends Explosion
         final Vec3 vec3 = W_WorldFunc.getWorldVec3(this.world, this.explosionX, this.explosionY, this.explosionZ);
         this.exploder = (Entity)this.explodedPlayer;
         for (int k3 = 0; k3 < list.size(); ++k3) {
-            final Entity entity = list.get(k3);
+            final Entity entity = (Entity)list.get(k3);
             final double d10 = entity.getDistance(this.explosionX, this.explosionY, this.explosionZ) / this.explosionSize;
             if (d10 <= 1.0) {
                 double d7 = entity.posX - this.explosionX;
@@ -345,7 +345,7 @@ public class MCH_Explosion extends Explosion
     }
     
     public static void effectExplosion(final World world, final Entity exploder, final double explosionX, final double explosionY, final double explosionZ, final float explosionSize, final boolean isSmoking) {
-        final List affectedBlockPositions = new ArrayList();
+        final List<ChunkPosition> affectedBlockPositions = new ArrayList<ChunkPosition>();
         final int field_77289_h = 16;
         final float f = explosionSize;
         final HashSet hashset = new HashSet();
@@ -393,7 +393,7 @@ public class MCH_Explosion extends Explosion
             MCH_ParticlesUtil.DEF_spawnParticle("largeexplode", explosionX, explosionY, explosionZ, 1.0, 0.0, 0.0, 10.0f);
         }
         if (isSmoking) {
-            final Iterator iterator = affectedBlockPositions.iterator();
+            final Iterator<ChunkPosition> iterator = affectedBlockPositions.iterator();
             int cnt = 0;
             int flareCnt = (int)explosionSize;
             while (iterator.hasNext()) {
@@ -469,7 +469,7 @@ public class MCH_Explosion extends Explosion
     }
     
     public static void DEF_effectExplosion(final World world, final Entity exploder, final double explosionX, final double explosionY, final double explosionZ, final float explosionSize, final boolean isSmoking) {
-        final List affectedBlockPositions = new ArrayList();
+        final List<ChunkPosition> affectedBlockPositions = new ArrayList<ChunkPosition>();
         final int field_77289_h = 16;
         final float f = explosionSize;
         final HashSet hashset = new HashSet();

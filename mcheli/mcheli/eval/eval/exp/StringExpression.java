@@ -51,12 +51,12 @@ public class StringExpression extends WordExpression
             try {
                 return Long.parseLong(this.word);
             }
-            catch (Exception e) {
+            catch (Exception e2) {
                 try {
                     return (long)Double.parseDouble(this.word);
                 }
-                catch (Exception e) {
-                    throw new EvalException(2003, this.word, this.string, this.pos, (Throwable)e);
+                catch (Exception e3) {
+                    throw new EvalException(2003, this.word, this.string, this.pos, (Throwable)e3);
                 }
             }
         }

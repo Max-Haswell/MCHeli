@@ -2589,7 +2589,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         final AxisAlignedBB axisalignedbb = this.boundingBox.copy();
         List list = getCollidingBoundingBoxes(this, this.boundingBox.addCoord(par1, par3, par5));
         for (int i = 0; i < list.size(); ++i) {
-            par3 = list.get(i).calculateYOffset(this.boundingBox, par3);
+            par3 = ((AxisAlignedBB)list.get(i)).calculateYOffset(this.boundingBox, par3);
         }
         this.boundingBox.offset(0.0, par3, 0.0);
         if (!this.field_70135_K && d7 != par3) {
@@ -2599,7 +2599,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         final boolean flag1 = this.onGround || (d7 != par3 && d7 < 0.0);
         for (int j = 0; j < list.size(); ++j) {
-            par1 = list.get(j).calculateXOffset(this.boundingBox, par1);
+            par1 = ((AxisAlignedBB)list.get(j)).calculateXOffset(this.boundingBox, par1);
         }
         this.boundingBox.offset(par1, 0.0, 0.0);
         if (!this.field_70135_K && d6 != par1) {
@@ -2608,7 +2608,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             par1 = 0.0;
         }
         for (int j = 0; j < list.size(); ++j) {
-            par5 = list.get(j).calculateZOffset(this.boundingBox, par5);
+            par5 = ((AxisAlignedBB)list.get(j)).calculateZOffset(this.boundingBox, par5);
         }
         this.boundingBox.offset(0.0, 0.0, par5);
         if (!this.field_70135_K && d8 != par5) {
@@ -2627,7 +2627,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             this.boundingBox.setBB(axisalignedbb);
             list = getCollidingBoundingBoxes(this, this.boundingBox.addCoord(d6, par3, d8));
             for (int k = 0; k < list.size(); ++k) {
-                par3 = list.get(k).calculateYOffset(this.boundingBox, par3);
+                par3 = ((AxisAlignedBB)list.get(k)).calculateYOffset(this.boundingBox, par3);
             }
             this.boundingBox.offset(0.0, par3, 0.0);
             if (!this.field_70135_K && d7 != par3) {
@@ -2636,7 +2636,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 par1 = 0.0;
             }
             for (int k = 0; k < list.size(); ++k) {
-                par1 = list.get(k).calculateXOffset(this.boundingBox, par1);
+                par1 = ((AxisAlignedBB)list.get(k)).calculateXOffset(this.boundingBox, par1);
             }
             this.boundingBox.offset(par1, 0.0, 0.0);
             if (!this.field_70135_K && d6 != par1) {
@@ -2645,7 +2645,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 par1 = 0.0;
             }
             for (int k = 0; k < list.size(); ++k) {
-                par5 = list.get(k).calculateZOffset(this.boundingBox, par5);
+                par5 = ((AxisAlignedBB)list.get(k)).calculateZOffset(this.boundingBox, par5);
             }
             this.boundingBox.offset(0.0, 0.0, par5);
             if (!this.field_70135_K && d8 != par5) {
@@ -2661,7 +2661,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             else {
                 par3 = -this.stepHeight;
                 for (int k = 0; k < list.size(); ++k) {
-                    par3 = list.get(k).calculateYOffset(this.boundingBox, par3);
+                    par3 = ((AxisAlignedBB)list.get(k)).calculateYOffset(this.boundingBox, par3);
                 }
                 this.boundingBox.offset(0.0, par3, 0.0);
             }

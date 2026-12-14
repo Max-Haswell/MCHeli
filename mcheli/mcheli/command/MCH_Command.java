@@ -115,7 +115,7 @@ public class MCH_Command extends CommandBase
             if (prm.length < 2) {
                 throw new CommandException("Parameter error! : /mcheli modlist playerName", new Object[0]);
             }
-            final EntityPlayerMP reqPlayer = (sender instanceof EntityPlayerMP) ? sender : null;
+            final EntityPlayerMP reqPlayer = (sender instanceof EntityPlayerMP) ? (EntityPlayerMP)sender : null;
             for (int i = 1; i < prm.length; ++i) {
                 final EntityPlayerMP player2 = getPlayer(sender, prm[i]);
                 if (player2 != null) {
@@ -291,8 +291,9 @@ public class MCH_Command extends CommandBase
         int attacked = 0;
         final List list = sender.getEntityWorld().loadedEntityList;
         for (int i = 0; i < list.size(); ++i) {
-            if (list.get(i) != null && !(list.get(i) instanceof EntityPlayer) && list.get(i).getClass().getName().toLowerCase().indexOf(className) >= 0) {
-                list.get(i).attackEntityFrom(ds, damage);
+            final Entity entity = (Entity)list.get(i);
+            if (entity != null && !(entity instanceof EntityPlayer) && entity.getClass().getName().toLowerCase().indexOf(className) >= 0) {
+                entity.attackEntityFrom(ds, damage);
                 ++attacked;
             }
         }
@@ -307,8 +308,9 @@ public class MCH_Command extends CommandBase
         int killed = 0;
         final List list = sender.getEntityWorld().loadedEntityList;
         for (int i = 0; i < list.size(); ++i) {
-            if (list.get(i) != null && !(list.get(i) instanceof EntityPlayer) && list.get(i).getClass().getName().toLowerCase().indexOf(className) >= 0) {
-                list.get(i).setDead();
+            final Entity entity = (Entity)list.get(i);
+            if (entity != null && !(entity instanceof EntityPlayer) && entity.getClass().getName().toLowerCase().indexOf(className) >= 0) {
+                entity.setDead();
                 ++killed;
             }
         }
@@ -323,8 +325,9 @@ public class MCH_Command extends CommandBase
         final List list = sender.getEntityWorld().loadedEntityList;
         int removed = 0;
         for (int i = 0; i < list.size(); ++i) {
-            if (list.get(i) != null && !(list.get(i) instanceof EntityPlayer) && list.get(i).getClass().getName().toLowerCase().indexOf(className) >= 0) {
-                list.get(i).isDead = true;
+            final Entity entity = (Entity)list.get(i);
+            if (entity != null && !(entity instanceof EntityPlayer) && entity.getClass().getName().toLowerCase().indexOf(className) >= 0) {
+                entity.isDead = true;
                 ++removed;
             }
         }

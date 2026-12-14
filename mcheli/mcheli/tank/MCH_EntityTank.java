@@ -206,7 +206,7 @@ public class MCH_EntityTank extends MCH_EntityAircraft
     
     public double calculateXOffset(final List list, final AxisAlignedBB bb, double parX) {
         for (int i = 0; i < list.size(); ++i) {
-            parX = list.get(i).calculateXOffset(bb, parX);
+            parX = ((AxisAlignedBB)list.get(i)).calculateXOffset(bb, parX);
         }
         bb.offset(parX, 0.0, 0.0);
         return parX;
@@ -214,7 +214,7 @@ public class MCH_EntityTank extends MCH_EntityAircraft
     
     public double calculateYOffset(final List list, final AxisAlignedBB bb, double parY) {
         for (int i = 0; i < list.size(); ++i) {
-            parY = list.get(i).calculateYOffset(bb, parY);
+            parY = ((AxisAlignedBB)list.get(i)).calculateYOffset(bb, parY);
         }
         bb.offset(0.0, parY, 0.0);
         return parY;
@@ -222,7 +222,7 @@ public class MCH_EntityTank extends MCH_EntityAircraft
     
     public double calculateZOffset(final List list, final AxisAlignedBB bb, double parZ) {
         for (int i = 0; i < list.size(); ++i) {
-            parZ = list.get(i).calculateZOffset(bb, parZ);
+            parZ = ((AxisAlignedBB)list.get(i)).calculateZOffset(bb, parZ);
         }
         bb.offset(0.0, 0.0, parZ);
         return parZ;

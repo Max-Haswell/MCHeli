@@ -52,7 +52,7 @@ public class MCH_PacketModList extends MCH_Packet
                 dos.writeUTF(s);
             }
         }
-        catch (Exception e) {
+        catch (Exception e2) {
             e.printStackTrace();
         }
     }

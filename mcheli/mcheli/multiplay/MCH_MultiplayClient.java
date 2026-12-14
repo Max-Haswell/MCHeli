@@ -210,7 +210,7 @@ public class MCH_MultiplayClient
                     MCH_MultiplayClient.modList.add(file.getName() + litemod_json);
                 }
             }
-            catch (Exception e) {
+            catch (Exception e2) {
                 MCH_MultiplayClient.modList.add(file.getName() + " : Read LiteLoader failed.");
             }
         }
