@@ -151,7 +151,19 @@ public class MCH_Lib
     public static float getPosAngle(final double tx, final double tz, final double cx, final double cz) {
         final double length_A = Math.sqrt(tx * tx + tz * tz);
         final double length_B = Math.sqrt(cx * cx + cz * cz);
-        final double cos_sita = (tx * cx + tz * cz) / (length_A * length_B);
+        // A zero-length vector divided by zero gives NaN, and a cosine that
+        // drifted slightly outside [-1, 1] makes acos return NaN. Both then
+        // propagated through the search-light and target-spotting checks.
+        if (length_A <= 0.0 || length_B <= 0.0) {
+            return 0.0f;
+        }
+        double cos_sita = (tx * cx + tz * cz) / (length_A * length_B);
+        if (cos_sita > 1.0) {
+            cos_sita = 1.0;
+        }
+        else if (cos_sita < -1.0) {
+            cos_sita = -1.0;
+        }
         final double sita = Math.acos(cos_sita);
         return (float)(sita * 180.0 / 3.141592653589793);
     }

@@ -44,7 +44,15 @@ public class W_LanguageRegistry
         if (label == null || label.isEmpty()) {
             return label;
         }
-        final String key = "mcheli.hud." + label.trim().toLowerCase().replace(' ', '_');
+        // "FREE LOOK" -> mcheli.hud.free_look, and "DIST = ----" -> mcheli.hud.dist:
+        // punctuation and the padding around it are dropped instead of being
+        // turned into underscores, which used to make the "dist" entry dead.
+        String norm = label.trim().toLowerCase().replaceAll("[^a-z0-9]+", "_");
+        norm = norm.replaceAll("^_+|_+$", "");
+        if (norm.isEmpty()) {
+            return label;
+        }
+        final String key = "mcheli.hud." + norm;
         final String value = translate(key);
         return (value == null || value.equals(key)) ? label : value;
     }
