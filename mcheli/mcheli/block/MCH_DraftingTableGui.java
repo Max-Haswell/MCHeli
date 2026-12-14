@@ -177,7 +177,7 @@ public class MCH_DraftingTableGui extends W_GuiContainer
     public void switchScreen(final int id) {
         this.screenId = id;
         for (int i = 0; i < this.buttonList.size(); ++i) {
-            W_GuiButton.setVisible(this.buttonList.get(i), false);
+            W_GuiButton.setVisible((GuiButton)this.buttonList.get(i), false);
         }
         if (id < this.screenButtonList.size()) {
             final List<GuiButton> list = this.screenButtonList.get(id);
@@ -495,7 +495,7 @@ public class MCH_DraftingTableGui extends W_GuiContainer
         else if (recipe instanceof ShapelessRecipes) {
             final ShapelessRecipes rcp2 = (ShapelessRecipes)recipe;
             for (int i = 0; i < rcp2.recipeItems.size(); ++i) {
-                this.drawItemStack(rcp2.recipeItems.get(i), x + i % 3 * 18, y + i / 3 * 18);
+                this.drawItemStack((ItemStack)rcp2.recipeItems.get(i), x + i % 3 * 18, y + i / 3 * 18);
             }
         }
         this.drawItemStack(recipe.getRecipeOutput(), x + 54 + 3, y + 18);

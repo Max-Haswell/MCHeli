@@ -54,7 +54,7 @@ public class MCH_PacketNotifySpotedEntity extends MCH_Packet
             }
         }
         catch (Exception e2) {
-            e.printStackTrace();
+            e2.printStackTrace();
         }
     }
     

@@ -135,7 +135,7 @@ public class MCP_PlaneInfo extends MCH_AircraftInfo
         else if (item.compareTo("addpartnozzle") == 0) {
             final String[] s = data.split("\\s*,\\s*");
             if (s.length == 6) {
-                final MCH_AircraftInfo.DrawnPart n3 = new MCH_AircraftInfo.DrawnPart((MCH_AircraftInfo)this, this.toFloat(s[0]), this.toFloat(s[1]), this.toFloat(s[2]), this.toFloat(s[3]), this.toFloat(s[4]), this.toFloat(s[5]), "nozzle" + this.nozzles.size());
+                final MCH_AircraftInfo.DrawnPart n3 = new MCH_AircraftInfo.DrawnPart(this.toFloat(s[0]), this.toFloat(s[1]), this.toFloat(s[2]), this.toFloat(s[3]), this.toFloat(s[4]), this.toFloat(s[5]), "nozzle" + this.nozzles.size());
                 this.nozzles.add(n3);
             }
         }

@@ -41,7 +41,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, (Object)dist, new String[] { "thirdPersonDistance", "thirdPersonDistance" });
         }
         catch (Exception e2) {
-            e.printStackTrace();
+            e2.printStackTrace();
         }
     }
     
@@ -51,7 +51,7 @@ public class W_Reflection
             return (float)ObfuscationReflectionHelper.getPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, new String[] { "thirdPersonDistance", "thirdPersonDistance" });
         }
         catch (Exception e3) {
-            e.printStackTrace();
+            e3.printStackTrace();
             return 4.0f;
         }
     }
@@ -64,7 +64,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, (Object)roll, new String[] { "prevCamRoll", "prevCamRoll" });
         }
         catch (Exception e4) {
-            e.printStackTrace();
+            e4.printStackTrace();
         }
     }
     
@@ -74,7 +74,7 @@ public class W_Reflection
             return (float)ObfuscationReflectionHelper.getPrivateValue((Class)EntityRenderer.class, (Object)Minecraft.getMinecraft().entityRenderer, new String[] { "prevCamRoll", "prevCamRoll" });
         }
         catch (Exception e5) {
-            e.printStackTrace();
+            e5.printStackTrace();
             return 0.0f;
         }
     }
@@ -89,7 +89,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)EntityRenderer.class, (Object)mc.entityRenderer, (Object)zoom, new String[] { "cameraZoom", "cameraZoom" });
         }
         catch (Exception e6) {
-            e.printStackTrace();
+            e6.printStackTrace();
         }
     }
     
@@ -98,7 +98,7 @@ public class W_Reflection
             final Minecraft mc = Minecraft.getMinecraft();
         }
         catch (Exception e7) {
-            e.printStackTrace();
+            e7.printStackTrace();
         }
     }
     
@@ -108,7 +108,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)PlayerControllerMP.class, (Object)mc.playerController, (Object)n, new String[] { "blockHitDelay", "blockHitDelay" });
         }
         catch (Exception e8) {
-            e.printStackTrace();
+            e8.printStackTrace();
         }
     }
     
@@ -121,7 +121,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), (Object)itemToRender, new String[] { "itemToRender", "itemToRender" });
         }
         catch (Exception e9) {
-            e.printStackTrace();
+            e9.printStackTrace();
         }
     }
     
@@ -131,7 +131,7 @@ public class W_Reflection
             return itemstack;
         }
         catch (Exception e10) {
-            e.printStackTrace();
+            e10.printStackTrace();
             return null;
         }
     }
@@ -141,7 +141,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), (Object)equippedProgress, new String[] { "equippedProgress", "equippedProgress" });
         }
         catch (Exception e11) {
-            e.printStackTrace();
+            e11.printStackTrace();
         }
     }
     
@@ -150,7 +150,7 @@ public class W_Reflection
             ObfuscationReflectionHelper.setPrivateValue((Class)Entity.class, (Object)entity, (Object)bb, new String[] { "boundingBox", "boundingBox" });
         }
         catch (Exception e12) {
-            e.printStackTrace();
+            e12.printStackTrace();
         }
     }
     
@@ -160,7 +160,7 @@ public class W_Reflection
             return list;
         }
         catch (Exception e13) {
-            e.printStackTrace();
+            e13.printStackTrace();
             return null;
         }
     }
@@ -171,7 +171,7 @@ public class W_Reflection
             return queue;
         }
         catch (Exception e14) {
-            e.printStackTrace();
+            e14.printStackTrace();
             return null;
         }
     }
@@ -182,7 +182,7 @@ public class W_Reflection
             return queue;
         }
         catch (Exception e15) {
-            e.printStackTrace();
+            e15.printStackTrace();
             return null;
         }
     }

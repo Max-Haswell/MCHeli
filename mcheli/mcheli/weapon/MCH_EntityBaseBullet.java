@@ -313,7 +313,7 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
         if (this.getCountOnUpdate() % 3 == 0) {
             final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, entity.boundingBox.expand(15.0, 15.0, 15.0));
             for (int i = 0; i < list.size(); ++i) {
-                if (list.get(i).getEntityData().getBoolean("FlareUsing")) {
+                if (((Entity)list.get(i)).getEntityData().getBoolean("FlareUsing")) {
                     return true;
                 }
             }

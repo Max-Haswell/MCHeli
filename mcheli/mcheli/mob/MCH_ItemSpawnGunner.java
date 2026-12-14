@@ -52,7 +52,7 @@ public class MCH_ItemSpawnGunner extends W_Item
         List list = world.getEntitiesWithinAABB((Class)MCH_EntityGunner.class, player.boundingBox.expand(5.0, 5.0, 5.0));
         Entity target = null;
         for (int i = 0; i < list.size(); ++i) {
-            final MCH_EntityGunner gunner = list.get(i);
+            final MCH_EntityGunner gunner = (MCH_EntityGunner)list.get(i);
             if (gunner.boundingBox.calculateIntercept(vec3, vec4) != null && (target == null || player.getDistanceSqToEntity((Entity)gunner) < player.getDistanceSqToEntity(target))) {
                 target = (Entity)gunner;
             }
@@ -60,7 +60,7 @@ public class MCH_ItemSpawnGunner extends W_Item
         if (target == null) {
             list = world.getEntitiesWithinAABB((Class)MCH_EntitySeat.class, player.boundingBox.expand(5.0, 5.0, 5.0));
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntitySeat seat = list.get(i);
+                final MCH_EntitySeat seat = (MCH_EntitySeat)list.get(i);
                 if (seat.getParent() != null && seat.getParent().getAcInfo() != null && seat.boundingBox.calculateIntercept(vec3, vec4) != null && (target == null || player.getDistanceSqToEntity((Entity)seat) < player.getDistanceSqToEntity(target))) {
                     if (seat.riddenByEntity instanceof MCH_EntityGunner) {
                         target = seat.riddenByEntity;
@@ -74,7 +74,7 @@ public class MCH_ItemSpawnGunner extends W_Item
         if (target == null) {
             list = world.getEntitiesWithinAABB((Class)MCH_EntityAircraft.class, player.boundingBox.expand(5.0, 5.0, 5.0));
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityAircraft ac = list.get(i);
+                final MCH_EntityAircraft ac = (MCH_EntityAircraft)list.get(i);
                 if (!ac.isUAV() && ac.getAcInfo() != null && ac.boundingBox.calculateIntercept(vec3, vec4) != null && (target == null || player.getDistanceSqToEntity((Entity)ac) < player.getDistanceSqToEntity(target))) {
                     if (ac.getRiddenByEntity() instanceof MCH_EntityGunner) {
                         target = ac.getRiddenByEntity();
@@ -112,7 +112,7 @@ public class MCH_ItemSpawnGunner extends W_Item
             world.spawnEntityInWorld((Entity)gunner2);
             gunner2.mountEntity(target);
             W_WorldFunc.MOD_playSoundAtEntity((Entity)gunner2, "wrench", 1.0f, 3.0f);
-            final MCH_EntityAircraft ac2 = (target instanceof MCH_EntityAircraft) ? target : ((MCH_EntitySeat)target).getParent();
+            final MCH_EntityAircraft ac2 = (target instanceof MCH_EntityAircraft) ? (MCH_EntityAircraft)target : ((MCH_EntitySeat)target).getParent();
             player.addChatMessage((IChatComponent)new ChatComponentText("The gunner was put on " + EnumChatFormatting.GOLD + ac2.getAcInfo().displayName + EnumChatFormatting.RESET + " seat " + (ac2.getSeatIdByEntity((Entity)gunner2) + 1) + " by " + ScorePlayerTeam.formatPlayerName(player.getTeam(), player.getDisplayName())));
         }
         if (!player.capabilities.isCreativeMode) {

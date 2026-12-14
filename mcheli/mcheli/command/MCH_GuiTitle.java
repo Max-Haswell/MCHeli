@@ -17,7 +17,7 @@ import java.util.*;
 @SideOnly(Side.CLIENT)
 public class MCH_GuiTitle extends MCH_Gui
 {
-    private final List chatLines;
+    private final List<ChatLine> chatLines;
     private int prevPlayerTick;
     private int restShowTick;
     private int showTick;
@@ -27,7 +27,7 @@ public class MCH_GuiTitle extends MCH_Gui
     
     public MCH_GuiTitle(final Minecraft minecraft) {
         super(minecraft);
-        this.chatLines = new ArrayList();
+        this.chatLines = new ArrayList<ChatLine>();
         this.prevPlayerTick = 0;
         this.restShowTick = 0;
         this.showTick = 0;
@@ -95,8 +95,8 @@ public class MCH_GuiTitle extends MCH_Gui
         final int k = MathHelper.floor_float(this.calculateChatboxWidth() / this.mc.gameSettings.chatScale);
         int l = 0;
         ChatComponentText chatcomponenttext = new ChatComponentText("");
-        final ArrayList arraylist = Lists.newArrayList();
-        final ArrayList arraylist2 = Lists.newArrayList((Iterable)chatComponent);
+        final ArrayList<IChatComponent> arraylist = Lists.newArrayList();
+        final ArrayList<IChatComponent> arraylist2 = Lists.newArrayList((Iterable<IChatComponent>)chatComponent);
         for (int i1 = 0; i1 < arraylist2.size(); ++i1) {
             final IChatComponent ichatcomponent1 = arraylist2.get(i1);
             final String[] splitLine = (ichatcomponent1.getUnformattedTextForChat() + "").split("\n");

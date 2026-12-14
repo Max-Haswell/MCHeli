@@ -45,7 +45,7 @@ public class MCH_PacketNotifyMarkPoint extends MCH_Packet
             dos.writeInt(this.pz);
         }
         catch (Exception e2) {
-            e.printStackTrace();
+            e2.printStackTrace();
         }
     }
     

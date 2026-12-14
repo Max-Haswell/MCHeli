@@ -221,7 +221,7 @@ public class MCH_EntityGunner extends EntityLivingBase
                 list = this.worldObj.getEntitiesWithinAABB((Class)EntityPlayer.class, this.boundingBox.expand((double)rh, (double)rv, (double)rh));
             }
             for (int i = 0; i < list.size(); ++i) {
-                final EntityLivingBase entity = list.get(i);
+                final EntityLivingBase entity = (EntityLivingBase)list.get(i);
                 if (this.canAttackEntity(entity, ac, ws) && this.checkPitch(entity, ac, pos) && (nextTarget == null || this.getDistanceToEntity((Entity)entity) < this.getDistanceToEntity((Entity)nextTarget)) && this.canEntityBeSeen((Entity)entity) && this.isInAttackable(entity, ac, ws, pos)) {
                     nextTarget = entity;
                     this.switchTargetCount = 60;
@@ -365,7 +365,7 @@ public class MCH_EntityGunner extends EntityLivingBase
         if (this.ridingEntity == null) {
             return null;
         }
-        return (this.ridingEntity instanceof MCH_EntitySeat) ? ((MCH_EntitySeat)this.ridingEntity).getParent() : ((this.ridingEntity instanceof MCH_EntityAircraft) ? this.ridingEntity : null);
+        return (this.ridingEntity instanceof MCH_EntitySeat) ? ((MCH_EntitySeat)this.ridingEntity).getParent() : ((this.ridingEntity instanceof MCH_EntityAircraft) ? (MCH_EntityAircraft)this.ridingEntity : null);
     }
     
     public void writeEntityToNBT(final NBTTagCompound nbt) {

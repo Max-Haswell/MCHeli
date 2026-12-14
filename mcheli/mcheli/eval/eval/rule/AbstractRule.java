@@ -43,7 +43,7 @@ public abstract class AbstractRule
         while (i.hasNext()) {
             list.add(i.next());
         }
-        return list.toArray(new String[list.size()]);
+        return (String[])list.toArray(new String[list.size()]);
     }
     
     public final void addLexOperator(final String ope) {
@@ -63,7 +63,7 @@ public abstract class AbstractRule
     
     protected final AbstractExpression newExpression(final String ope, final ShareExpValue share) {
         try {
-            final AbstractExpression org = this.opes.get(ope);
+            final AbstractExpression org = (AbstractExpression)this.opes.get(ope);
             final AbstractExpression n = org.dup(share);
             n.setPriority(this.prio);
             n.share = share;

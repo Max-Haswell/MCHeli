@@ -43,7 +43,7 @@ public class MCH_PacketLargeData extends MCH_Packet
             MCH_MultiplayClient.readImageData(dos);
         }
         catch (Exception e2) {
-            e.printStackTrace();
+            e2.printStackTrace();
         }
     }
     

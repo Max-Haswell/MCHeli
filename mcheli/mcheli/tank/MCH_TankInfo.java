@@ -29,8 +29,8 @@ public class MCH_TankInfo extends MCH_AircraftInfo
     
     public List<MCH_AircraftInfo.Wheel> getDefaultWheelList() {
         final List<MCH_AircraftInfo.Wheel> list = new ArrayList<MCH_AircraftInfo.Wheel>();
-        list.add(new MCH_AircraftInfo.Wheel((MCH_AircraftInfo)this, Vec3.createVectorHelper(1.5, -0.24, 2.0)));
-        list.add(new MCH_AircraftInfo.Wheel((MCH_AircraftInfo)this, Vec3.createVectorHelper(1.5, -0.24, -2.0)));
+        list.add(new MCH_AircraftInfo.Wheel(Vec3.createVectorHelper(1.5, -0.24, 2.0)));
+        list.add(new MCH_AircraftInfo.Wheel(Vec3.createVectorHelper(1.5, -0.24, -2.0)));
         return list;
     }
     

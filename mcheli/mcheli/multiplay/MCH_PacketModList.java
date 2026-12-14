@@ -53,7 +53,7 @@ public class MCH_PacketModList extends MCH_Packet
             }
         }
         catch (Exception e2) {
-            e.printStackTrace();
+            e2.printStackTrace();
         }
     }
     

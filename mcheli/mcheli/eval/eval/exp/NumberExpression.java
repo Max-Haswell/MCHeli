@@ -67,7 +67,7 @@ public class NumberExpression extends WordExpression
                 return (double)NumberUtil.parseLong(this.word);
             }
             catch (Exception e2) {
-                throw new EvalException(2003, this.word, this.string, this.pos, (Throwable)e);
+                throw new EvalException(2003, this.word, this.string, this.pos, (Throwable)e2);
             }
         }
     }

@@ -91,7 +91,7 @@ public class MCH_EntityFlare extends W_Entity implements IEntityAdditionalSpawnD
             this.fuseCount = additionalData.readByte();
         }
         catch (Exception e2) {
-            e.printStackTrace();
+            e2.printStackTrace();
         }
     }
     

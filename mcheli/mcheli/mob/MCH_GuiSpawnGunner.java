@@ -64,7 +64,7 @@ public class MCH_GuiSpawnGunner extends MCH_Gui
         Entity target = null;
         List list = player.worldObj.getEntitiesWithinAABB((Class)MCH_EntityGunner.class, player.boundingBox.expand(5.0, 5.0, 5.0));
         for (int i = 0; i < list.size(); ++i) {
-            final MCH_EntityGunner gunner = list.get(i);
+            final MCH_EntityGunner gunner = (MCH_EntityGunner)list.get(i);
             if (gunner.boundingBox.calculateIntercept(vec3, vec4) != null && (target == null || player.getDistanceSqToEntity((Entity)gunner) < player.getDistanceSqToEntity(target))) {
                 target = (Entity)gunner;
             }
@@ -78,7 +78,7 @@ public class MCH_GuiSpawnGunner extends MCH_Gui
         }
         list = player.worldObj.getEntitiesWithinAABB((Class)MCH_EntitySeat.class, player.boundingBox.expand(5.0, 5.0, 5.0));
         for (int j = 0; j < list.size(); ++j) {
-            final MCH_EntitySeat seat = list.get(j);
+            final MCH_EntitySeat seat = (MCH_EntitySeat)list.get(j);
             if (seat.getParent() != null && seat.getParent().getAcInfo() != null && seat.boundingBox.calculateIntercept(vec3, vec4) != null && (target == null || player.getDistanceSqToEntity((Entity)seat) < player.getDistanceSqToEntity(target))) {
                 if (seat.riddenByEntity instanceof MCH_EntityGunner) {
                     target = seat.riddenByEntity;
@@ -91,7 +91,7 @@ public class MCH_GuiSpawnGunner extends MCH_Gui
         if (target == null) {
             list = player.worldObj.getEntitiesWithinAABB((Class)MCH_EntityAircraft.class, player.boundingBox.expand(5.0, 5.0, 5.0));
             for (int j = 0; j < list.size(); ++j) {
-                final MCH_EntityAircraft ac = list.get(j);
+                final MCH_EntityAircraft ac = (MCH_EntityAircraft)list.get(j);
                 if (!ac.isUAV() && ac.getAcInfo() != null && ac.boundingBox.calculateIntercept(vec3, vec4) != null && (target == null || player.getDistanceSqToEntity((Entity)ac) < player.getDistanceSqToEntity(target))) {
                     if (ac.getRiddenByEntity() instanceof MCH_EntityGunner) {
                         target = ac.getRiddenByEntity();

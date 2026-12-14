@@ -41,12 +41,12 @@ public class MCH_ServerTickHandler
         final List list = W_Reflection.getNetworkManagers();
         if (list != null) {
             for (int i = 0; i < list.size(); ++i) {
-                Queue queue = W_Reflection.getReceivedPacketsQueue(list.get(i));
+                Queue queue = W_Reflection.getReceivedPacketsQueue((NetworkManager)list.get(i));
                 if (queue != null) {
                     this.putMap(this.rcvMap, queue.iterator());
                     this.rcvPacketNum += queue.size();
                 }
-                queue = W_Reflection.getSendPacketsQueue(list.get(i));
+                queue = W_Reflection.getSendPacketsQueue((NetworkManager)list.get(i));
                 if (queue != null) {
                     this.putMap(this.sndMap, queue.iterator());
                     this.sndPacketNum += queue.size();
