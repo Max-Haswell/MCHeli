@@ -26,5 +26,12 @@ jobs:
             esc=${line//'%'/'%25'}; esc=${esc//$'\r'/''}; esc=${esc//$'\n'/'%0A'}
             echo "::error::$esc"
           done
-          tail -40 /tmp/build.log
+          # Emit the tail of the log in chunks of annotations (each annotation
+          # is capped by GitHub, so split by 25 lines).
+          total=$(wc -l < /tmp/build.log)
+          start=$(( total > 220 ? total - 220 : 1 ))
+          sed -n "${start},${total}p" /tmp/build.log | fold -w 900 | head -80 | while IFS= read -r line; do
+            esc=${line//'%'/'%25'}; esc=${esc//$'\r'/''}
+            echo "::error::$esc"
+          done
           exit $rc
