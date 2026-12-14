@@ -31,13 +31,13 @@ public class MCH_CreativeTabs extends CreativeTabs
         if (itemName.indexOf(58) >= 0) {
             this.fixedItem = W_Item.getItemByName(itemName);
             if (this.fixedItem != null) {
-                this.fixedItem.setTextureName(itemName);
+                W_Item.setTextureName(this.fixedItem, itemName);
             }
         }
         else {
             this.fixedItem = W_Item.getItemByName("mcheli:" + itemName);
             if (this.fixedItem != null) {
-                this.fixedItem.setTextureName("mcheli:" + itemName);
+                W_Item.setTextureName(this.fixedItem, "mcheli:" + itemName);
             }
         }
     }

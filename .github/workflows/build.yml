@@ -45,13 +45,13 @@ jobs:
               if m:
                   item = ['%s  %s' % (m.group(1), m.group(2))]
                   j = i + 1
-                  while j < len(lines) and j < i + 6:
+                  while j < len(lines) and j < i + 8:
                       s = lines[j].replace('/home/runner/work/MCHeli/MCHeli/', '').strip()
                       if re.match(r'^(symbol|location|required|found|candidate|reason):', s):
                           item.append('   ' + s)
                           j += 1
                           continue
-                      if s.startswith('^') or s.startswith('1 error') or s.startswith('2 error'):
+                      if re.match(r'^(\^+|[0-9]+ errors?)$', s):
                           j += 1
                           continue
                       break

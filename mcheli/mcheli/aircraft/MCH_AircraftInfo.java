@@ -1270,8 +1270,8 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
             this.size = sz;
         }
         
-        public Wheel(final MCH_AircraftInfo mch_AircraftInfo, final Vec3 v) {
-            this(mch_AircraftInfo, v, 1.0f);
+        public Wheel(final Vec3 v) {
+            this(v, 1.0f);
         }
     }
     
@@ -1438,8 +1438,8 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
             this.pos2 = Vec3.createVectorHelper((double)px2, (double)py2, (double)pz2);
         }
         
-        public PartWheel(final MCH_AircraftInfo mch_AircraftInfo, final float px, final float py, final float pz, final float rx, final float ry, final float rz, final float rd, final String name) {
-            this(mch_AircraftInfo, px, py, pz, rx, ry, rz, rd, px, py, pz, name);
+        public PartWheel(final float px, final float py, final float pz, final float rx, final float ry, final float rz, final float rd, final String name) {
+            this(px, py, pz, rx, ry, rz, rd, px, py, pz, name);
         }
     }
     
@@ -1624,12 +1624,12 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
             this.pitch = pitch;
         }
         
-        public CameraPosition(final MCH_AircraftInfo mch_AircraftInfo, final Vec3 vec3) {
-            this(mch_AircraftInfo, vec3, false, 0.0f, 0.0f);
+        public CameraPosition(final Vec3 vec3) {
+            this(vec3, false, 0.0f, 0.0f);
         }
         
-        public CameraPosition(final MCH_AircraftInfo mch_AircraftInfo) {
-            this(mch_AircraftInfo, Vec3.createVectorHelper(0.0, 0.0, 0.0));
+        public CameraPosition() {
+            this(Vec3.createVectorHelper(0.0, 0.0, 0.0));
         }
     }
 }

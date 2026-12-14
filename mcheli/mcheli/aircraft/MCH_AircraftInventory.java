@@ -132,10 +132,6 @@ public class MCH_AircraftInventory implements IInventory
         return this.getInvName();
     }
     
-    public boolean isInventoryNameLocalized() {
-        return this.isInvNameLocalized();
-    }
-    
     public String getInvName() {
         if (this.aircraft.getAcInfo() == null) {
             return "";
@@ -144,12 +140,12 @@ public class MCH_AircraftInventory implements IInventory
         return (s.length() <= 32) ? s : s.substring(0, 31);
     }
     
-    public boolean isInvNameLocalized() {
+    public boolean isInventoryNameLocalized() {
         return this.aircraft.getAcInfo() != null;
     }
     
-    public boolean isCustomInventoryName() {
-        return this.isInvNameLocalized();
+    public boolean hasCustomInventoryName() {
+        return this.isInventoryNameLocalized();
     }
     
     public int getInventoryStackLimit() {

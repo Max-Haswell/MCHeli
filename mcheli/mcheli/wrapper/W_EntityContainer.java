@@ -107,16 +107,12 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
         return this.getInvName();
     }
     
-    public boolean isInvNameLocalized() {
+    public boolean isInventoryNameLocalized() {
         return false;
     }
     
-    public boolean isInventoryNameLocalized() {
-        return this.isInvNameLocalized();
-    }
-    
-    public boolean isCustomInventoryName() {
-        return this.isInvNameLocalized();
+    public boolean hasCustomInventoryName() {
+        return this.isInventoryNameLocalized();
     }
     
     public int getInventoryStackLimit() {

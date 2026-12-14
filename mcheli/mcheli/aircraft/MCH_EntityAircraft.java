@@ -5483,7 +5483,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     @Override
-    public boolean isInvNameLocalized() {
+    public boolean isInventoryNameLocalized() {
         return this.getAcInfo() != null;
     }
     
