@@ -248,7 +248,7 @@ public class MCH_GuiLightWeapon extends MCH_Gui
             final double h = 810.0;
             this.drawTexturedRect(left + x * fac, top + y * fac, (w - x) * fac, (h - y) * fac, x, y, w - x, h - y, 1024.0, 1024.0);
         }
-        if (itemStack.getMetadata() >= itemStack.getMaxDurability()) {
+        if (itemStack.getItemDamage() >= itemStack.getMaxDamage()) {
             final double x = 512.0;
             final double y = 670.0;
             final double w = 645.0;

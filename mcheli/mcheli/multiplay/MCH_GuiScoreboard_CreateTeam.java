@@ -38,7 +38,6 @@ public class MCH_GuiScoreboard_CreateTeam extends MCH_GuiScoreboard_Base
         this.buttonCreateTeamOK = new GuiButton(528, x - 80, y + 60, 80, 20, "OK");
         final GuiButton buttonCTCancel = new GuiButton(544, x + 0, y + 60, 80, 20, "Cancel");
         (this.editCreateTeamName = new GuiTextField(this.fontRendererObj, x - 80, y - 55, 160, 20)).setText("");
-        this.editCreateTeamName.setTextColor(-1);
         this.editCreateTeamName.setMaxStringLength(16);
         this.editCreateTeamName.setFocused(true);
         this.listGui.add(buttonCTNextC);

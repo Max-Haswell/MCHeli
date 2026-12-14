@@ -19,7 +19,7 @@ public class MCH_RecipeReloadRangeFinder implements IRecipe
             final ItemStack is = inv.getStackInSlot(i);
             if (is != null) {
                 if (is.getItem() instanceof MCH_ItemRangeFinder) {
-                    if (is.getMetadata() == 0) {
+                    if (is.getItemDamage() == 0) {
                         return false;
                     }
                     if (++jcnt > 1) {

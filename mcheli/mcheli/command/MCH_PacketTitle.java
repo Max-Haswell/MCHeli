@@ -30,7 +30,7 @@ public class MCH_PacketTitle extends MCH_Packet
     @Override
     public void readData(final ByteArrayDataInput data) {
         try {
-            this.chatComponent = IChatComponent.Serializer.jsonToComponent(data.readUTF());
+            this.chatComponent = IChatComponent.Serializer.func_150699_a(data.readUTF());
             this.showTime = data.readShort();
             this.position = data.readShort();
         }
@@ -42,7 +42,7 @@ public class MCH_PacketTitle extends MCH_Packet
     @Override
     public void writeData(final DataOutputStream dos) {
         try {
-            dos.writeUTF(IChatComponent.Serializer.componentToJson(this.chatComponent));
+            dos.writeUTF(IChatComponent.Serializer.func_150696_a(this.chatComponent));
             dos.writeShort(this.showTime);
             dos.writeShort(this.position);
         }

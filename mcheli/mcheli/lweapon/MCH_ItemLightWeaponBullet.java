@@ -11,6 +11,6 @@ public class MCH_ItemLightWeaponBullet extends W_Item
     public MCH_ItemLightWeaponBullet(final int par1) {
         super(par1);
         this.setMaxStackSize(2);
-        this.setMaxDurability(-1);
+        this.setMaxDamage(-1);
     }
 }

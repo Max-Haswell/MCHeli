@@ -35,12 +35,12 @@ public class W_SoundUpdater
     
     public void stopEntitySound(final Entity entity) {
         if (this.isValidSound()) {
-            this.theSoundHnadler.stopSound((ISound)this.es);
+            this.theSoundHnadler.func_148602_b((ISound)this.es);
         }
     }
     
     public boolean isEntitySoundPlaying(final Entity entity) {
-        return this.isValidSound() && this.theSoundHnadler.isSoundPlaying((ISound)this.es);
+        return this.isValidSound() && this.theSoundHnadler.func_148597_a((ISound)this.es);
     }
     
     public void setEntitySoundPitch(final Entity entity, final float pitch) {

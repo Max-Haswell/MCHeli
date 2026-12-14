@@ -68,7 +68,7 @@ public class MCH_GuiRangeFinder extends MCH_Gui
         GL11.glPushMatrix();
         GL11.glScaled(factor, factor, factor);
         final ItemStack item = player.getCurrentEquippedItem();
-        final int damage = (int)((item.getMaxDurability() - item.getMetadata()) / (double)item.getMaxDurability() * 100.0);
+        final int damage = (int)((item.getMaxDamage() - item.getItemDamage()) / (double)item.getMaxDamage() * 100.0);
         this.drawDigit(String.format("%3d", damage), (int)px, (int)py, 13, (damage > 0) ? -15663328 : -61424);
         if (damage <= 0) {
             this.drawString("Please craft", (int)px + 40, (int)py + 0, -65536);

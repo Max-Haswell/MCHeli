@@ -89,17 +89,13 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
         return !this.isDead && par1EntityPlayer.getDistanceSqToEntity((Entity)this) <= 64.0;
     }
     
-    public void openChest() {
+    public void openInventory() {
     }
     
-    public void closeChest() {
+    public void closeInventory() {
     }
     
     public boolean isItemValidForSlot(final int par1, final ItemStack par2ItemStack) {
-        return true;
-    }
-    
-    public boolean isStackValidForSlot(final int par1, final ItemStack par2ItemStack) {
         return true;
     }
     
@@ -113,6 +109,10 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
     
     public boolean isInvNameLocalized() {
         return false;
+    }
+    
+    public boolean isInventoryNameLocalized() {
+        return this.isInvNameLocalized();
     }
     
     public boolean isCustomInventoryName() {
@@ -138,7 +138,7 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
                         }
                         final ItemStack itemStack = itemstack;
                         itemStack.stackSize -= j;
-                        final EntityItem entityitem = new EntityItem(this.worldObj, this.posX + x, this.posY + y, this.posZ + z, new ItemStack(itemstack.getItem(), j, itemstack.getMetadata()));
+                        final EntityItem entityitem = new EntityItem(this.worldObj, this.posX + x, this.posY + y, this.posZ + z, new ItemStack(itemstack.getItem(), j, itemstack.getItemDamage()));
                         if (itemstack.hasTagCompound()) {
                             entityitem.getEntityItem().setTagCompound((NBTTagCompound)itemstack.getTagCompound().copy());
                         }
@@ -191,12 +191,6 @@ public abstract class W_EntityContainer extends W_Entity implements IInventory
             return true;
         }
         return false;
-    }
-    
-    public void openChest() {
-    }
-    
-    public void closeChest() {
     }
     
     public void markDirty() {

@@ -1,0 +1,23 @@
+# Gradle build output and caches
+build/
+.gradle/
+out/
+run/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local machine specific overrides
+local.properties

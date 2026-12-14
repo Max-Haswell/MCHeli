@@ -30,7 +30,7 @@ public class MCH_ItemWrench extends W_Item
         super(itemId);
         this.toolMaterial = material;
         this.maxStackSize = 1;
-        this.setMaxDurability(material.getMaxUses());
+        this.setMaxDamage(material.getMaxUses());
         this.damageVsEntity = 4.0f + material.getDamageVsEntity();
     }
     
@@ -237,7 +237,7 @@ public class MCH_ItemWrench extends W_Item
     }
     
     public boolean getIsRepairable(final ItemStack item1, final ItemStack item2) {
-        return this.toolMaterial.getBaseItemForRepair() == item2.getItem() || super.getIsRepairable(item1, item2);
+        return this.toolMaterial.func_150995_f() == item2.getItem() || super.getIsRepairable(item1, item2);
     }
     
     public Multimap getItemAttributeModifiers() {

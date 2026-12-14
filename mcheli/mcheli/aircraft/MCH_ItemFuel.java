@@ -13,14 +13,13 @@ public class MCH_ItemFuel extends W_Item
 {
     public MCH_ItemFuel(final int itemID) {
         super(itemID);
-        this.setMaxDurability(600);
+        this.setMaxDamage(600);
         this.setMaxStackSize(1);
-        this.setNoRepair();
         this.setFull3D();
     }
     
     public ItemStack onItemRightClick(final ItemStack stack, final World world, final EntityPlayer player) {
-        final int damage = stack.getMetadata();
+        final int damage = stack.getItemDamage();
         if (!world.isRemote && stack.isItemDamaged() && !player.capabilities.isCreativeMode) {
             this.refuel(stack, player, 1);
             this.refuel(stack, player, 0);
@@ -32,13 +31,13 @@ public class MCH_ItemFuel extends W_Item
         final ItemStack[] list = player.inventory.mainInventory;
         for (int i = 0; i < list.length; ++i) {
             final ItemStack is = list[i];
-            if (is != null && is.getItem() instanceof ItemCoal && is.getMetadata() == coalType) {
+            if (is != null && is.getItem() instanceof ItemCoal && is.getItemDamage() == coalType) {
                 for (int j = 0; is.stackSize > 0 && stack.isItemDamaged() && j < 64; ++j) {
-                    int damage = stack.getMetadata() - ((coalType == 1) ? 75 : 100);
+                    int damage = stack.getItemDamage() - ((coalType == 1) ? 75 : 100);
                     if (damage < 0) {
                         damage = 0;
                     }
-                    stack.setMetadata(damage);
+                    stack.setItemDamage(damage);
                     final ItemStack itemStack = is;
                     --itemStack.stackSize;
                 }

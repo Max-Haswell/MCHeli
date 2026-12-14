@@ -104,7 +104,7 @@ public class MCH_RenderGunner extends RendererLivingEntity
     }
     
     protected void _renderOffsetLivingLabel(final EntityLivingBase p_96449_1_, final double p_96449_2_, final double p_96449_4_, final double p_96449_6_, final String p_96449_8_, final float p_96449_9_, final double p_96449_10_) {
-        this.renderOffsetLivingLabel(p_96449_1_, p_96449_2_, p_96449_4_, p_96449_6_, p_96449_8_, p_96449_9_, p_96449_10_);
+        super.func_96449_a(p_96449_1_, p_96449_2_, p_96449_4_, p_96449_6_, p_96449_8_, p_96449_9_, p_96449_10_);
     }
     
     protected void _preRenderCallback(final EntityLivingBase p_77041_1_, final float p_77041_2_) {

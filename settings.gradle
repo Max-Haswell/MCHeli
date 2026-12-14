@@ -1,0 +1,6 @@
+/*
+ * MCHeli (MC Helicopter) 1.0.4 — Minecraft 1.7.10 Forge mod.
+ *
+ * Build entry point: see build.gradle and docs/BUILDING.md.
+ */
+rootProject.name = 'mcheli'

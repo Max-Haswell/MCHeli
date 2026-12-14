@@ -146,7 +146,7 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
             else {
                 W_Reflection.restoreCameraZoom();
             }
-            if (is.getMetadata() < is.getMaxDurability()) {
+            if (is.getItemDamage() < is.getMaxDamage()) {
                 if (player.getItemInUseDuration() > 10) {
                     MCH_ClientLightWeaponTickHandler.gs.lock((Entity)player);
                     if (MCH_ClientLightWeaponTickHandler.gs.getLockCount() > 0) {
@@ -225,7 +225,7 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
         boolean send = false;
         boolean autoShot = false;
         final MCH_Config config = MCH_MOD.config;
-        if (MCH_Config.LWeaponAutoFire.prmBool && is.getMetadata() < is.getMaxDurability() && MCH_ClientLightWeaponTickHandler.gs.isLockComplete()) {
+        if (MCH_Config.LWeaponAutoFire.prmBool && is.getItemDamage() < is.getMaxDamage() && MCH_ClientLightWeaponTickHandler.gs.isLockComplete()) {
             autoShot = true;
         }
         if (this.KeySwWeaponMode.isKeyDown() && MCH_ClientLightWeaponTickHandler.weapon.numMode > 1) {
@@ -234,7 +234,7 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
         }
         if (this.KeyAttack.isKeyPress() || autoShot) {
             boolean result = false;
-            if (is.getMetadata() < is.getMaxDurability() && MCH_ClientLightWeaponTickHandler.gs.isLockComplete()) {
+            if (is.getItemDamage() < is.getMaxDamage() && MCH_ClientLightWeaponTickHandler.gs.isLockComplete()) {
                 boolean canFire = true;
                 if (MCH_ClientLightWeaponTickHandler.weaponMode > 0 && MCH_ClientLightWeaponTickHandler.gs.getTargetEntity() != null) {
                     final double dx = MCH_ClientLightWeaponTickHandler.gs.getTargetEntity().posX - player.posX;

@@ -343,7 +343,7 @@ public class MCH_Lib
                         if (!canColliableOnly) {
                             return block;
                         }
-                        if (block.canStopRayTrace(0, true)) {
+                        if (block.canCollideCheck(0, true)) {
                             return block;
                         }
                     }

@@ -17,7 +17,7 @@ public class MCH_ItemLightWeaponBase extends W_Item
     
     public MCH_ItemLightWeaponBase(final int par1, final MCH_ItemLightWeaponBullet bullet) {
         super(par1);
-        this.setMaxDurability(10);
+        this.setMaxDamage(10);
         this.setMaxStackSize(1);
         this.bullet = bullet;
     }

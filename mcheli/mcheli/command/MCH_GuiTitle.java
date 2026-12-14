@@ -195,7 +195,7 @@ public class MCH_GuiTitle extends MCH_Gui
                 final int y = i * 9;
                 drawRect(0, y + 9, this.mc.displayWidth, y, alpha / 2 << 24);
                 GL11.glEnable(3042);
-                final String s = chatline.getChatComponent().getFormattedText();
+                final String s = chatline.func_151461_a().getFormattedText();
                 int sw = this.mc.displayWidth / 2 / MCH_GuiTitle.scaleFactor - this.mc.fontRendererObj.getStringWidth(s);
                 sw /= (int)scale;
                 this.mc.fontRendererObj.drawStringWithShadow(s, sw, y + 1, 16777215 + (alpha << 24));

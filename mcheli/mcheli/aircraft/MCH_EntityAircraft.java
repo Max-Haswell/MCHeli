@@ -1029,7 +1029,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         final MCH_Config config2 = MCH_MOD.config;
         if (MCH_Config.ItemDamage.prmBool) {
-            is.setMetadata(this.getDamageTaken());
+            is.setItemDamage(this.getDamageTaken());
         }
     }
     
@@ -1045,7 +1045,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         final MCH_Config config2 = MCH_MOD.config;
         if (MCH_Config.ItemDamage.prmBool) {
-            this.setDamageTaken(is.getMetadata());
+            this.setDamageTaken(is.getItemDamage());
         }
     }
     
@@ -2319,15 +2319,15 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 for (int i = 0; i < 3; ++i) {
                     if (curFuel < this.getMaxFuel()) {
                         final ItemStack fuel = this.getGuiInventory().getFuelSlotItemStack(i);
-                        if (fuel != null && fuel.getItem() instanceof MCH_ItemFuel && fuel.getMetadata() < fuel.getMaxDurability()) {
+                        if (fuel != null && fuel.getItem() instanceof MCH_ItemFuel && fuel.getItemDamage() < fuel.getMaxDamage()) {
                             int fc = this.getMaxFuel() - curFuel;
                             if (fc > 100) {
                                 fc = 100;
                             }
-                            if (fuel.getMetadata() > fuel.getMaxDurability() - fc) {
-                                fc = fuel.getMaxDurability() - fuel.getMetadata();
+                            if (fuel.getItemDamage() > fuel.getMaxDamage() - fc) {
+                                fc = fuel.getMaxDamage() - fuel.getItemDamage();
                             }
-                            fuel.setMetadata(fuel.getMetadata() + fc);
+                            fuel.setItemDamage(fuel.getItemDamage() + fc);
                             curFuel += fc;
                         }
                     }

@@ -371,7 +371,7 @@ public class MCH_MOD
     public static void registerItemAircraft() {
         for (final String name : MCH_HeliInfoManager.map.keySet()) {
             final MCH_HeliInfo info = MCH_HeliInfoManager.map.get(name);
-            (info.item = new MCH_ItemHeli(info.itemID)).setMaxDurability(info.maxHp);
+            (info.item = new MCH_ItemHeli(info.itemID)).setMaxDamage(info.maxHp);
             if (!info.canRide && (info.ammoSupplyRange > 0.0f || info.fuelSupplyRange > 0.0f)) {
                 registerItem((W_Item)info.item, name, MCH_MOD.creativeTabs);
             }
@@ -387,7 +387,7 @@ public class MCH_MOD
         }
         for (final String name : MCP_PlaneInfoManager.map.keySet()) {
             final MCP_PlaneInfo info2 = MCP_PlaneInfoManager.map.get(name);
-            (info2.item = new MCP_ItemPlane(info2.itemID)).setMaxDurability(info2.maxHp);
+            (info2.item = new MCP_ItemPlane(info2.itemID)).setMaxDamage(info2.maxHp);
             if (!info2.canRide && (info2.ammoSupplyRange > 0.0f || info2.fuelSupplyRange > 0.0f)) {
                 registerItem((W_Item)info2.item, name, MCH_MOD.creativeTabs);
             }
@@ -403,7 +403,7 @@ public class MCH_MOD
         }
         for (final String name : MCH_TankInfoManager.map.keySet()) {
             final MCH_TankInfo info3 = MCH_TankInfoManager.map.get(name);
-            (info3.item = new MCH_ItemTank(info3.itemID)).setMaxDurability(info3.maxHp);
+            (info3.item = new MCH_ItemTank(info3.itemID)).setMaxDamage(info3.maxHp);
             if (!info3.canRide && (info3.ammoSupplyRange > 0.0f || info3.fuelSupplyRange > 0.0f)) {
                 registerItem((W_Item)info3.item, name, MCH_MOD.creativeTabs);
             }
@@ -419,7 +419,7 @@ public class MCH_MOD
         }
         for (final String name : MCH_VehicleInfoManager.map.keySet()) {
             final MCH_VehicleInfo info4 = MCH_VehicleInfoManager.map.get(name);
-            (info4.item = new MCH_ItemVehicle(info4.itemID)).setMaxDurability(info4.maxHp);
+            (info4.item = new MCH_ItemVehicle(info4.itemID)).setMaxDamage(info4.maxHp);
             if (!info4.canRide && (info4.ammoSupplyRange > 0.0f || info4.fuelSupplyRange > 0.0f)) {
                 registerItem((W_Item)info4.item, name, MCH_MOD.creativeTabs);
             }

@@ -1,0 +1,131 @@
+/*
+ * MCHeli (MC Helicopter) 1.0.4 — Minecraft 1.7.10 Forge mod.
+ *
+ * Release build:  ./gradlew clean build
+ * Result:         build/libs/mcheli-<version>.jar
+ *
+ * The jar contains reobfuscated classes (SRG names) plus all mod assets.
+ * The mod is shipped as a jar in the "mods" folder; the code reads its data
+ * files through the mod file path (MCH_MOD.sourcePath), so the resources have
+ * to live inside the jar at assets/mcheli/... and mcmod.info at the jar root.
+ */
+
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'forge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+    }
+    dependencies {
+        // anatawa12's maintained ForgeGradle 1.2 fork: supports Gradle 4.4.1 - 8.x
+        // (the original net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT only
+        // works with very old Gradle versions and dead repositories).
+        classpath 'com.anatawa12.forge:ForgeGradle:1.2-1.1.+'
+    }
+}
+
+plugins {
+    id 'java-library'
+}
+
+apply plugin: 'forge'
+
+group = project.mod_group
+version = project.mod_version
+
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+
+minecraft {
+    version = "${project.minecraft_version}-${project.forge_version}"
+    mappings = project.mappings_version
+    runDir = 'run'
+}
+
+/*
+ * The repository keeps the sources in the layout of the original MCHeli
+ * distribution:
+ *
+ *   mcheli/mcheli/**.java   -> Java sources (package mcheli.*)
+ *   mcheli/assets/**        -> resources (assets/mcheli/...)
+ *   mcheli/mcmod.info       -> mod metadata (has to be at the jar root)
+ *   mcheli/readme*.txt      -> shipped documentation (jar root)
+ */
+sourceSets {
+    main {
+        java {
+            srcDirs = ['mcheli/mcheli']
+        }
+        resources {
+            srcDirs = ['mcheli']
+            include 'mcmod.info'
+            include 'assets/**'
+            include 'readme.txt'
+            include 'readme_mcheli_cfg.txt'
+            include 'Recipe1.png'
+            include 'Recipe2.gif'
+        }
+    }
+}
+
+dependencies {
+    // No external mod dependencies. Everything the mod needs at compile time
+    // comes from Minecraft/Forge (provided by ForgeGradle).
+}
+
+/*
+ * Keep the resources untouched: the mod parses its own .txt/.obj/.mqo files
+ * and generates sounds.json/lang files at runtime, so no token expansion is
+ * performed on anything.
+ */
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // The decompiled sources are verbose and contain raw SRG/legacy names;
+    // warnings must not fail the release build.
+    options.compilerArgs += ['-Xlint:none']
+    options.warnings = false
+}
+
+jar {
+    // The mod is reobfuscated by ForgeGradle's 'reobf' task; the plain 'jar'
+    // task output is the development (MCP-named) jar.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Specification-Title': 'MCHeli',
+                'Specification-Version': project.version,
+                'Implementation-Title': 'MCHeli',
+                'Implementation-Version': project.version
+        )
+    }
+}
+
+/*
+ * Release artifact: 'build' runs 'reobf' (which depends on 'jar') and writes
+ * the production jar to build/libs, replacing the dev jar.
+ */
+assemble.dependsOn 'reobf'
+
+// A jar with the decompiled (MCP-named) sources, handy for development.
+tasks.register('devJar', Jar) {
+    archiveClassifier = 'dev'
+    from sourceSets.main.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.register('sourcesJar', Jar) {
+    archiveClassifier = 'sources'
+    from sourceSets.main.allSource
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+artifacts {
+    archives devJar
+    archives sourcesJar
+}
