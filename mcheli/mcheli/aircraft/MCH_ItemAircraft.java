@@ -32,6 +32,30 @@ public abstract class MCH_ItemAircraft extends W_Item
     }
     
     public abstract MCH_AircraftInfo getAircraftInfo();
+
+    /**
+     * Item name shown in inventories, tooltips and NEI.
+     *
+     * 1.7.10 resolves item names through the key "item.<name>.name". The
+     * vehicle table supplies a display name, but that name only reaches the
+     * legacy LanguageRegistry fallback, which the client locale overrides with
+     * the shipped .lang tables. A vehicle whose key has no translation
+     * (ammo_box is one, its key would be item.mcheli:ammo_box.name) showed the
+     * raw key instead, so the table name is used as the fallback.
+     */
+    @Override
+    public String getItemStackDisplayName(final ItemStack stack) {
+        final String key = this.getUnlocalizedName() + ".name";
+        final String translated = StatCollector.translateToLocal(key);
+        if (translated != null && !translated.isEmpty() && !key.equals(translated)) {
+            return translated;
+        }
+        final MCH_AircraftInfo info = this.getAircraftInfo();
+        if (info != null && info.displayName != null && !info.displayName.isEmpty()) {
+            return info.displayName;
+        }
+        return super.getItemStackDisplayName(stack);
+    }
     
     public abstract MCH_EntityAircraft createAircraft(final World p0, final double p1, final double p2, final double p3, final ItemStack p4);
     

@@ -120,6 +120,19 @@ public class MCH_ModelManager extends W_ModelBase
         else if (MCH_ModelManager.defaultModel != null) {}
     }
     
+    /**
+     * True when the named model is loaded and carries a group with that name.
+     * Lets a renderer fall back to the whole model when an asset lacks the
+     * groups a newer renderer expects.
+     */
+    public static boolean hasPart(final String name, final String partName) {
+        final IModelCustom model = MCH_ModelManager.map.get(name);
+        if (model instanceof W_ModelCustom) {
+            return ((W_ModelCustom)model).containsPart(partName);
+        }
+        return false;
+    }
+
     public static void renderPart(final String name, final String partName) {
         final IModelCustom model = MCH_ModelManager.map.get(name);
         if (model != null) {

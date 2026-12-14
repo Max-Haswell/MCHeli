@@ -102,25 +102,25 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
         String msg = "";
         int c = 0;
         if (seatID == 0 && ac.canPutToRack()) {
-            final StringBuilder append = new StringBuilder().append("PutRack : ");
+            final StringBuilder append = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.put_rack"));
             final MCH_Config config = MCH_MOD.config;
             msg = append.append(MCH_KeyName.getDescOrName(MCH_Config.KeyPutToRack.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 10, colorActive);
         }
         if (seatID == 0 && ac.canDownFromRack()) {
-            final StringBuilder append2 = new StringBuilder().append("DownRack : ");
+            final StringBuilder append2 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.down_rack"));
             final MCH_Config config2 = MCH_MOD.config;
             msg = append2.append(MCH_KeyName.getDescOrName(MCH_Config.KeyDownFromRack.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 0, colorActive);
         }
         if (seatID == 0 && ac.canRideRack()) {
-            final StringBuilder append3 = new StringBuilder().append("RideRack : ");
+            final StringBuilder append3 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.ride_rack"));
             final MCH_Config config3 = MCH_MOD.config;
             msg = append3.append(MCH_KeyName.getDescOrName(MCH_Config.KeyPutToRack.prmInt)).toString();
             this.drawString(msg, LX, this.centerY + 10, colorActive);
         }
         if (seatID == 0 && ac.ridingEntity != null) {
-            final StringBuilder append4 = new StringBuilder().append("DismountRack : ");
+            final StringBuilder append4 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.dismount_rack"));
             final MCH_Config config4 = MCH_MOD.config;
             msg = append4.append(MCH_KeyName.getDescOrName(MCH_Config.KeyDownFromRack.prmInt)).toString();
             this.drawString(msg, LX, this.centerY + 10, colorActive);
@@ -143,16 +143,16 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
                 string = "";
             }
             final String sk = string;
-            final StringBuilder append5 = new StringBuilder().append("NextSeat : ").append(sk);
+            final StringBuilder append5 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.next_seat")).append(sk);
             final MCH_Config config7 = MCH_MOD.config;
             msg = append5.append(MCH_KeyName.getDescOrName(MCH_Config.KeyGUI.prmInt)).toString();
             this.drawString(msg, RX, this.centerY - 70, c);
-            final StringBuilder append6 = new StringBuilder().append("PrevSeat : ").append(sk);
+            final StringBuilder append6 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.prev_seat")).append(sk);
             final MCH_Config config8 = MCH_MOD.config;
             msg = append6.append(MCH_KeyName.getDescOrName(MCH_Config.KeyExtra.prmInt)).toString();
             this.drawString(msg, RX, this.centerY - 60, c);
         }
-        final StringBuilder append7 = new StringBuilder().append("Gunner ").append(ac.getGunnerStatus() ? "ON" : "OFF").append(" : ");
+        final StringBuilder append7 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.gunner")).append(ac.getGunnerStatus() ? W_LanguageRegistry.translate("mcheli.keys.on") : W_LanguageRegistry.translate("mcheli.keys.off")).append(" : ");
         final MCH_Config config9 = MCH_MOD.config;
         final StringBuilder append8 = append7.append(MCH_KeyName.getDescOrName(MCH_Config.KeyFreeLook.prmInt)).append(" + ");
         final MCH_Config config10 = MCH_MOD.config;
@@ -160,20 +160,20 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
         this.drawString(msg, LX, this.centerY - 40, colorActive);
         if (seatID >= 0 && seatID <= 1 && ac.haveFlare()) {
             c = (ac.isFlarePreparation() ? colorInactive : colorActive);
-            final StringBuilder append9 = new StringBuilder().append("Flare : ");
+            final StringBuilder append9 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.flare"));
             final MCH_Config config11 = MCH_MOD.config;
             msg = append9.append(MCH_KeyName.getDescOrName(MCH_Config.KeyFlare.prmInt)).toString();
             this.drawString(msg, RX, this.centerY - 50, c);
         }
         if (seatID == 0 && info.haveLandingGear()) {
             if (ac.canFoldLandingGear()) {
-                final StringBuilder append10 = new StringBuilder().append("Gear Up : ");
+                final StringBuilder append10 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.gear_up"));
                 final MCH_Config config12 = MCH_MOD.config;
                 msg = append10.append(MCH_KeyName.getDescOrName(MCH_Config.KeyGearUpDown.prmInt)).toString();
                 this.drawString(msg, RX, this.centerY - 40, colorActive);
             }
             else if (ac.canUnfoldLandingGear()) {
-                final StringBuilder append11 = new StringBuilder().append("Gear Down : ");
+                final StringBuilder append11 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.gear_down"));
                 final MCH_Config config13 = MCH_MOD.config;
                 msg = append11.append(MCH_KeyName.getDescOrName(MCH_Config.KeyGearUpDown.prmInt)).toString();
                 this.drawString(msg, RX, this.centerY - 40, colorActive);
@@ -181,13 +181,13 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
         }
         final MCH_WeaponSet ws = ac.getCurrentWeapon((Entity)player);
         if (ac.getWeaponNum() > 1) {
-            final StringBuilder append12 = new StringBuilder().append("Weapon : ");
+            final StringBuilder append12 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.weapon"));
             final MCH_Config config14 = MCH_MOD.config;
             msg = append12.append(MCH_KeyName.getDescOrName(MCH_Config.KeySwitchWeapon2.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 70, colorActive);
         }
         if (ws.getCurrentWeapon().numMode > 0) {
-            final StringBuilder append13 = new StringBuilder().append("WeaponMode : ");
+            final StringBuilder append13 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.weapon_mode"));
             final MCH_Config config15 = MCH_MOD.config;
             msg = append13.append(MCH_KeyName.getDescOrName(MCH_Config.KeySwWeaponMode.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 60, colorActive);
@@ -199,7 +199,7 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
             this.drawString(msg, LX, this.centerY - 50, colorActive);
         }
         else if (ac.canSwitchCameraMode(seatID)) {
-            final StringBuilder append15 = new StringBuilder().append("CameraMode : ");
+            final StringBuilder append15 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.camera_mode"));
             final MCH_Config config17 = MCH_MOD.config;
             msg = append15.append(MCH_KeyName.getDescOrName(MCH_Config.KeyCameraMode.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 50, colorActive);
@@ -218,14 +218,14 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
                 color = -256;
             }
             else {
-                final StringBuilder append18 = new StringBuilder().append("Dismount : ");
+                final StringBuilder append18 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.dismount"));
                 final MCH_Config config20 = MCH_MOD.config;
                 msg = append18.append(MCH_KeyName.getDescOrName(MCH_Config.KeyUnmount.prmInt)).toString();
             }
             this.drawString(msg, LX, this.centerY - 30, color);
         }
         if ((seatID == 0 && ac.canSwitchFreeLook()) || (seatID > 0 && ac.canSwitchGunnerModeOtherSeat(player))) {
-            final StringBuilder append19 = new StringBuilder().append("FreeLook : ");
+            final StringBuilder append19 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.free_look"));
             final MCH_Config config21 = MCH_MOD.config;
             msg = append19.append(MCH_KeyName.getDescOrName(MCH_Config.KeyFreeLook.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 20, colorActive);

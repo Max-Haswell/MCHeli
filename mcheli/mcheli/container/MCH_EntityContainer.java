@@ -32,6 +32,20 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
      * original physics takes over.
      */
     private boolean anchored;
+    /**
+     * Number of players that currently have the container open, and the lid
+     * angle that follows it. A vanilla chest does the same through
+     * TileEntityChest.numPlayersUsing, so the lid opens smoothly instead of
+     * popping. Kept client-side only: the GUI is opened on the client and the
+     * lid is purely visual.
+     */
+    private int playersUsing;
+    public float lidAngle;
+    public float prevLidAngle;
+    /** Position the container was anchored at (server side). */
+    private double anchorX;
+    private double anchorY;
+    private double anchorZ;
     private int boatPosRotationIncrements;
     private double boatX;
     private double boatY;
@@ -67,6 +81,9 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         this.prevPosZ = par6;
         // Placed by the item: stay exactly here until something hits it.
         this.anchored = true;
+        this.anchorX = par2;
+        this.anchorY = par4 + this.yOffset;
+        this.anchorZ = par6;
     }
     
     protected boolean canTriggerWalking() {
@@ -78,6 +95,10 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         this.dataWatcher.addObject(17, (Object)new Integer(0));
         this.dataWatcher.addObject(18, (Object)new Integer(1));
         this.dataWatcher.addObject(19, (Object)new Integer(0));
+        // 20: 1 while somebody has the loot GUI open, so the client can animate
+        // the lid. The GUI itself is vanilla (displayGUIChest), hence the flag
+        // has to travel through the data watcher.
+        this.dataWatcher.addObject(20, (Object)new Integer(0));
     }
     
     public AxisAlignedBB getCollisionBox(final Entity par1Entity) {
@@ -99,9 +120,45 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
     
     @Override
     public String getInvName() {
-        // The GUI used to show "Container Inventory", assembled from two
-        // hardcoded English words, so it ignored the language setting.
-        return W_LanguageRegistry.translate("container.mcheli.chest");
+        // The chest GUI localises the name itself when
+        // isInventoryNameLocalized() is false: it runs the returned string
+        // through I18n.format(), i.e. the value is a translation key. Returning
+        // an already translated word here made the game look up "Container"
+        // and print it verbatim, which is why the window title stayed English.
+        return "container.mcheli.chest";
+    }
+
+    /**
+     * IInventory callbacks: ContainerChest calls openChest() when it is built
+     * and closeChest() when it is closed, exactly like a vanilla chest, so the
+     * lid follows the GUI the same way.
+     */
+    @Override
+    public void openChest() {
+        this.addPlayerUsing();
+        this.setLidOpen(this.playersUsing > 0);
+    }
+
+    @Override
+    public void closeChest() {
+        this.removePlayerUsing();
+        this.setLidOpen(this.playersUsing > 0);
+    }
+
+    public void setLidOpen(final boolean open) {
+        if (!this.worldObj.isRemote) {
+            this.dataWatcher.updateObject(20, (Object)(open ? 1 : 0));
+        }
+    }
+
+    public boolean isLidOpen() {
+        return this.dataWatcher.getWatchableObjectInt(20) != 0;
+    }
+
+    @Override
+    public boolean isCustomInventoryName() {
+        // false -> GuiChest translates getInventoryName() as a key.
+        return false;
     }
     
     public double getMountedYOffset() {
@@ -155,6 +212,13 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
     
     @SideOnly(Side.CLIENT)
     public void setPositionAndRotation2(final double par1, final double par3, final double par5, final float par7, final float par8, final int par9) {
+        if (this.anchored) {
+            // Ignore server corrections while the container is anchored: the
+            // server position is authoritative anyway, and accepting the
+            // interpolation here is what moved it client-side.
+            this.boatPosRotationIncrements = 0;
+            return;
+        }
         this.boatPosRotationIncrements = par9 + 10;
         this.boatX = par1;
         this.boatY = par3;
@@ -182,10 +246,69 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
      */
     public void releaseAnchor() {
         this.anchored = false;
+        this.anchorX = 0.0;
+        this.anchorY = 0.0;
+        this.anchorZ = 0.0;
     }
 
+    /**
+     * Advances the lid animation towards the open/closed state.
+     */
+    private void updateLidAngle() {
+        if (this.worldObj != null && this.worldObj.isRemote) {
+            // Client: the server owns the open/close state.
+            this.playersUsing = this.isLidOpen() ? 1 : 0;
+        }
+        this.prevLidAngle = this.lidAngle;
+        final float speed = 0.1f;
+        if (this.playersUsing > 0 && this.lidAngle == 0.0f) {
+            // Opening: the vanilla chest plays the same creak.
+            if (this.worldObj != null && this.worldObj.isRemote) {
+                this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ,
+                        "random.chestopen", 0.5f, this.worldObj.rand.nextFloat() * 0.1f + 0.9f);
+            }
+        }
+        if (this.playersUsing == 0 && this.lidAngle > 0.0f
+                || this.playersUsing > 0 && this.lidAngle < 1.0f) {
+            final float prev = this.lidAngle;
+            if (this.playersUsing > 0) {
+                this.lidAngle += speed;
+            }
+            else {
+                this.lidAngle -= speed;
+            }
+            if (this.lidAngle > 1.0f) {
+                this.lidAngle = 1.0f;
+            }
+            if (this.lidAngle < 0.0f) {
+                this.lidAngle = 0.0f;
+            }
+            // Closing sound at the same threshold the vanilla chest uses.
+            if (this.lidAngle < 0.5f && prev >= 0.5f && this.worldObj != null && this.worldObj.isRemote) {
+                this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ,
+                        "random.chestclosed", 0.5f, this.worldObj.rand.nextFloat() * 0.1f + 0.9f);
+            }
+        }
+    }
+
+    public int getNumPlayersUsing() {
+        return this.playersUsing;
+    }
+
+    public void addPlayerUsing() {
+        ++this.playersUsing;
+    }
+
+    public void removePlayerUsing() {
+        if (this.playersUsing > 0) {
+            --this.playersUsing;
+        }
+    }
+
+    @Override
     public void onUpdate() {
         super.onUpdate();
+        this.updateLidAngle();
         if (this.getTimeSinceHit() > 0) {
             this.setTimeSinceHit(this.getTimeSinceHit() - 1);
         }
@@ -197,11 +320,16 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         this.prevPosZ = this.posZ;
         if (this.anchored) {
             // No buoyancy, no sliding: the container is a piece of furniture,
-            // not a boat. Any velocity it somehow received is dropped.
+            // not a boat. Any velocity it somehow received is dropped and the
+            // position is snapped back, so nothing (entity collision, a
+            // piston-like push, a drifting server tick) can nudge it.
             this.motionX = 0.0;
             this.motionY = 0.0;
             this.motionZ = 0.0;
             this.rotationPitch = 0.0f;
+            if (!this.worldObj.isRemote && this.anchorY != 0.0) {
+                this.setPosition(this.anchorX, this.anchorY, this.anchorZ);
+            }
         }
         final byte b0 = 5;
         double d0 = 0.0;
@@ -222,7 +350,19 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
             Math.sin(this.rotationYaw * 3.141592653589793 / 180.0);
         }
         if (this.worldObj.isRemote) {
-            if (this.boatPosRotationIncrements > 0) {
+            if (this.anchored) {
+                // A placed container must not move at all. The client used to
+                // interpolate towards the position the server sent
+                // (setPositionAndRotation2), and that interpolation is what
+                // made the container visibly slide right after placement even
+                // though the server never moved it.
+                this.boatPosRotationIncrements = 0;
+                this.motionX = 0.0;
+                this.motionY = 0.0;
+                this.motionZ = 0.0;
+                this.rotationPitch = 0.0f;
+            }
+            else if (this.boatPosRotationIncrements > 0) {
                 final double d5 = this.posX + (this.boatX - this.posX) / this.boatPosRotationIncrements;
                 final double d6 = this.posY + (this.boatY - this.posY) / this.boatPosRotationIncrements;
                 final double d7 = this.posZ + (this.boatZ - this.posZ) / this.boatPosRotationIncrements;
@@ -338,12 +478,24 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         // Keep the anchored state across save/load, so a placed container does
         // not start drifting after the world is reopened.
         par1NBTTagCompound.setBoolean("Anchored", this.anchored);
+        par1NBTTagCompound.setDouble("AnchorX", this.anchorX);
+        par1NBTTagCompound.setDouble("AnchorY", this.anchorY);
+        par1NBTTagCompound.setDouble("AnchorZ", this.anchorZ);
     }
     
     @Override
     protected void readEntityFromNBT(final NBTTagCompound par1NBTTagCompound) {
         super.readEntityFromNBT(par1NBTTagCompound);
         this.anchored = par1NBTTagCompound.getBoolean("Anchored");
+        this.anchorX = par1NBTTagCompound.getDouble("AnchorX");
+        this.anchorY = par1NBTTagCompound.getDouble("AnchorY");
+        this.anchorZ = par1NBTTagCompound.getDouble("AnchorZ");
+        if (this.anchored && this.anchorY == 0.0) {
+            // Older saves have no anchor coordinates; keep the current spot.
+            this.anchorX = this.posX;
+            this.anchorY = this.posY;
+            this.anchorZ = this.posZ;
+        }
     }
     
     @SideOnly(Side.CLIENT)
