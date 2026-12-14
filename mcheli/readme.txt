@@ -24,7 +24,7 @@ MC Heli MOD 1.0.4 / MC1.7.10 [SSP/SMP]
 
 
 前提MOD
-	Minecraft Forge 1.7.10-10.13.2.1230 以降が必要です。
+	Minecraft Forge 1.7.10-10.13.4.1614 以降が必要です。
 	(上記バージョンで動作確認を行ってます)
 
 Install 方法

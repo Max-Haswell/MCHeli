@@ -37,7 +37,7 @@ import mcheli.plane.*;
 import mcheli.tank.*;
 import mcheli.vehicle.*;
 
-@Mod(modid = "mcheli", name = "mcheli", dependencies = "required-after:Forge@[10.13.2.1230,)")
+@Mod(modid = "mcheli", name = "mcheli", dependencies = "required-after:Forge@[10.13.4.1614,)")
 @NetworkMod(clientSideRequired = true, serverSideRequired = false)
 public class MCH_MOD
 {

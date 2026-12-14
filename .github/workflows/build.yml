@@ -210,6 +210,7 @@ jobs:
               (r'^ci:\s*build with jdk 8', 'CI: сборка на JDK 8 с Gradle wrapper'),
               (r'^ci:', 'CI: служебное изменение сборочного конвейера'),
 
+              (r'^build against forge 10\.13\.4\.1614', 'Сборка переведена на последнюю версию Forge для 1.7.10 — 10.13.4.1614 (было 10.13.2.1230)'),
               (r'^build setup \(forgegradle', 'Настроена сборка (ForgeGradle 1.2) и исправления API 1.7.10'),
               (r'^fix unboxing', 'Исправлена распаковка значения в JavaExOperator.not'),
               (r'^fix remaining type errors', 'Исправлены оставшиеся ошибки типов: приведения в тернарных выражениях, элементы List, вызовы super для DrawnPart, Object[] в Double[]'),
@@ -256,7 +257,7 @@ jobs:
 
           REPO = 'Max-Haswell/MCHeli'
           mcver = '1.7.10'
-          forgever = '10.13.2.1230'
+          forgever = '10.13.4.1614'
 
           lines = ['## Внесённые изменения', '']
           if commits:
