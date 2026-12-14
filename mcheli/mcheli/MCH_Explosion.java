@@ -242,7 +242,8 @@ public class MCH_Explosion extends Explosion
             W_WorldFunc.DEF_playSoundEffect(this.world, this.explosionX, this.explosionY, this.explosionZ, "random.explode", 4.0f, (1.0f + (this.world.rand.nextFloat() - this.world.rand.nextFloat()) * 0.2f) * 0.7f);
         }
         if (this.isSmoking) {
-            for (final ChunkPosition chunkposition : this.affectedBlockPositions) {
+            for (final Object cpObj : this.affectedBlockPositions) {
+                final ChunkPosition chunkposition = (ChunkPosition)cpObj;
                 final int i = W_ChunkPosition.getChunkPosX(chunkposition);
                 final int j = W_ChunkPosition.getChunkPosY(chunkposition);
                 final int k = W_ChunkPosition.getChunkPosZ(chunkposition);
@@ -263,7 +264,8 @@ public class MCH_Explosion extends Explosion
         if (this.isFlaming) {
             final MCH_Config config2 = MCH_MOD.config;
             if (MCH_Config.Explosion_FlamingBlock.prmBool) {
-                for (final ChunkPosition chunkposition : this.affectedBlockPositions) {
+                for (final Object cpObj : this.affectedBlockPositions) {
+                    final ChunkPosition chunkposition = (ChunkPosition)cpObj;
                     final int i = W_ChunkPosition.getChunkPosX(chunkposition);
                     final int j = W_ChunkPosition.getChunkPosY(chunkposition);
                     final int k = W_ChunkPosition.getChunkPosZ(chunkposition);

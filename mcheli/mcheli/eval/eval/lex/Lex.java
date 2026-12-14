@@ -73,7 +73,7 @@ public class Lex
                     int j = 0;
                 Label_0042:
                     while (j < list.size()) {
-                        final String ope = list.get(j);
+                        final String ope = (String)list.get(j);
                         for (int k = 0; k <= i; ++k) {
                             final char c = this.string.charAt(pos + k);
                             final char o = ope.charAt(k);

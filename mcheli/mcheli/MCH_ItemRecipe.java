@@ -282,7 +282,7 @@ public class MCH_ItemRecipe implements MCH_IRecipeList
         }
         final ShapelessRecipes r = getShapelessRecipe(new ItemStack(item, createNum), recipe);
         for (int j = 0; j < r.recipeItems.size(); ++j) {
-            final ItemStack is = r.recipeItems.get(j);
+            final ItemStack is = (ItemStack)r.recipeItems.get(j);
             if (is.getItem() == null) {
                 throw new RuntimeException("Error: Invalid ShapelessRecipes! " + item + " : " + data);
             }

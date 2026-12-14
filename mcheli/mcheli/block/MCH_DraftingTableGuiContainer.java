@@ -61,7 +61,7 @@ public class MCH_DraftingTableGuiContainer extends Container
     
     public ItemStack transferStackInSlot(final EntityPlayer player, final int slotIndex) {
         ItemStack itemstack = null;
-        final Slot slot = this.inventorySlots.get(slotIndex);
+        final Slot slot = (Slot)this.inventorySlots.get(slotIndex);
         if (slot != null && slot.getHasStack()) {
             final ItemStack itemstack2 = slot.getStack();
             itemstack = itemstack2.copy();

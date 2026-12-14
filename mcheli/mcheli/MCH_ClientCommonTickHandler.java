@@ -363,7 +363,7 @@ public class MCH_ClientCommonTickHandler extends W_TickHandler
             this.correctViewEntityDummy((Entity)player);
         }
         else {
-            final MCH_EntitySeat seat = (player.ridingEntity instanceof MCH_EntitySeat) ? player.ridingEntity : null;
+            final MCH_EntitySeat seat = (player.ridingEntity instanceof MCH_EntitySeat) ? (MCH_EntitySeat)player.ridingEntity : null;
             if (seat != null && seat.getParent() != null) {
                 this.updateMouseDelta(stickMode, partialTicks);
                 ac = seat.getParent();

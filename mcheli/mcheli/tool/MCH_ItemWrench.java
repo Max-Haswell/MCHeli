@@ -167,7 +167,7 @@ public class MCH_ItemWrench extends W_Item
         final List list = user.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)user, user.boundingBox.addCoord(vec4.xCoord * d0, vec4.yCoord * d0, vec4.zCoord * d0).expand((double)f1, (double)f1, (double)f1));
         double d3 = d2;
         for (int i = 0; i < list.size(); ++i) {
-            final Entity entity = list.get(i);
+            final Entity entity = (Entity)list.get(i);
             if (entity.canBeCollidedWith()) {
                 final float f2 = entity.getCollisionBorderSize();
                 final AxisAlignedBB axisalignedbb = entity.boundingBox.expand((double)f2, (double)f2, (double)f2);

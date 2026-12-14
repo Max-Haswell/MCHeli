@@ -399,7 +399,7 @@ public class JavaExOperator implements Operator
             return null;
         }
         if (x instanceof Boolean) {
-            return x ? Boolean.FALSE : Boolean.TRUE;
+            return x != 0 ? Boolean.FALSE : Boolean.TRUE;
         }
         if (!(x instanceof Number)) {
             throw this.undefined(x);

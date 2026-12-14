@@ -746,7 +746,7 @@ public class MCH_EntityTank extends MCH_EntityAircraft
         }
         final Entity rider = this.getRiddenByEntity();
         float damage = (float)(speed * 15.0);
-        final MCH_EntityAircraft rideAc = (this.ridingEntity instanceof MCH_EntityAircraft) ? this.ridingEntity : ((this.ridingEntity instanceof MCH_EntitySeat) ? ((MCH_EntitySeat)this.ridingEntity).getParent() : null);
+        final MCH_EntityAircraft rideAc = (this.ridingEntity instanceof MCH_EntityAircraft) ? (MCH_EntityAircraft)this.ridingEntity : ((this.ridingEntity instanceof MCH_EntitySeat) ? ((MCH_EntitySeat)this.ridingEntity).getParent() : null);
         final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, bb.expand(0.3, 0.3, 0.3), (IEntitySelector)new IEntitySelector() {
             public boolean isEntityApplicable(final Entity e) {
                 if (e == rideAc || e instanceof EntityItem || e instanceof EntityXPOrb || e instanceof MCH_EntityBaseBullet || e instanceof MCH_EntityChain || e instanceof MCH_EntitySeat) {
@@ -764,7 +764,7 @@ public class MCH_EntityTank extends MCH_EntityAircraft
             }
         });
         for (int i = 0; i < list.size(); ++i) {
-            final Entity e = list.get(i);
+            final Entity e = (Entity)list.get(i);
             if (this.shouldCollisionDamage(e)) {
                 final double dx = e.posX - this.posX;
                 final double dz = e.posZ - this.posZ;

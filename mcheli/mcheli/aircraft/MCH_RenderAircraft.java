@@ -266,7 +266,7 @@ public abstract class MCH_RenderAircraft extends W_Render
                         entity.ridingEntity = null;
                     }
                 }
-                final EntityLivingBase entityLiving = (entity instanceof EntityLivingBase) ? entity : null;
+                final EntityLivingBase entityLiving = (entity instanceof EntityLivingBase) ? (EntityLivingBase)entity : null;
                 final float bkYaw = 0.0f;
                 final float bkPrevYaw = 0.0f;
                 float bkPitch = 0.0f;

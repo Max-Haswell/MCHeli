@@ -100,7 +100,7 @@ public class MCH_ItemChain extends W_Item
             return null;
         }
         for (int i = 0; i < list.size(); ++i) {
-            final MCH_EntityChain chain = list.get(i);
+            final MCH_EntityChain chain = (MCH_EntityChain)list.get(i);
             if (chain.isTowingEntity()) {
                 if (W_Entity.isEqual(chain.towEntity, entity)) {
                     return chain;

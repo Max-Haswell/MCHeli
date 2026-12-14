@@ -98,7 +98,7 @@ public class MCH_HeliInfo extends MCH_AircraftInfo
         public final boolean oldRenderMethod;
         
         public Rotor(final int b, final int br, final float x, final float y, final float z, final float rx, final float ry, final float rz, final String model, final boolean hf, final boolean old) {
-            super((MCH_AircraftInfo)MCH_HeliInfo.this, x, y, z, rx, ry, rz, model);
+            super(x, y, z, rx, ry, rz, model);
             this.bladeNum = b;
             this.bladeRot = br;
             this.haveFoldFunc = hf;

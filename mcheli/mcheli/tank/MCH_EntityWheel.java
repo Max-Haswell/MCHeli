@@ -163,7 +163,7 @@ public class MCH_EntityWheel extends W_Entity
         final double d0 = 0.25;
         final List list = par1Entity.worldObj.getEntitiesWithinAABBExcludingEntity(par1Entity, par2AxisAlignedBB.expand(d0, d0, d0));
         for (int j3 = 0; j3 < list.size(); ++j3) {
-            final Entity entity = list.get(j3);
+            final Entity entity = (Entity)list.get(j3);
             if (!W_Lib.isEntityLivingBase(entity)) {
                 if (!(entity instanceof MCH_EntitySeat)) {
                     if (!(entity instanceof MCH_EntityHitBox)) {

@@ -83,7 +83,7 @@ public class FunctionExpression extends Col1Expression
         final List args = this.evalArgsDouble();
         try {
             final Double[] arr = new Double[args.size()];
-            return this.share.func.evalDouble(obj, this.name, args.toArray(arr));
+            return this.share.func.evalDouble(obj, this.name, (Double[])args.toArray(arr));
         }
         catch (EvalException e) {
             throw e;

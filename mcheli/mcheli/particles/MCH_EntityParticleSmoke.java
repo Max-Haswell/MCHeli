@@ -88,7 +88,7 @@ public class MCH_EntityParticleSmoke extends MCH_EntityParticleBase
             final int range = 15;
             final List list = this.worldObj.getEntitiesWithinAABB((Class)MCH_EntityAircraft.class, this.getBoundingBox().expand(15.0, 15.0, 15.0));
             for (int i = 0; i < list.size(); ++i) {
-                final MCH_EntityAircraft ac = list.get(i);
+                final MCH_EntityAircraft ac = (MCH_EntityAircraft)list.get(i);
                 if (ac.getThrottle() > 0.10000000149011612) {
                     final float dist = this.getDistanceToEntity((Entity)ac);
                     final double vel = (23.0 - dist) * 0.009999999776482582 * ac.getThrottle();

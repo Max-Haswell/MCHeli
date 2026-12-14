@@ -44,7 +44,7 @@ public class MCH_ItemGLTD extends W_Item
         final float f10 = 1.0f;
         final List list = par2World.getEntitiesWithinAABBExcludingEntity((Entity)par3EntityPlayer, par3EntityPlayer.boundingBox.addCoord(vec5.xCoord * d4, vec5.yCoord * d4, vec5.zCoord * d4).expand((double)f10, (double)f10, (double)f10));
         for (int i = 0; i < list.size(); ++i) {
-            final Entity entity = list.get(i);
+            final Entity entity = (Entity)list.get(i);
             if (entity.canBeCollidedWith()) {
                 final float f11 = entity.getCollisionBorderSize();
                 final AxisAlignedBB axisalignedbb = entity.boundingBox.expand((double)f11, (double)f11, (double)f11);

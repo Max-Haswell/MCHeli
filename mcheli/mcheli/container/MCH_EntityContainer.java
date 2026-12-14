@@ -273,7 +273,7 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
                 final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity((Entity)this, this.boundingBox.expand(0.2, 0.0, 0.2));
                 if (list != null && !list.isEmpty()) {
                     for (int l = 0; l < list.size(); ++l) {
-                        final Entity entity = list.get(l);
+                        final Entity entity = (Entity)list.get(l);
                         if (entity.canBePushed() && entity instanceof MCH_EntityContainer) {
                             entity.applyEntityCollision((Entity)this);
                         }

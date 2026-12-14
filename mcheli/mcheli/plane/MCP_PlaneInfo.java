@@ -187,7 +187,7 @@ public class MCP_PlaneInfo extends MCH_AircraftInfo
         public final float maxRotFactor;
         
         public Rotor(final float x, final float y, final float z, final float rx, final float ry, final float rz, final float mrf, final String model) {
-            super((MCH_AircraftInfo)MCP_PlaneInfo.this, x, y, z, rx, ry, rz, model);
+            super(x, y, z, rx, ry, rz, model);
             this.blades = new ArrayList<Blade>();
             this.maxRotFactor = mrf;
         }
@@ -199,7 +199,7 @@ public class MCP_PlaneInfo extends MCH_AircraftInfo
         public final int rotBlade;
         
         public Blade(final int num, final int r, final float px, final float py, final float pz, final float rx, final float ry, final float rz, final String name) {
-            super((MCH_AircraftInfo)MCP_PlaneInfo.this, px, py, pz, rx, ry, rz, name);
+            super(px, py, pz, rx, ry, rz, name);
             this.numBlade = num;
             this.rotBlade = r;
         }
@@ -212,7 +212,7 @@ public class MCP_PlaneInfo extends MCH_AircraftInfo
         public List<Pylon> pylonList;
         
         public Wing(final float px, final float py, final float pz, final float rx, final float ry, final float rz, final float mr, final String name) {
-            super((MCH_AircraftInfo)MCP_PlaneInfo.this, px, py, pz, rx, ry, rz, name);
+            super(px, py, pz, rx, ry, rz, name);
             this.maxRot = mr;
             this.maxRotFactor = this.maxRot / 90.0f;
             this.pylonList = null;
@@ -225,7 +225,7 @@ public class MCP_PlaneInfo extends MCH_AircraftInfo
         public final float maxRot;
         
         public Pylon(final float px, final float py, final float pz, final float rx, final float ry, final float rz, final float mr, final String name) {
-            super((MCH_AircraftInfo)MCP_PlaneInfo.this, px, py, pz, rx, ry, rz, name);
+            super(px, py, pz, rx, ry, rz, name);
             this.maxRot = mr;
             this.maxRotFactor = this.maxRot / 90.0f;
         }

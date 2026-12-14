@@ -107,7 +107,7 @@ public class MCH_VehicleInfo extends MCH_AircraftInfo
         public final float recoilBuf;
         
         public VPart(final float x, final float y, final float z, final String model, final boolean drawfp, final boolean roty, final boolean rotp, final int type, final float rb) {
-            super((MCH_AircraftInfo)MCH_VehicleInfo.this, x, y, z, 0.0f, 0.0f, 0.0f, model);
+            super(x, y, z, 0.0f, 0.0f, 0.0f, model);
             this.rotYaw = roty;
             this.rotPitch = rotp;
             this.type = type;
