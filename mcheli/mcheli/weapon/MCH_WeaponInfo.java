@@ -531,56 +531,43 @@ public class MCH_WeaponInfo extends MCH_BaseInfo
         return (this.damageFactor != null) ? this.damageFactor.getDamageFactor(e) : 1.0f;
     }
     
+    /**
+     * Human readable weapon category shown in the drafting table card.
+     *
+     * The words come from the language files ("mcheli.weapon_type.*"), so the
+     * card is translated; an unknown type falls back to the raw type name
+     * instead of an empty string, which used to leave a bare " : " row.
+     */
     public String getWeaponTypeName() {
-        if (this.type.equalsIgnoreCase("MachineGun1")) {
-            return "MachineGun";
+        final String t = this.type;
+        if (t == null || t.isEmpty()) {
+            return "";
         }
-        if (this.type.equalsIgnoreCase("MachineGun2")) {
-            return "MachineGun";
+        String key = t.toLowerCase();
+        if (key.equals("machinegun1") || key.equals("machinegun2")) {
+            key = "machine_gun";
         }
-        if (this.type.equalsIgnoreCase("Torpedo")) {
-            return "Torpedo";
+        else if (key.equals("asmissile")) {
+            key = "as_missile";
         }
-        if (this.type.equalsIgnoreCase("CAS")) {
-            return "CAS";
+        else if (key.equals("aamissile")) {
+            key = "aa_missile";
         }
-        if (this.type.equalsIgnoreCase("Rocket")) {
-            return "Rocket";
+        else if (key.equals("tvmissile")) {
+            key = "tv_missile";
         }
-        if (this.type.equalsIgnoreCase("ASMissile")) {
-            return "AS Missile";
+        else if (key.equals("atmissile")) {
+            key = "at_missile";
         }
-        if (this.type.equalsIgnoreCase("AAMissile")) {
-            return "AA Missile";
+        else if (key.equals("mkrocket")) {
+            key = "mk_rocket";
         }
-        if (this.type.equalsIgnoreCase("TVMissile")) {
-            return "TV Missile";
+        else if (key.equals("targetingpod")) {
+            key = "targeting_pod";
         }
-        if (this.type.equalsIgnoreCase("ATMissile")) {
-            return "AT Missile";
-        }
-        if (this.type.equalsIgnoreCase("Bomb")) {
-            return "Bomb";
-        }
-        if (this.type.equalsIgnoreCase("MkRocket")) {
-            return "Mk Rocket";
-        }
-        if (this.type.equalsIgnoreCase("Dummy")) {
-            return "Dummy";
-        }
-        if (this.type.equalsIgnoreCase("Smoke")) {
-            return "Smoke";
-        }
-        if (this.type.equalsIgnoreCase("Smoke")) {
-            return "Smoke";
-        }
-        if (this.type.equalsIgnoreCase("Dispenser")) {
-            return "Dispenser";
-        }
-        if (this.type.equalsIgnoreCase("TargetingPod")) {
-            return "Targeting Pod";
-        }
-        return "";
+        final String k = "mcheli.weapon_type." + key;
+        final String translated = W_LanguageRegistry.translate(k);
+        return k.equals(translated) ? t : translated;
     }
     
     public class MuzzleFlash

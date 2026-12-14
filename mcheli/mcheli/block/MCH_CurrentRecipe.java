@@ -85,7 +85,10 @@ public class MCH_CurrentRecipe
             this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.vtol"), pinfo.isEnableVtol ? W_LanguageRegistry.translate("mcheli.gui.yes") : W_LanguageRegistry.translate("mcheli.gui.no"));
         }
         if (info.getWeaponNum() > 0) {
-            this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.armed"));
+            // The filler dashes used to live inside the translated string, so the
+            // word could not be translated without also translating punctuation.
+            // They are added here instead.
+            this.getAcInfoTextSub(W_LanguageRegistry.translate("mcheli.gui.info.armed") + "----------------");
             for (int i = 0; i < info.getWeaponNum(); ++i) {
                 final String type = info.getWeaponSetById(i).type;
                 final MCH_WeaponInfo winfo = MCH_WeaponInfoManager.get(type);

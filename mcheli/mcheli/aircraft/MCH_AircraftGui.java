@@ -151,7 +151,7 @@ public class MCH_AircraftGui extends W_GuiContainer
         final MCH_EntityAircraft ac = this.aircraft;
         this.drawString(ac.getGuiInventory().getInventoryName(), 10, 10, 16777215);
         if (this.aircraft.getNumEjectionSeat() > 0) {
-            this.drawString("Parachute", 9, 95, 16777215);
+            this.drawString(W_LanguageRegistry.translate("mcheli.gui.parachute"), 9, 95, 16777215);
         }
         if (this.aircraft.getWeaponNum() > 0) {
             final MCH_WeaponSet ws = this.aircraft.getWeapon(this.currentWeaponId);
@@ -174,7 +174,7 @@ public class MCH_AircraftGui extends W_GuiContainer
             }
         }
         else {
-            this.drawString("None", 79, 45, 16777215);
+            this.drawString(W_LanguageRegistry.translate("mcheli.gui.none"), 79, 45, 16777215);
         }
     }
     

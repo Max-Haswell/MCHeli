@@ -193,7 +193,32 @@ mcheli.gui.info.night_vision=夜视
 mcheli.gui.info.radar=雷达
 mcheli.gui.info.inventory=物品栏
 mcheli.gui.info.vtol=VTOL
-mcheli.gui.info.armed=武器----------------
+mcheli.gui.info.armed=武器
+
+# Creative tab titles and aircraft GUI labels
+mcheli.gui.parachute=降落伞
+mcheli.gui.none=无
+itemGroup.mc_heli_item=MC Heli: 物品
+itemGroup.mc_heli_helicopters=MC Heli: 直升机
+itemGroup.mc_heli_planes=MC Heli: 飞机
+itemGroup.mc_heli_tanks=MC Heli: 坦克
+itemGroup.mc_heli_vehicles=MC Heli: 载具
+
+# Weapon categories shown in the drafting table card
+mcheli.weapon_type.machine_gun=机枪
+mcheli.weapon_type.torpedo=鱼雷
+mcheli.weapon_type.cas=近距空中支援
+mcheli.weapon_type.rocket=火箭弹
+mcheli.weapon_type.as_missile=空对地导弹
+mcheli.weapon_type.aa_missile=空对空导弹
+mcheli.weapon_type.tv_missile=电视制导导弹
+mcheli.weapon_type.at_missile=反坦克导弹
+mcheli.weapon_type.bomb=炸弹
+mcheli.weapon_type.mk_rocket=标记火箭
+mcheli.weapon_type.dummy=假目标
+mcheli.weapon_type.smoke=烟雾弹
+mcheli.weapon_type.dispenser=散布器
+mcheli.weapon_type.targeting_pod=瞄准吊舱
 container.mcheli.chest=容器
 
 # HUD labels taken from assets/mcheli/hud/*.txt

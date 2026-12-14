@@ -132,6 +132,7 @@ item.mcheli:searam.name=Mk.15 mod.31 SeaRAM
 item.mcheli:sea_sparrow.name=Mk29 Missile Launcher
 item.mcheli:type93_launcher.name=Type 93 torpedo
 item.mcheli:vads.name=VADS
+tile.mcheli:lit_drafting_table.name=Drafting Table (lit)
 tile.mcheli:drafting_table.name=Drafting Table
 achievement.McHeliWelcome=Welcome to MC Helicopter MOD
 achievement.McHeliWelcome.desc=Put the helicopter
@@ -194,7 +195,32 @@ mcheli.gui.info.night_vision=NightVision
 mcheli.gui.info.radar=Radar
 mcheli.gui.info.inventory=Inventory
 mcheli.gui.info.vtol=VTOL
-mcheli.gui.info.armed=Armed----------------
+mcheli.gui.info.armed=Armed
+
+# Creative tab titles and aircraft GUI labels
+mcheli.gui.parachute=Parachute
+mcheli.gui.none=None
+itemGroup.mc_heli_item=MC Heli: Items
+itemGroup.mc_heli_helicopters=MC Heli: Helicopters
+itemGroup.mc_heli_planes=MC Heli: Planes
+itemGroup.mc_heli_tanks=MC Heli: Tanks
+itemGroup.mc_heli_vehicles=MC Heli: Vehicles
+
+# Weapon categories shown in the drafting table card
+mcheli.weapon_type.machine_gun=MachineGun
+mcheli.weapon_type.torpedo=Torpedo
+mcheli.weapon_type.cas=CAS
+mcheli.weapon_type.rocket=Rocket
+mcheli.weapon_type.as_missile=AS Missile
+mcheli.weapon_type.aa_missile=AA Missile
+mcheli.weapon_type.tv_missile=TV Missile
+mcheli.weapon_type.at_missile=AT Missile
+mcheli.weapon_type.bomb=Bomb
+mcheli.weapon_type.mk_rocket=Mk Rocket
+mcheli.weapon_type.dummy=Dummy
+mcheli.weapon_type.smoke=Smoke
+mcheli.weapon_type.dispenser=Dispenser
+mcheli.weapon_type.targeting_pod=Targeting Pod
 container.mcheli.chest=Container
 
 # HUD labels taken from assets/mcheli/hud/*.txt

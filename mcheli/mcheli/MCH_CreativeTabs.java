@@ -94,7 +94,16 @@ public class MCH_CreativeTabs extends CreativeTabs
         }
     }
     
+    /**
+     * Tab title. Vanilla returns the raw "itemGroup.<label>" key and lets the
+     * GUI translate it, which never worked for a custom tab: the label passed
+     * to the constructor ("MC Heli Item" and friends) is a fixed English
+     * string with no translation. The key is translated here instead, and a
+     * locale without it keeps the plain English label.
+     */
     public String getTranslatedTabLabel() {
-        return "MC Heli";
+        final String key = "itemGroup." + this.getTabLabel().toLowerCase().replace(' ', '_');
+        final String translated = W_LanguageRegistry.translate(key);
+        return key.equals(translated) ? this.getTabLabel() : translated;
     }
 }

@@ -128,6 +128,7 @@ item.mcheli:searam.name=Mk.15 mod.31 SeaRAM
 item.mcheli:sea_sparrow.name=Mk29 艦対空個艦防衛ミサイル
 item.mcheli:type93_launcher.name=九三式魚雷
 item.mcheli:vads.name=対空機関砲 VADS
+tile.mcheli:lit_drafting_table.name=製図台（点灯）
 tile.mcheli:drafting_table.name=製図台
 achievement.McHeliWelcome=MC Helicopter MOD へようこそ
 achievement.McHeliWelcome.desc=ヘリコプターを設置
@@ -192,7 +193,32 @@ mcheli.gui.info.night_vision=暗視
 mcheli.gui.info.radar=レーダー
 mcheli.gui.info.inventory=インベントリ
 mcheli.gui.info.vtol=VTOL
-mcheli.gui.info.armed=武装----------------
+mcheli.gui.info.armed=武装
+
+# Creative tab titles and aircraft GUI labels
+mcheli.gui.parachute=パラシュート
+mcheli.gui.none=なし
+itemGroup.mc_heli_item=MC Heli: アイテム
+itemGroup.mc_heli_helicopters=MC Heli: ヘリコプター
+itemGroup.mc_heli_planes=MC Heli: 飛行機
+itemGroup.mc_heli_tanks=MC Heli: 戦車
+itemGroup.mc_heli_vehicles=MC Heli: 車両
+
+# Weapon categories shown in the drafting table card
+mcheli.weapon_type.machine_gun=機関銃
+mcheli.weapon_type.torpedo=魚雷
+mcheli.weapon_type.cas=近接航空支援
+mcheli.weapon_type.rocket=ロケット
+mcheli.weapon_type.as_missile=空対艦ミサイル
+mcheli.weapon_type.aa_missile=空対空ミサイル
+mcheli.weapon_type.tv_missile=TV誘導ミサイル
+mcheli.weapon_type.at_missile=対戦車ミサイル
+mcheli.weapon_type.bomb=爆弾
+mcheli.weapon_type.mk_rocket=マーカーロケット
+mcheli.weapon_type.dummy=ダミー
+mcheli.weapon_type.smoke=スモーク
+mcheli.weapon_type.dispenser=ディスペンサー
+mcheli.weapon_type.targeting_pod=照準ポッド
 container.mcheli.chest=コンテナ
 
 # HUD labels taken from assets/mcheli/hud/*.txt

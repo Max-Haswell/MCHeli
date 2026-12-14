@@ -11,7 +11,10 @@ public class MCH_WeaponCreator
 {
     public static MCH_WeaponBase createWeapon(final World w, final String weaponName, final Vec3 v, final float yaw, final float pitch, final MCH_IEntityLockChecker lockChecker, final boolean onTurret) {
         final MCH_WeaponInfo info = MCH_WeaponInfoManager.get(weaponName);
-        if (info == null || info.type == "") {
+        // type is read from the weapon table; comparing it to a literal with
+        // == compares references, so a table entry whose "Type" is empty could
+        // slip through depending on how the string was interned.
+        if (info == null || info.type == null || info.type.isEmpty()) {
             return null;
         }
         MCH_WeaponBase weapon = null;

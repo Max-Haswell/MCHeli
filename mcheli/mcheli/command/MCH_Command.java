@@ -96,6 +96,12 @@ public class MCH_Command extends CommandBase
         if (!MCH_Config.EnableCommand.prmBool) {
             return;
         }
+        // "/mcheli" reaches this method with an empty array (CommandHandler
+        // drops the command name), and reading prm[0] used to throw
+        // ArrayIndexOutOfBoundsException instead of printing the usage.
+        if (prm == null || prm.length == 0) {
+            throw new WrongUsageException(this.getCommandUsage(sender), new Object[0]);
+        }
         if (!checkCommandPermission(sender, prm[0])) {
             final ChatComponentTranslation c = new ChatComponentTranslation("commands.generic.permission", new Object[0]);
             c.getChatStyle().setColor(EnumChatFormatting.RED);
@@ -143,20 +149,14 @@ public class MCH_Command extends CommandBase
                 throw new WrongUsageException("Parameter error! : /mcheli title time[1~180] position[0~4] messege[JSON format]", new Object[0]);
             }
             final String s = CommandBase.getStringFromNthArg(sender, prm, 3);
-            int showTime = Integer.valueOf(prm[1]);
-            if (showTime < 1) {
-                showTime = 1;
-            }
+            // IllegalArgumentException carries a proper command error; without it
+            // a typo such as "/mcheli title abc 1" showed a raw
+            // NumberFormatException to the player.
+            int showTime = CommandBase.parseIntWithMin(sender, prm[1], 1);
             if (showTime > 180) {
                 showTime = 180;
             }
-            int pos = Integer.valueOf(prm[2]);
-            if (pos < 0) {
-                pos = 0;
-            }
-            if (pos > 5) {
-                pos = 5;
-            }
+            int pos = CommandBase.parseIntBounded(sender, prm[2], 0, 5);
             try {
                 final IChatComponent ichatcomponent = IChatComponent.Serializer.jsonToComponent(s);
                 MCH_PacketTitle.send(ichatcomponent, 20 * showTime, pos);

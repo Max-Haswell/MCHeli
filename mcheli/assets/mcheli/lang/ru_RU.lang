@@ -24,19 +24,15 @@ item.mcheli:fim92.name=ПЗРК FIM-92 «Стингер»
 item.mcheli:fgm148.name=ПТРК FGM-148 «Джавелин»
 item.mcheli:ah-1z.name=Bell AH-1Z «Вайпер»
 item.mcheli:ah-6.name=MD AH-6 «Литл Бёрд»
-item.mcheli:ah-60.name=AH-60L «Бэттлхок»
 item.mcheli:ah-64.name=AH-64D «Апач Лонгбоу»
 item.mcheli:ah-6x.name=Boeing AH-6
 item.mcheli:bell206l.name=Bell 206L «ЛонгРейнджер»
 item.mcheli:bell207.name=Bell 207 «Сиу Скаут»
 item.mcheli:bell47g.name=Bell 47G
 item.mcheli:bell47gf.name=Bell 47G (на поплавках)
-item.mcheli:ch-53e.name=CH-53E «Супер Стэллион»
 item.mcheli:ch47.name=Boeing CH-47 «Чинук»
 item.mcheli:ec665.name=Eurocopter EC665 «Тигр»
 item.mcheli:fl282.name=Flettner Fl 282 «Колибри»
-item.mcheli:fl282f.name=Flettner Fl 282 (на поплавках)
-item.mcheli:ghast.name=Гаст
 item.mcheli:ka-27.name=Ка-27 «Хеликс»
 item.mcheli:ka-29.name=Ка-29 «Хеликс-Б»
 item.mcheli:ka50n.name=Ка-50Н «Хокум-А»
@@ -58,12 +54,7 @@ item.mcheli:robinson_r44.name=Robinson R44
 item.mcheli:robinson_r44f.name=Robinson R44 (на поплавках)
 item.mcheli:sh-3.name=Sikorsky S-61/SH-3 «Си Кинг»
 item.mcheli:sh-60.name=SH-60 «Си Хок»
-item.mcheli:takecopter.name=Такекоптер
-item.mcheli:totoro.name=Тоторо
 item.mcheli:uh-1c.name=Bell UH-1C «Ирокез»
-item.mcheli:uh-60j.name=Sikorsky UH-60J «Джейхок»
-item.mcheli:uh-60ja.name=Mitsubishi H-60
-item.mcheli:uh-60m.name=Sikorsky UH-60M «Чёрный ястреб»
 item.mcheli:w3.name=PZL W-3PL «Глушец»
 item.mcheli:a-10.name=A-10 «Тандерболт II»
 item.mcheli:a6m2.name=Mitsubishi A6M Zero (тип 21)
@@ -209,7 +200,32 @@ mcheli.gui.info.night_vision=Ночное зрение
 mcheli.gui.info.radar=Радар
 mcheli.gui.info.inventory=Инвентарь
 mcheli.gui.info.vtol=ВВП (VTOL)
-mcheli.gui.info.armed=Вооружение--------------
+mcheli.gui.info.armed=Вооружение
+
+# Creative tab titles and aircraft GUI labels
+mcheli.gui.parachute=Парашют
+mcheli.gui.none=Нет
+itemGroup.mc_heli_item=MC Heli: предметы
+itemGroup.mc_heli_helicopters=MC Heli: вертолёты
+itemGroup.mc_heli_planes=MC Heli: самолёты
+itemGroup.mc_heli_tanks=MC Heli: танки
+itemGroup.mc_heli_vehicles=MC Heli: техника
+
+# Weapon categories shown in the drafting table card
+mcheli.weapon_type.machine_gun=Пулемёт
+mcheli.weapon_type.torpedo=Торпеда
+mcheli.weapon_type.cas=Поддержка с воздуха
+mcheli.weapon_type.rocket=Ракета
+mcheli.weapon_type.as_missile=Ракета «воздух-земля»
+mcheli.weapon_type.aa_missile=Ракета «воздух-воздух»
+mcheli.weapon_type.tv_missile=Ракета с ТВ-наведением
+mcheli.weapon_type.at_missile=Противотанковая ракета
+mcheli.weapon_type.bomb=Бомба
+mcheli.weapon_type.mk_rocket=Маркерная ракета
+mcheli.weapon_type.dummy=Пустышка
+mcheli.weapon_type.smoke=Дымовая шашка
+mcheli.weapon_type.dispenser=Разбрасыватель
+mcheli.weapon_type.targeting_pod=Прицельный контейнер
 container.mcheli.chest=Контейнер
 
 # HUD labels taken from assets/mcheli/hud/*.txt
