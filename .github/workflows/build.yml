@@ -14,16 +14,17 @@ jobs:
           distribution: zulu
           java-version: '8'
       - name: Build
+        shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew build --stacktrace --no-daemon
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mcheli-jar
-          path: build/libs/*.jar
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: gradle-logs
-          path: build/reports/**
+          set +e
+          ./gradlew build --stacktrace --no-daemon --console=plain > /tmp/build.log 2>&1
+          rc=$?
+          # Surface the compiler output as annotations (the log archive is not
+          # always reachable from tooling, annotations are).
+          grep -nE "(error:|warning: \[|FAILURE:|What went wrong|Could not (resolve|find|download)|Caused by|^> )" /tmp/build.log | head -60 | while IFS= read -r line; do
+            esc=${line//'%'/'%25'}; esc=${esc//$'\r'/''}; esc=${esc//$'\n'/'%0A'}
+            echo "::error::$esc"
+          done
+          tail -40 /tmp/build.log
+          exit $rc
