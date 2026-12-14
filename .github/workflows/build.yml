@@ -51,7 +51,10 @@ jobs:
           for j in build/libs/*.jar; do
             echo "--- $j"
             unzip -l "$j" | tail -3
-            unzip -l "$j" | grep -E ' mcmod.info|^.* MCH_MOD.class|mcheli/models/' | head -4
+            echo "mcmod.info: $(unzip -l "$j" | grep -c ' mcmod.info$')"
+            echo "MCH_MOD.class: $(unzip -l "$j" | grep -c 'mcheli/MCH_MOD.class')"
+            echo "classes: $(unzip -l "$j" | grep -c '\.class$')"
+            unzip -p "$j" mcmod.info 2>/dev/null | head -12
             unzip -l "$j" | awk '{print $4}' | grep -c 'assets/mcheli/'
           done > /tmp/jars.txt 2>&1 || true
           python3 - << 'PYEOF'
