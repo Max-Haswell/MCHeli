@@ -34,6 +34,12 @@ public class MCH_PacketModList extends MCH_Packet
             this.firstData = (data.readByte() == 1);
             this.id = data.readInt();
             this.num = data.readInt();
+            // num is a packet-supplied loop bound; the sender chunks the list
+            // at ~1 KiB, so anything above this cap is malformed.
+            if (this.num < 0 || this.num > 4096) {
+                this.num = 0;
+                return;
+            }
             for (int i = 0; i < this.num; ++i) {
                 this.list.add(data.readUTF());
             }

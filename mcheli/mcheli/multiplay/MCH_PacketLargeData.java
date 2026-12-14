@@ -11,6 +11,10 @@ import mcheli.wrapper.*;
 
 public class MCH_PacketLargeData extends MCH_Packet
 {
+    // One chunk is MCH_OStream.SIZE (30720) on the sending side; allow some
+    // headroom but keep a hard cap so a malformed packet cannot exhaust memory.
+    public static final int MAX_CHUNK_SIZE = 1048576;
+    public static final int MAX_IMAGE_SIZE = 16777216;
     public int imageDataIndex;
     public int imageDataSize;
     public int imageDataTotalSize;
@@ -31,9 +35,22 @@ public class MCH_PacketLargeData extends MCH_Packet
             this.imageDataIndex = data.readInt();
             this.imageDataSize = data.readInt();
             this.imageDataTotalSize = data.readInt();
+            // imageDataSize comes straight from the packet and was used as an
+            // allocation size: a crafted value (negative or huge) either threw
+            // NegativeArraySizeException or tried to allocate gigabytes. The
+            // sender sends at most MCH_OStream.SIZE per chunk.
+            if (this.imageDataSize < 0 || this.imageDataSize > MAX_CHUNK_SIZE
+                    || this.imageDataTotalSize < 0 || this.imageDataTotalSize > MAX_IMAGE_SIZE
+                    || this.imageDataIndex < 0 || this.imageDataIndex > MAX_IMAGE_SIZE) {
+                this.imageDataSize = 0;
+                this.buf = new byte[0];
+                return;
+            }
             data.readFully(this.buf = new byte[this.imageDataSize]);
         }
         catch (Exception e) {
+            this.imageDataSize = 0;
+            this.buf = new byte[0];
             e.printStackTrace();
         }
     }

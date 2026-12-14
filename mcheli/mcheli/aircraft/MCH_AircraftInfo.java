@@ -445,7 +445,9 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
     
     public Weapon getWeaponById(final int id) {
         final WeaponSet ws = this.getWeaponSetById(id);
-        return (ws != null) ? ws.weapons.get(0) : null;
+        // A set is normally created together with its first weapon, but the
+        // table is user editable: an empty list must give null, not AIOOBE.
+        return (ws != null && ws.weapons.size() > 0) ? ws.weapons.get(0) : null;
     }
     
     public int getWeaponIdByName(final String s) {

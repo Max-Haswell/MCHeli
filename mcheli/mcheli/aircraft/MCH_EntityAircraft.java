@@ -4480,7 +4480,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             }
             final MCH_WeaponBase[] valid = compressWeapons(wb);
             if (valid.length > 0) {
-                final float defYaw = ws.weapons.get(0).defaultYaw;
+                final float defYaw = (ws.weapons.size() > 0) ? ws.weapons.get(0).defaultYaw : 0.0f;
                 weaponSetArray[j] = new MCH_WeaponSet(valid);
                 weaponSetArray[j].prevRotationYaw = defYaw;
                 weaponSetArray[j].rotationYaw = defYaw;
@@ -4660,8 +4660,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 final MCH_WeaponSet currentWs = this.getCurrentWeapon(prm.user);
                 if (currentWs != null) {
                     final int sid = this.getSeatIdByEntity(prm.user);
-                    if (this.getAcInfo().getWeaponSetById(sid) != null) {
-                        prm.isTurret = this.getAcInfo().getWeaponSetById(sid).weapons.get(0).turret;
+                    final MCH_AircraftInfo.WeaponSet wsBySeat2 = this.getAcInfo().getWeaponSetById(sid);
+                    if (wsBySeat2 != null && wsBySeat2.weapons.size() > 0) {
+                        prm.isTurret = wsBySeat2.weapons.get(0).turret;
                     }
                     this.lastLandInDistance = currentWs.getLandInDistance(prm);
                 }
@@ -4684,8 +4685,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             final MCH_WeaponSet currentWs = this.getCurrentWeapon(prm.user);
             if (currentWs != null && currentWs.canUse()) {
                 final int sid = this.getSeatIdByEntity(prm.user);
-                if (this.getAcInfo().getWeaponSetById(sid) != null) {
-                    prm.isTurret = this.getAcInfo().getWeaponSetById(sid).weapons.get(0).turret;
+                final MCH_AircraftInfo.WeaponSet wsBySeat = this.getAcInfo().getWeaponSetById(sid);
+                if (wsBySeat != null && wsBySeat.weapons.size() > 0) {
+                    prm.isTurret = wsBySeat.weapons.get(0).turret;
                 }
                 final int lastUsedIndex = currentWs.getCurrentWeaponIndex();
                 if (currentWs.use(prm)) {

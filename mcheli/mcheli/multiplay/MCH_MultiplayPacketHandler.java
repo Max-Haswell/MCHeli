@@ -88,8 +88,8 @@ public class MCH_MultiplayPacketHandler
         }
         final MCH_PacketNotifySpotedEntity pc = new MCH_PacketNotifySpotedEntity();
         pc.readData(data);
-        if (pc.count > 0) {
-            for (int i = 0; i < pc.num; ++i) {
+        if (pc.count > 0 && pc.entityId != null) {
+            for (int i = 0; i < pc.num && i < pc.entityId.length; ++i) {
                 MCH_GuiTargetMarker.addSpotedEntity(pc.entityId[i], pc.count);
             }
         }
@@ -115,7 +115,9 @@ public class MCH_MultiplayPacketHandler
             }
             final MCH_PacketLargeData pc = new MCH_PacketLargeData();
             pc.readData(data);
-            if (pc.imageDataIndex < 0 || pc.imageDataTotalSize <= 0) {
+            if (pc.imageDataIndex < 0 || pc.imageDataTotalSize <= 0 || pc.imageDataSize <= 0
+                    || pc.buf == null || pc.buf.length < pc.imageDataSize
+                    || pc.imageDataIndex + pc.imageDataSize > pc.imageDataTotalSize) {
                 return;
             }
             if (pc.imageDataIndex == 0) {
@@ -140,6 +142,12 @@ public class MCH_MultiplayPacketHandler
                 MCH_MultiplayPacketHandler.lastDataPercent = 0.0;
                 return;
             }
+            if (pc.imageDataIndex + pc.imageDataSize > MCH_MultiplayPacketHandler.imageData.length) {
+                // The buffer was sized from an earlier packet of this transfer;
+                // a mismatching (malformed or fragmented) packet must not write
+                // outside it.
+                return;
+            }
             for (int i = 0; i < pc.imageDataSize; ++i) {
                 MCH_MultiplayPacketHandler.imageData[pc.imageDataIndex + i] = pc.buf[i];
             }
@@ -148,7 +156,14 @@ public class MCH_MultiplayPacketHandler
                 final String dt = MCH_MultiplayPacketHandler.dateFormat.format(new Date()).toString();
                 File file = new File("screenshots_op");
                 file.mkdir();
-                file = new File(file, player.getDisplayName() + "_" + dt + ".png");
+                // The display name is server/plugin controlled and is used as
+                // part of a file name: strip path separators and any other
+                // character that could escape the screenshots folder.
+                String safeName = player.getDisplayName().replaceAll("[^A-Za-z0-9_.-]", "_");
+                if (safeName.isEmpty() || safeName.equals(".") || safeName.equals("..")) {
+                    safeName = "player";
+                }
+                file = new File(file, safeName + "_" + dt + ".png");
                 final String s = file.getAbsolutePath();
                 LogInfo("[mcheli]Save Screenshot has been completed: %s", s);
                 final FileOutputStream fos = new FileOutputStream(s);
@@ -184,7 +199,14 @@ public class MCH_MultiplayPacketHandler
             MCH_MultiplayClient.startSendImageData();
         }
         else if (pc.CmdID == 2) {
-            MCH_MultiplayClient.sendModsInfo(player.getDisplayName(), player.getFormattedCommandSenderName().getUnformattedText(), Integer.parseInt(pc.CmdStr));
+            // CmdStr is a string from the packet; a bad value threw
+            // NumberFormatException inside the packet handler.
+            try {
+                MCH_MultiplayClient.sendModsInfo(player.getDisplayName(), player.getFormattedCommandSenderName().getUnformattedText(), Integer.parseInt(pc.CmdStr));
+            }
+            catch (NumberFormatException e) {
+                MCH_Lib.DbgLog(true, "MCH_MultiplayPacketHandler.onPacket_IndClient bad id: %s", new Object[] { pc.CmdStr });
+            }
         }
     }
     
