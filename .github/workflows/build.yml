@@ -116,6 +116,16 @@ jobs:
           cp "$src" "dist/MCHeli-v${version}.jar"
           ls -la dist/
           unzip -l "dist/MCHeli-v${version}.jar" | grep -E ' mcmod.info$|mcheli/MCH_MOD.class'
+          # The mod reports the version from mcmod.info (and FML reads
+          # version.properties first), so a shipped-verbatim file made every
+          # release claim to be 1.0.4 while the jar name said otherwise.
+          unzip -p "dist/MCHeli-v${version}.jar" mcmod.info | grep -q "\"version\": \"${version}\"" \
+            || { echo "::error::mcmod.info does not carry version ${version}"; unzip -p "dist/MCHeli-v${version}.jar" mcmod.info; exit 1; }
+          echo "mcmod.info version: ${version}"
+          unzip -p "dist/MCHeli-v${version}.jar" version.properties | grep -q "version=${version}" \
+            || { echo "::error::version.properties does not carry ${version}"; exit 1; }
+          echo "version.properties: version=${version}"
+
           # Localisation and update check must actually be inside the archive.
           unzip -l "dist/MCHeli-v${version}.jar" | grep -E 'assets/mcheli/lang/ru_RU\.lang$'
           unzip -p "dist/MCHeli-v${version}.jar" assets/mcheli/lang/ru_RU.lang | head -5
