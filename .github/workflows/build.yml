@@ -46,7 +46,24 @@ jobs:
       - name: Show jar
         if: success()
         shell: bash
-        run: ls -la build/libs/
+        run: |
+          ls -la build/libs/
+          for j in build/libs/*.jar; do
+            echo "--- $j"
+            unzip -l "$j" | tail -3
+            unzip -l "$j" | grep -E 'mcmod.info|assets/mcheli/lang|assets/mcheli/sounds|MCH_MOD.class' | head -8
+            unzip -l "$j" | awk '{print $4}' | grep -c 'assets/mcheli/'
+          done > /tmp/jars.txt 2>&1 || true
+          python3 - << 'PYEOF'
+          import base64, gzip
+          body = open('/tmp/jars.txt', errors='ignore').read()
+          b64 = base64.b64encode(gzip.compress(body.encode())).decode()
+          print('::error::len=%d' % len(b64))
+          for n, off in enumerate(range(0, len(b64), 5000)):
+              if n > 8:
+                  break
+              print('::error::JAR%d:%s' % (n, b64[off:off + 5000]))
+          PYEOF
 
       - uses: actions/upload-artifact@v4
         if: success()
