@@ -81,7 +81,8 @@ public class MCH_EntityUavStation extends W_EntityContainer
     @Override
     protected void entityInit() {
         super.entityInit();
-        this.getDataWatcher().addObject(27, (Object)0);
+        // Kept as Byte: getStatus() reads it with getWatchableObjectByte().
+        this.getDataWatcher().addObject(27, (Object)Byte.valueOf((byte)0));
         this.getDataWatcher().addObject(28, (Object)0);
         this.getDataWatcher().addObject(29, (Object)0);
         this.getDataWatcher().addObject(30, (Object)0);

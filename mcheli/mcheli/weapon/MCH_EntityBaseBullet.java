@@ -120,7 +120,8 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
         this.getDataWatcher().addObject(27, (Object)0);
         this.getDataWatcher().addObject(29, (Object)String.valueOf(""));
         this.getDataWatcher().addObject(30, (Object)String.valueOf(""));
-        this.getDataWatcher().addObject(31, (Object)0);
+        // Kept as Byte: the renderer reads it with getWatchableObjectByte().
+        this.getDataWatcher().addObject(31, (Object)Byte.valueOf((byte)0));
     }
     
     public void setName(final String s) {
@@ -168,7 +169,8 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
     public void setBomblet() {
         this.isBomblet = 1;
         this.sprinkleTime = 0;
-        this.dataWatcher.updateObject(31, (Object)1);
+        // Byte: getBomblet() reads this slot with getWatchableObjectByte().
+        this.dataWatcher.updateObject(31, (Object)Byte.valueOf((byte)1));
     }
     
     public byte getBomblet() {

@@ -91,7 +91,10 @@ public class MCH_EntityHeli extends MCH_EntityAircraft
     
     protected void entityInit() {
         super.entityInit();
-        this.dataWatcher.addObject(30, (Object)2);
+        // Byte, not Integer: getFoldBladeStat() reads it with
+        // getWatchableObjectByte(), and DataWatcher casts the stored value
+        // directly -> ClassCastException: Integer cannot be cast to Byte.
+        this.dataWatcher.addObject(30, (Object)Byte.valueOf((byte)2));
     }
     
     protected void writeEntityToNBT(final NBTTagCompound par1NBTTagCompound) {

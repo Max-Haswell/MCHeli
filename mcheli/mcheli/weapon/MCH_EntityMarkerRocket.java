@@ -30,7 +30,8 @@ public class MCH_EntityMarkerRocket extends MCH_EntityBaseBullet
     
     protected void entityInit() {
         super.entityInit();
-        this.getDataWatcher().addObject(28, (Object)0);
+        // Kept as Byte: getDataWatcher().getWatchableObjectByte(28) reads it.
+        this.getDataWatcher().addObject(28, (Object)Byte.valueOf((byte)0));
     }
     
     public void setMarkerStatus(final int n) {

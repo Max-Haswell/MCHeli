@@ -63,7 +63,8 @@ public class MCH_EntityParachute extends W_Entity
     
     @Override
     protected void entityInit() {
-        this.getDataWatcher().addObject(31, (Object)0);
+        // Kept as Byte: getType() reads it with getWatchableObjectByte().
+        this.getDataWatcher().addObject(31, (Object)Byte.valueOf((byte)0));
     }
     
     public void setType(final int n) {
