@@ -116,6 +116,10 @@ jobs:
           cp "$src" "dist/MCHeli-v${version}.jar"
           ls -la dist/
           unzip -l "dist/MCHeli-v${version}.jar" | grep -E ' mcmod.info$|mcheli/MCH_MOD.class'
+          # Localisation and update check must actually be inside the archive.
+          unzip -l "dist/MCHeli-v${version}.jar" | grep -E 'assets/mcheli/lang/ru_RU\.lang$'
+          unzip -p "dist/MCHeli-v${version}.jar" assets/mcheli/lang/ru_RU.lang | head -5
+          unzip -p "dist/MCHeli-v${version}.jar" assets/mcheli/lang/ru_RU.lang | iconv -f UTF-8 -t UTF-8 > /dev/null
 
       - uses: actions/upload-artifact@v4
         with:
