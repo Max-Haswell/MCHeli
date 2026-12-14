@@ -31,18 +31,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+          set -x
           step=${VERSION_STEP:-1}
 
-          # How many commits landed since the previous release tag? That is the
-          # number of changes we must add to the version.
-          latest=$(git tag --list 'v*' --sort=-v:refname | head -1 || true)
+          # Tags of the PREVIOUS releases (the one we are about to publish does
+          # not exist yet, so the newest tag is the previous release).
+          tags=$(git tag --list 'v*' --sort=-v:refname)
+          echo "tags:"; echo "$tags"
+          latest=$(echo "$tags" | head -1 || true)
+
           if [ -n "$latest" ]; then
             changes=$(git rev-list --count "${latest}..HEAD")
+            # Version of the previous release is the base for the increment:
+            #   1 change  -> +1   2 changes -> +2   ...
+            base=${latest#v}
+            base=${base%-*}
           else
             changes=1
+            base=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
           fi
-          [ "$changes" -lt 1 ] && changes=1
+          [ "${changes:-0}" -lt 1 ] && changes=1
 
           bump=$((changes * step))
           newver=$(python3 - "$base" "$bump" << 'PY'
@@ -51,19 +59,16 @@ jobs:
           parts = [int(p) for p in base.split('.')]
           while len(parts) < 3:
               parts.append(0)
-          parts[-1] += bump          # 1.0.4 + 1 -> 1.0.5, + 2 -> 1.0.6
+          parts[-1] += bump
           print('.'.join(str(p) for p in parts))
           PY
           )
 
-          echo "version=$newver" >> "$GITHUB_OUTPUT"
-          echo "tag=v$newver" >> "$GITHUB_OUTPUT"
+          echo "base=$base changes=$changes bump=$bump -> $newver"
           {
-            echo "base=$base"
-            echo "changes=$changes"
-            echo "bump=$bump"
             echo "version=$newver"
-          } | tee /tmp/ver.txt
+            echo "tag=v$newver"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
