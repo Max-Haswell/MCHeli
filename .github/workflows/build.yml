@@ -247,7 +247,10 @@ jobs:
           def row(n, subject, csha):
               text = translate(subject).replace('|', '\\|')
               if len(text) > 160:
-                  text = text[:157] + '...'
+                  cut = text[:160]
+                  if ' ' in cut[100:]:
+                      cut = cut[:cut.rindex(' ')]
+                  text = cut.rstrip(' ,;:') + '…'
               return '| %d | %s | [%s](https://github.com/%s/commit/%s) |' % (
                   n, text, csha, REPO, csha)
 
