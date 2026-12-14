@@ -9,11 +9,61 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Bump the release version on every published build:
+  #   1 change  -> +1  (1.0.4 -> 1.0.5)
+  #   2 changes -> +2  (1.0.4 -> 1.0.6)
+  VERSION_STEP: '1'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tags are needed to compute the next version
+
+      - name: Compute version
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+          step=${VERSION_STEP:-1}
+
+          # How many commits landed since the previous release tag? That is the
+          # number of changes we must add to the version.
+          latest=$(git tag --list 'v*' --sort=-v:refname | head -1 || true)
+          if [ -n "$latest" ]; then
+            changes=$(git rev-list --count "${latest}..HEAD")
+          else
+            changes=1
+          fi
+          [ "$changes" -lt 1 ] && changes=1
+
+          bump=$((changes * step))
+          newver=$(python3 - "$base" "$bump" << 'PY'
+          import sys
+          base, bump = sys.argv[1], int(sys.argv[2])
+          parts = [int(p) for p in base.split('.')]
+          while len(parts) < 3:
+              parts.append(0)
+          parts[-1] += bump          # 1.0.4 + 1 -> 1.0.5, + 2 -> 1.0.6
+          print('.'.join(str(p) for p in parts))
+          PY
+          )
+
+          echo "version=$newver" >> "$GITHUB_OUTPUT"
+          echo "tag=v$newver" >> "$GITHUB_OUTPUT"
+          {
+            echo "base=$base"
+            echo "changes=$changes"
+            echo "bump=$bump"
+            echo "version=$newver"
+          } | tee /tmp/ver.txt
 
       - uses: actions/setup-java@v4
         with:
@@ -25,7 +75,8 @@ jobs:
         run: |
           chmod +x gradlew
           set +e
-          ./gradlew build --no-daemon --console=plain > /tmp/build.log 2>&1
+          ./gradlew build --no-daemon --console=plain -Pmod_version="${{ steps.ver.outputs.version }}" \
+            > /tmp/build.log 2>&1
           rc=$?
           # The run log and run artifacts are not reachable from all tooling, so
           # compiler diagnostics are forwarded through annotations: the javac
@@ -48,16 +99,18 @@ jobs:
           fi
           exit $rc
 
-      # The production jar is the reobfuscated one (SRG names, ready for the
-      # "mods" folder); dev/sources jars are development helpers only.
+      # Release asset name: MCHeli-v1.0.5.jar (the jar inside keeps the
+      # ForgeGradle name, which does not matter for the mods folder).
       - name: Collect release jar
         shell: bash
         run: |
-          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+          set -euo pipefail
+          version="${{ steps.ver.outputs.version }}"
           mkdir -p dist
-          cp "build/libs/mcheli-${version}.jar" "dist/mcheli-${version}.jar"
+          src=$(ls build/libs/mcheli-"${version}".jar)
+          cp "$src" "dist/MCHeli-v${version}.jar"
           ls -la dist/
-          unzip -l "dist/mcheli-${version}.jar" | grep -E ' mcmod.info$|mcheli/MCH_MOD.class'
+          unzip -l "dist/MCHeli-v${version}.jar" | grep -E ' mcmod.info$|mcheli/MCH_MOD.class'
 
       - uses: actions/upload-artifact@v4
         with:
@@ -67,9 +120,7 @@ jobs:
 
   # Publishes a real GitHub release (published, NOT a prerelease, marked as
   # latest) for every push to the repository branches, including our topic
-  # branch. The tag follows gradle.properties:mod_version, so a new build of
-  # the same version replaces the existing release instead of piling up
-  # prereleases.
+  # branch.
   release:
     needs: build
     if: github.event_name == 'push'
@@ -95,29 +146,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
           exec 2> >(tee /tmp/rel.err >&2)
-
-          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
-          mcver=$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '[:space:]')
-          forgever=$(sed -n 's/^forge_version=//p' gradle.properties | tr -d '[:space:]')
-          tag="v${version}"
-          jar="dist/mcheli-${version}.jar"
-          short=$(git rev-parse --short "$SHA")
-          branch="${GITHUB_REF_NAME}"
+          tag="v${VERSION}"
+          jar="dist/MCHeli-v${VERSION}.jar"
 
           # ---------------------------------------------------------------
-          # Release notes (Russian, same layout as the other mods):
-          #   ## Внесённые изменения  ->  table: # | Описание изменения | Коммит
-          #   ## Установка           ->  numbered install steps
+          # Release notes (Russian):
+          #   ## Внесённые изменения -> table: # | Описание изменений | Коммит
+          #   ## Установка          -> numbered install steps
           # ---------------------------------------------------------------
-          python3 - "$SHA" "$tag" "$jar" "$branch" "$short" "$mcver" "$forgever" "$RUN_URL" > /tmp/notes.md << 'PYEOF'
+          python3 - "$SHA" "$tag" "$jar" > /tmp/notes.md << 'PYEOF'
+          import re
           import subprocess
           import sys
 
-          sha, tag, jar, branch, short, mcver, forgever, run_url = sys.argv[1:9]
+          sha, tag, jar = sys.argv[1:4]
+          name = jar.split('/')[-1]
 
           def git(*args):
               return subprocess.run(['git', *args], capture_output=True, text=True,
@@ -128,72 +175,103 @@ jobs:
                   out = git('log', '--no-merges', '--pretty=%h\x1f%s', range_expr)
               except subprocess.CalledProcessError:
                   return []
-              return [line.split('\x1f', 1) for line in out.splitlines() if '\x1f' in line]
+              return [l.split('\x1f', 1) for l in out.splitlines() if '\x1f' in l]
 
-          # Changes since the previous release; on the very first release fall
-          # back to the full history of the branch. Purely infrastructural
-          # commits ("CI: ...") are not interesting to players.
-          prev = [t for t in git('tag', '--list', 'v*', '--sort=-creatordate').split()
-                  if t != tag]
-          commits = read_log('%s..%s' % (prev[0], sha)) if prev else read_log(sha)
-          junk = ('ci:', 'update readme', 'merge ', 'wip', 'fix typo', 'typo')
-          user_facing = [c for c in commits
-                         if not c[1].strip().lower().startswith(junk)
-                         and c[1].strip().lower() not in ('message', 'update', 'test')]
-          commits = (user_facing or commits)[:30]
+          # ---------------------------------------------------------------
+          # Commit subjects are written in English (they are developer notes),
+          # so they are translated into Russian for the changelog. Order
+          # matters: the most specific patterns come first.
+          # ---------------------------------------------------------------
+          RULES = [
+              (r'^ci:\s*skip readme/merge noise', 'CI: служебные коммиты исключены из списка изменений'),
+              (r'^ci:\s*release notes in russian', 'CI: описание релиза на русском языке'),
+              (r'^ci:\s*surface release publishing errors', 'CI: вывод ошибок публикации релиза'),
+              (r'^ci:\s*publish a full github release', 'CI: публикация полноценного релиза (не prerelease) со собранным jar'),
+              (r'^ci:\s*print mcmod\.info', 'CI: проверка mcmod.info внутри jar'),
+              (r'^ci:\s*verify mcmod\.info', 'CI: проверка mcmod.info и моделей внутри jar'),
+              (r'^ci:\s*report jar contents', 'CI: отчёт о содержимом jar'),
+              (r'^ci:\s*build the mod jar', 'CI: сборка jar мода при каждом пуше'),
+              (r'^ci:\s*dump command/chat/gui api', 'CI: выгрузка API команд/чата/GUI'),
+              (r'^ci:\s*javap', 'CI: выгрузка подписей методов через javap'),
+              (r'^ci:\s*locate patched', 'CI: поиск пропатченных исходников и srg'),
+              (r'^ci:\s*dump mapping', 'CI: выгрузка данных маппингов'),
+              (r'^ci:\s*forward raw javac', 'CI: передача вывода javac'),
+              (r'^ci:\s*forward full diagnostics', 'CI: передача полной диагностики компилятора'),
+              (r'^ci:\s*(ship|compact) compiler diagnostics', 'CI: передача диагностики компилятора'),
+              (r'^ci:\s*publish build report', 'CI: публикация отчёта сборки'),
+              (r'^ci:\s*upload full build report', 'CI: выгрузка отчёта сборки'),
+              (r'^ci:\s*dump build log', 'CI: выгрузка хвоста журнала сборки'),
+              (r'^ci:\s*surface compiler errors', 'CI: вывод ошибок компилятора'),
+              (r'^ci:\s*build with jdk 8', 'CI: сборка на JDK 8 с Gradle wrapper'),
+              (r'^ci:', 'CI: служебное изменение сборочного конвейера'),
+
+              (r'^build setup \(forgegradle', 'Настроена сборка (ForgeGradle 1.2) и исправления API 1.7.10'),
+              (r'^fix unboxing', 'Исправлена распаковка значения в JavaExOperator.not'),
+              (r'^fix remaining type errors', 'Исправлены оставшиеся ошибки типов: приведения в тернарных выражениях, элементы List, вызовы super для DrawnPart, Object[] в Double[]'),
+              (r'^fix raw-type element casts', 'Исправлены приведения элементов коллекций без обобщений (команды, GUI, мобы, танк, обёртки); W_Blocks переписан как фасад над Blocks'),
+              (r'^fix raw list element access', 'Исправлен доступ к элементам List (приведения AxisAlignedBB, Object[] в Long[], дубли переменных catch, типизированные списки ChunkPosition)'),
+              (r'^restore mcp names', 'Возвращены MCP-имена для рабочего окружения 1.7.10 (CommandBase, Serializer, ChatLine, Scoreboard, SoundManager, GuiButton, BlockDispenser)'),
+              (r'^revert the itemstack/item rename', 'Отменено массовое переименование ItemStack/Item: в этом наборе MCP используются getMetadata/setMetadata/getMaxDurability и openChest/closeChest/isCustomInventoryName'),
+              (r'^1\.7\.10 compat', 'Совместимость с 1.7.10: isCustomInventoryName, защищённые сеттеры Item через W_Item, конструкторы внутренних классов (Wheel/PartWheel/CameraPosition)'),
+              (r'^update readme', 'Обновлён README'),
+              (r'^message$', 'Обновление репозитория'),
+          ]
+
+          def translate(subject):
+              s = subject.strip()
+              low = s.lower()
+              for pattern, text in RULES:
+                  if re.match(pattern, low):
+                      return text
+              # Generic fallback: keep the original wording, but mark it as-is.
+              return s
+
+          latest = git('tag', '--list', 'v*', '--sort=-v:refname').split()
+          latest = [t for t in latest if t != tag]
+          commits = read_log('%s..%s' % (latest[0], sha)) if latest else read_log(sha)
+
+          junk = r'^(ci:|update readme|merge |wip|fix typo|typo|message$)'
+          commits = [c for c in commits if not re.match(junk, c[1].strip().lower())]
+          commits = commits[:30]
 
           def row(n, subject, csha):
-              subject = subject.replace('|', '\\|').strip()
-              if len(subject) > 150:
-                  subject = subject[:147] + '...'
-              link = 'https://github.com/%s/commit/%s' % (REPO, csha)
-              return '| %d | %s | [%s](%s) |' % (n, subject, csha, link)
+              text = translate(subject).replace('|', '\\|')
+              if len(text) > 160:
+                  text = text[:157] + '...'
+              return '| %d | %s | [%s](https://github.com/%s/commit/%s) |' % (
+                  n, text, csha, REPO, csha)
 
-          REPO = run_url.split('/actions/runs/')[0].replace('https://github.com/', '')
+          REPO = 'Max-Haswell/MCHeli'
+          mcver = '1.7.10'
+          forgever = '10.13.2.1230'
 
-          lines = []
-          lines.append('## Внесённые изменения')
-          lines.append('')
+          lines = ['## Внесённые изменения', '']
           if commits:
-              lines.append('| # | Описание изменения | Коммит |')
-              lines.append('|---|--------------------|--------|')
+              lines += ['| # | Описание изменений | Коммит |',
+                        '|---|---------------------|--------|']
               for i, (csha, subject) in enumerate(commits, 1):
                   lines.append(row(i, subject, csha))
           else:
-              lines.append('_Изменения для этой сборки не найдены._')
-          lines.append('')
-          lines.append('---')
-          lines.append('')
-          lines.append('## Установка')
-          lines.append('')
-          lines.append('1. Установите Minecraft %s и совместимый Forge (сборка '
-                       'проверена на Forge %s).' % (mcver, forgever))
-          lines.append('2. Поместите `%s` в папку `mods`.' % jar.split('/')[-1])
-          lines.append('3. Удалите предыдущие версии MCHeli из папки `mods`, '
-                       'если таковые имеются.')
-          lines.append('4. При первом запуске появится конфиг `config/mcheli.cfg` — '
-                       'отредактируйте его при необходимости и примените изменения '
-                       'командой `/mcheli reconfig` (в одиночной игре) или '
-                       'перезапуском сервера.')
-          lines.append('')
-          lines.append('> Сборка: [%s](%s) · ветка `%s` · коммит `%s` · '
-                       'Minecraft %s / Forge %s' % (short, run_url, branch, short,
-                                                    mcver, forgever))
-          lines.append('')
+              lines.append('_В этой сборке нет изменений кода._')
+
+          lines += ['', '---', '', '## Установка', '',
+                    '1. Установите Minecraft %s и совместимый Forge (сборка проверена на Forge %s).'
+                    % (mcver, forgever),
+                    '2. Поместите `%s` в папку `mods`.' % name,
+                    '3. Удалите предыдущие версии MCHeli из папки `mods`, если таковые имеются.',
+                    '4. При первом запуске появится конфиг `config/mcheli.cfg` — отредактируйте '
+                    'его при необходимости и примените изменения командой `/mcheli reconfig` '
+                    '(в одиночной игре) или перезапуском сервера.', '']
           print('\n'.join(lines))
           PYEOF
 
           echo "===== notes ====="
           cat /tmp/notes.md
 
-          # One release per mod version: drop the previous release and its tag so
-          # the release always points at the freshest commit.
-          gh release delete "$tag" --repo "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true
-
           gh release create "$tag" "$jar" \
             --repo "$REPO" \
             --target "$SHA" \
-            --title "MCHeli v${version}" \
+            --title "MCHeli - v${VERSION}" \
             --notes-file /tmp/notes.md \
             --draft=false \
             --prerelease=false \
