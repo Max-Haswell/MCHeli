@@ -9,67 +9,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
           java-version: '8'
 
-      - name: Compile
+      - name: Build
         shell: bash
         run: |
           chmod +x gradlew
           set +e
-          ./gradlew build --stacktrace --no-daemon --console=plain > /tmp/build.log 2>&1
-          echo $? > /tmp/rc.txt
-
-      # The workflow log and run artifacts are unreachable from the tooling, so
-      # the raw javac output is forwarded through annotations: the log slice
-      # that starts at the first "error:" is gzip+base64 encoded into numbered
-      # chunks (9 x ~5 KB is plenty for one compile round).
-      - name: Dump mapping facts
-        if: always()
-        shell: bash
-        run: |
-          python3 - << 'PYEOF'
-          import base64, gzip, subprocess
-          jar = '/home/runner/.gradle/caches/minecraft/net/minecraftforge/forge/1.7.10-10.13.2.1230/stable/12/forgeBin-1.7.10-10.13.2.1230.jar'
-          classes = ['net.minecraft.command.CommandBase','net.minecraft.command.ICommandSender',
-                     'net.minecraft.util.IChatComponent','net.minecraft.util.IChatComponent$Serializer',
-                     'net.minecraft.util.ChatComponentText','net.minecraft.client.gui.GuiButton',
-                     'net.minecraft.scoreboard.Scoreboard','net.minecraft.client.gui.GuiTextField',
-                     'net.minecraft.client.audio.SoundManager','net.minecraft.block.BlockDispenser']
-          out = []
-          for cls in classes:
-              r = subprocess.run(['bash','-lc','javap -classpath %s "%s" 2>&1 | head -70' % (jar, cls)],
-                                 capture_output=True, text=True)
-              out.append('=== ' + cls)
-              out.extend(r.stdout.splitlines())
-          body = '\n'.join(out)
-          print('::error::body_len=%d' % len(body))
-          b64 = base64.b64encode(gzip.compress(body.encode())).decode()
-          for n, off in enumerate(range(0, len(b64), 5000)):
-              if n > 8: break
-              print('::error::FACT%d:%s' % (n, b64[off:off + 5000]))
-          PYEOF
-
-      - name: Report diagnostics
-        if: always()
-        shell: bash
-        run: |
-          python3 - << 'PYEOF'
+          ./gradlew build --no-daemon --console=plain > /tmp/build.log 2>&1
+          rc=$?
+          # The run log and run artifacts are not reachable from all tooling, so
+          # compiler diagnostics are forwarded through annotations: the javac
+          # slice is gzip+base64 encoded into numbered chunks.
+          if [ $rc -ne 0 ]; then
+            python3 - << 'PYEOF'
           import base64, gzip, re
-
           lines = open('/tmp/build.log', errors='ignore').read().splitlines()
           idx = [i for i, l in enumerate(lines) if re.search(r'error:', l)]
           start = idx[0] if idx else max(0, len(lines) - 200)
           chunk = lines[start:start + 700]
-          body = ('lines=%d total=%d start=%d\n' % (len(chunk), len(lines), start)) + '\n'.join(chunk)
+          body = ('lines=%d total=%d\n' % (len(chunk), len(lines))) + '\n'.join(chunk)
           b64 = base64.b64encode(gzip.compress(body.encode())).decode()
-          print('::error::payload_len=%d' % len(b64))
-          CH = 5000
-          for n, off in enumerate(range(0, len(b64), CH)):
+          print('::error::len=%d' % len(b64))
+          for n, off in enumerate(range(0, len(b64), 5000)):
               if n > 8:
                   break
-              print('::error::RAW%d:%s' % (n, b64[off:off + CH]))
+              print('::error::RAW%d:%s' % (n, b64[off:off + 5000]))
           PYEOF
-          exit $(cat /tmp/rc.txt)
+          fi
+          exit $rc
+
+      - name: Show jar
+        if: success()
+        shell: bash
+        run: ls -la build/libs/
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: mcheli-jar
+          path: build/libs/*.jar
