@@ -67,12 +67,22 @@ public class MCH_WeaponInfoManager
                     if (str.length() <= eqIdx + 1) {
                         continue;
                     }
-                    info.loadItemData(str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                    // Skip a single malformed entry instead of losing the
+                    // whole weapon table to a NumberFormatException.
+                    try {
+                        info.loadItemData(str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                    }
+                    catch (RuntimeException ex) {
+                        MCH_Lib.Log("### Bad line %s : line=%d : %s", new Object[] { MCH_Assets.fileName(source), line, str });
+                    }
                 }
                 info.checkData();
                 MCH_WeaponInfoManager.map.put(name, info);
             }
-            catch (IOException e) {
+            // A malformed number in a weapon table throws NumberFormatException,
+            // which is a RuntimeException and was not caught here: one bad line
+            // aborted the whole weapon table load at mod start-up.
+            catch (Exception e) {
                 final String fname = MCH_Assets.fileName(source);
                 if (line > 0) {
                     MCH_Lib.Log("### Load failed %s : line=%d", new Object[] { fname, line });

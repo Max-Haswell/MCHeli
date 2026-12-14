@@ -45,7 +45,15 @@ public abstract class MCH_InfoManagerBase
                             if (str.length() <= eqIdx + 1) {
                                 continue;
                             }
-                            info.loadItemData(str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                            // One malformed number in a table entry must not
+                            // abort the whole aircraft/vehicle: skip the line
+                            // and report it instead.
+                            try {
+                                info.loadItemData(str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                            }
+                            catch (RuntimeException ex) {
+                                MCH_Lib.Log("### Bad line %s : line=%d : %s", new Object[] { MCH_Assets.fileName(source), line, str });
+                            }
                         }
                         line = 0;
                         if (info.isValidData()) {

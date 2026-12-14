@@ -258,3 +258,5 @@ mcheli.keys.on=开
 mcheli.keys.off=关
 mcheli.keys.gear_up=起落架收起 : 
 mcheli.keys.gear_down=起落架放下 : 
+commands.mcheli.usage=/mcheli <命令> — 命令列表: /mcheli list
+mcheli.title.jsonException=标题 JSON 无效: %s

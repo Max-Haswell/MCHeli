@@ -88,14 +88,18 @@ public class MCH_AircraftPacketHandler
             msg = msg + ((ac.getAcInfo() != null) ? ac.getAcInfo().displayName : "null") + ":";
             if (status.all) {
                 msg = msg + "All=true, Num=" + status.num;
-                for (int i = 0; i < ac.getWeaponNum() && i < status.num; ++i) {
+                // status.num comes from the packet and can be larger than the
+                // arrays actually received (a short/truncated packet leaves
+                // ammo[] empty), so the indices are clamped to both lengths.
+                final int n = Math.min(Math.min(ac.getWeaponNum(), status.num), Math.min(status.ammo.length, status.restAmmo.length));
+                for (int i = 0; i < n; ++i) {
                     ac.getWeapon(i).setAmmoNum(status.ammo[i]);
                     ac.getWeapon(i).setRestAllAmmoNum(status.restAmmo[i]);
                     msg = msg + ", [" + status.ammo[i] + "/" + status.restAmmo[i] + "]";
                 }
                 MCH_Lib.DbgLog(e.worldObj, msg, new Object[0]);
             }
-            else if (status.weaponID < ac.getWeaponNum()) {
+            else if (status.weaponID >= 0 && status.weaponID < ac.getWeaponNum() && status.ammo.length > 0 && status.restAmmo.length > 0) {
                 msg = msg + "All=false, WeaponID=" + status.weaponID + ", " + status.ammo[0] + ", " + status.restAmmo[0];
                 ac.getWeapon(status.weaponID).setAmmoNum(status.ammo[0]);
                 ac.getWeapon(status.weaponID).setRestAllAmmoNum(status.restAmmo[0]);
@@ -154,8 +158,10 @@ public class MCH_AircraftPacketHandler
         final Entity e = player.worldObj.getEntityByID(ind.entityID_Ac);
         if (e instanceof MCH_EntityAircraft) {
             final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
-            MCH_Lib.DbgLog(e.worldObj, "onPacketIndReload :%s", ac.getAcInfo().displayName);
-            ac.supplyAmmo(ind.weaponID);
+            MCH_Lib.DbgLog(e.worldObj, "onPacketIndReload :%s", (ac.getAcInfo() != null) ? ac.getAcInfo().displayName : "null");
+            if (ind.weaponID >= 0 && ind.weaponID < ac.getWeaponNum()) {
+                ac.supplyAmmo(ind.weaponID);
+            }
         }
     }
     
@@ -199,7 +205,7 @@ public class MCH_AircraftPacketHandler
         final Entity e = player.worldObj.getEntityByID(status.entityID_Ac);
         if (e instanceof MCH_EntityAircraft) {
             final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
-            if (ac.isValidSeatID(status.seatID)) {
+            if (ac.isValidSeatID(status.seatID) && status.weaponID >= 0 && status.weaponID < ac.getWeaponNum()) {
                 ac.getWeapon(status.weaponID).setAmmoNum(status.ammo);
                 ac.getWeapon(status.weaponID).setRestAllAmmoNum(status.restAmmo);
                 MCH_Lib.DbgLog(true, "onPacketNotifyWeaponID:WeaponID=%d (%d / %d)", status.weaponID, status.ammo, status.restAmmo);

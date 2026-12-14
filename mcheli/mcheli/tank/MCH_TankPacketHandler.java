@@ -97,7 +97,7 @@ public class MCH_TankPacketHandler
             if (pc.openGui) {
                 ac.openGui(player);
             }
-            if (pc.switchHatch > 0 && ac.getAcInfo().haveHatch()) {
+            if (pc.switchHatch > 0 && ac.getAcInfo() != null && ac.getAcInfo().haveHatch()) {
                 ac.foldHatch(pc.switchHatch == 2);
             }
             if (pc.switchFreeLook > 0) {

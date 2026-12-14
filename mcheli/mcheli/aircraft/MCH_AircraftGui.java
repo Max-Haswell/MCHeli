@@ -155,7 +155,7 @@ public class MCH_AircraftGui extends W_GuiContainer
         }
         if (this.aircraft.getWeaponNum() > 0) {
             final MCH_WeaponSet ws = this.aircraft.getWeapon(this.currentWeaponId);
-            if (ws != null && !(ws.getFirstWeapon() instanceof MCH_WeaponDummy)) {
+            if (ws != null && ws.getInfo() != null && !(ws.getFirstWeapon() instanceof MCH_WeaponDummy)) {
                 this.drawString(ws.getName(), 79, 30, 16777215);
                 final int rest = ws.getRestAllAmmoNum() + ws.getAmmoNum();
                 final int color = (rest == 0) ? 16711680 : ((rest == ws.getAllAmmoNum()) ? 2675784 : 16777215);

@@ -260,3 +260,5 @@ mcheli.keys.on=ON
 mcheli.keys.off=OFF
 mcheli.keys.gear_up=Gear Up : 
 mcheli.keys.gear_down=Gear Down : 
+commands.mcheli.usage=/mcheli <sendss|modlist|reconfig|title|fill|status|killentity|removeentity|attackentity|showboundingbox|delayhitbox|list>  (full list: /mcheli list)
+mcheli.title.jsonException=Invalid title JSON: %s

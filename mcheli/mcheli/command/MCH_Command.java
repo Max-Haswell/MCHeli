@@ -71,8 +71,11 @@ public class MCH_Command extends CommandBase
         if (!(event.command instanceof MCH_Command)) {
             return;
         }
+        // "/mcheli" with no arguments reaches processCommand with an empty
+        // array, and that path prints the usage. Cancelling the event here
+        // made Forge return before processCommand, so the player got nothing
+        // at all. Only check the permission when there is a subcommand.
         if (event.parameters.length <= 0 || event.parameters[0].length() <= 0) {
-            event.setCanceled(true);
             return;
         }
         if (!checkCommandPermission(event.sender, event.parameters[0])) {

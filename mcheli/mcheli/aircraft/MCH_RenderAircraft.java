@@ -513,7 +513,7 @@ public abstract class MCH_RenderAircraft extends W_Render
         int cnt = 0;
         for (final MCH_AircraftInfo.PartWeapon w : info.partWeapon) {
             final MCH_WeaponSet ws = ac.getWeaponByName(w.name[0]);
-            final boolean onTurret = ws != null && ws.getFirstWeapon().onTurret;
+            final boolean onTurret = ws != null && ws.getFirstWeapon() != null && ws.getFirstWeapon().onTurret;
             if (ws != beforeWs) {
                 weaponIndex = 0;
                 beforeWs = ws;

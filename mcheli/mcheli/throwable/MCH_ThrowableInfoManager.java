@@ -45,14 +45,24 @@ public class MCH_ThrowableInfoManager
                             if (str.length() <= eqIdx + 1) {
                                 continue;
                             }
-                            info.loadItemData(str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                            // A bad line is reported and skipped; it used to
+                            // abort the whole throwable table.
+                            try {
+                                info.loadItemData(str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                            }
+                            catch (RuntimeException ex) {
+                                MCH_Lib.Log("### Bad line %s : line=%d : %s", new Object[] { MCH_Assets.fileName(source), line, str });
+                            }
                         }
                         info.checkData();
                         MCH_ThrowableInfoManager.map.put(name, info);
                     }
                 }
             }
-            catch (IOException e) {
+            // NumberFormatException from a malformed number is a RuntimeException
+            // and slipped past the previous catch (IOException), which aborted
+            // the whole throwable table load at mod start-up.
+            catch (Exception e) {
                 final String fname = MCH_Assets.fileName(source);
                 if (line > 0) {
                     MCH_Lib.Log("### Load failed %s : line=%d", new Object[] { fname, line });

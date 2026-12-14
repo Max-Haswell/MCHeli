@@ -46,10 +46,27 @@ public class MCH_BaseInfo
     }
     
     public int hex2dec(final String s) {
-        if (!s.startsWith("0x") && !s.startsWith("0X") && s.indexOf(0) != 35) {
-            return (int)((long)Long.decode("0x" + s) & -1L);
+        if (s == null) {
+            return 0;
         }
-        return (int)((long)Long.decode(s) & -1L);
+        final String t = s.trim();
+        if (t.isEmpty()) {
+            return 0;
+        }
+        try {
+            // "0xRRGGBBAA" (the form used by the tables), "#RRGGBBAA" and a
+            // bare "RRGGBBAA" are all accepted. The check used to be
+            // "s.indexOf(0) != 35" (looking for a NUL char and comparing it to
+            // '#'), so a value written as "#FF000000" was turned into
+            // "0x#FF000000" and Long.decode threw NumberFormatException.
+            if (t.startsWith("0x") || t.startsWith("0X") || t.startsWith("#")) {
+                return (int)(Long.decode(t.replace("#", "0x")) & 0xFFFFFFFFL);
+            }
+            return (int)(Long.decode("0x" + t) & 0xFFFFFFFFL);
+        }
+        catch (NumberFormatException e) {
+            return 0;
+        }
     }
     
     public String[] splitParam(final String data) {

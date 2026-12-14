@@ -803,7 +803,10 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         this.setGunnerStatus(nbt.getBoolean("AcGunnerStatus"));
         this.setFuel(nbt.getInteger("AcFuel"));
         final int[] wa_list = nbt.getIntArray("AcWeaponsAmmo");
-        for (int i = 0; i < wa_list.length; ++i) {
+        // An NBT tag written by another version may hold more entries than
+        // the aircraft has weapons now: clamp to both lengths.
+        final int waNum = Math.min(wa_list.length, this.getWeaponNum());
+        for (int i = 0; i < waNum; ++i) {
             this.getWeapon(i).setRestAllAmmoNum(wa_list[i]);
             this.getWeapon(i).reloadMag();
         }
@@ -2373,7 +2376,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     public void supplyAmmo(final int weaponID) {
         if (this.worldObj.isRemote) {
             final MCH_WeaponSet ws = this.getWeapon(weaponID);
-            ws.supplyRestAllAmmo();
+            if (ws != null) {
+                ws.supplyRestAllAmmo();
+            }
         }
         else {
             MCH_Achievement.addStat(this.riddenByEntity, MCH_Achievement.supplyAmmo, 1);
@@ -2381,6 +2386,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 final EntityPlayer player = (EntityPlayer)this.getRiddenByEntity();
                 if (this.canPlayerSupplyAmmo(player, weaponID)) {
                     final MCH_WeaponSet ws2 = this.getWeapon(weaponID);
+                    if (ws2 == null || ws2.getInfo() == null) {
+                        return;
+                    }
                     for (final MCH_WeaponInfo.RoundItem ri : ws2.getInfo().roundItems) {
                         int num = ri.num;
                         for (int i = 0; i < player.inventory.mainInventory.length; ++i) {
@@ -2427,6 +2435,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                     if (ac.canSupply()) {
                         for (int wid = 0; wid < ac.getWeaponNum(); ++wid) {
                             final MCH_WeaponSet ws = ac.getWeapon(wid);
+                            if (ws == null || ws.getInfo() == null) {
+                                continue;
+                            }
                             final int num = ws.getRestAllAmmoNum() + ws.getAmmoNum();
                             if (num < ws.getAllAmmoNum()) {
                                 int ammo = ws.getAllAmmoNum() / 10;
@@ -2457,6 +2468,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             return false;
         }
         final MCH_WeaponSet ws = this.getWeapon(weaponId);
+        if (ws == null || ws.getInfo() == null) {
+            return false;
+        }
         if (ws.getRestAllAmmoNum() + ws.getAmmoNum() >= ws.getAllAmmoNum()) {
             return false;
         }
@@ -3557,7 +3571,16 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         this.setCommonStatus(1, false);
         if (!this.isUAV()) {
-            this.setUnmountPosition(rByEntity, this.getSeatsInfo()[0].pos);
+            // getSeatsInfo() returns null when the aircraft type is unknown,
+            // and an aircraft without seats has an empty array: [0] used to
+            // throw before the (null-safe) unmount position was computed.
+            final MCH_SeatInfo seat0 = this.getSeatInfo(0);
+            if (seat0 != null) {
+                this.setUnmountPosition(rByEntity, seat0.pos);
+            }
+            else {
+                this.setUnmountPosition(rByEntity, Vec3.createVectorHelper(0.0, 0.0, 0.0));
+            }
         }
         else if (rByEntity != null && rByEntity.ridingEntity instanceof MCH_EntityUavStation) {
             rByEntity.mountEntity((Entity)null);
@@ -4463,6 +4486,19 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 weaponSetArray[j].rotationYaw = defYaw;
                 weaponSetArray[j].defaultRotationYaw = defYaw;
             }
+            else {
+                // Every weapon of this group had an unknown table type. The
+                // slot used to stay null, and every "for (ws : weapons)" loop
+                // dereferenced it (getWeaponByName, updateWeapons, ...). An
+                // inert dummy named after the group keeps the array free of
+                // holes, so the weapon list and name lookups stay consistent.
+                final MCH_WeaponSet dummy = new MCH_WeaponSet(new MCH_WeaponDummy(this.worldObj, Vec3.createVectorHelper(0.0, 0.0, 0.0), 0.0f, 0.0f, ws.type, null));
+                final float defYaw = (ws.weapons.size() > 0) ? ws.weapons.get(0).defaultYaw : 0.0f;
+                dummy.prevRotationYaw = defYaw;
+                dummy.rotationYaw = defYaw;
+                dummy.defaultRotationYaw = defYaw;
+                weaponSetArray[j] = dummy;
+            }
         }
         return weaponSetArray;
     }
@@ -4542,7 +4578,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     
     public MCH_WeaponSet getWeaponByName(final String name) {
         for (final MCH_WeaponSet ws : this.weapons) {
-            if (ws.isEqual(name)) {
+            if (ws != null && ws.isEqual(name)) {
                 return ws;
             }
         }
@@ -4552,7 +4588,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     public int getWeaponIdByName(final String name) {
         int id = 0;
         for (final MCH_WeaponSet ws : this.weapons) {
-            if (ws.isEqual(name)) {
+            if (ws != null && ws.isEqual(name)) {
                 return id;
             }
             ++id;
@@ -4601,7 +4637,8 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (id < 0 || this.weapons.length <= 0 || id >= this.weapons.length) {
             return this.dummyWeapon;
         }
-        return this.weapons[id];
+        final MCH_WeaponSet ws = this.weapons[id];
+        return (ws != null) ? ws : this.dummyWeapon;
     }
     
     public int getWeaponIDBySeatID(final int sid) {
@@ -4653,13 +4690,16 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 final int lastUsedIndex = currentWs.getCurrentWeaponIndex();
                 if (currentWs.use(prm)) {
                     for (final MCH_WeaponSet ws : this.weapons) {
-                        if (ws != currentWs && !ws.getInfo().group.isEmpty() && ws.getInfo().group.equals(currentWs.getInfo().group)) {
+                        if (ws != null && ws != currentWs && ws.getInfo() != null && currentWs.getInfo() != null && !ws.getInfo().group.isEmpty() && ws.getInfo().group.equals(currentWs.getInfo().group)) {
                             ws.waitAndReloadByOther(prm.reload);
                         }
                     }
                     if (!this.worldObj.isRemote) {
                         int shift = 0;
                         for (final MCH_WeaponSet ws2 : this.weapons) {
+                            if (ws2 == null) {
+                                continue;
+                            }
                             if (ws2 == currentWs) {
                                 break;
                             }
@@ -4757,6 +4797,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             if (i >= 32) {
                 break;
             }
+            if (w == null) {
+                continue;
+            }
             for (int wi = 0; wi < w.getWeaponNum() && i < 32; ++i, ++wi) {
                 stat |= (w.isUsed(wi) ? (1 << i) : 0);
             }
@@ -4773,6 +4816,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         int shift = 0;
         for (final MCH_WeaponSet ws : this.weapons) {
+            if (ws == null) {
+                continue;
+            }
             if (ws == checkWs) {
                 break;
             }
@@ -4803,6 +4849,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         int id = 0;
         for (int wid = 0; wid < this.weapons.length; ++wid) {
             final MCH_WeaponSet w = this.weapons[wid];
+            if (w == null) {
+                continue;
+            }
             boolean isLongDelay = false;
             if (w.getFirstWeapon() != null) {
                 isLongDelay = w.isLongDelayWeapon();
@@ -4906,6 +4955,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         final float pitch = MathHelper.wrapAngleTo180_float(this.getRotPitch());
         for (int wid = 0; wid < this.weapons.length; ++wid) {
             final MCH_WeaponSet w = this.weapons[wid];
+            if (w == null) {
+                continue;
+            }
             final MCH_AircraftInfo.Weapon wi = this.getAcInfo().getWeaponById(wid);
             if (wi != null) {
                 Entity entity = this.getEntityBySeatId(this.getWeaponSeatID(this.getWeaponInfoById(wid), wi));
@@ -5038,6 +5090,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         this.lastRiderYaw = yaw;
         this.lastSearchLightYaw = yaw;
         for (final MCH_WeaponSet w : this.weapons) {
+            if (w == null) {
+                continue;
+            }
             w.rotationYaw = w.defaultRotationYaw;
             w.rotationPitch = 0.0f;
         }

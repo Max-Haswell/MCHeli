@@ -178,9 +178,15 @@ public class MCH_EntityGunner extends EntityLivingBase
             ret = (entity != this && !(entity instanceof EntityEnderman) && !entity.isDead && !this.isOnSameTeam(entity) && entity.getHealth() > 0.0f && !ac.isMountedEntity((Entity)entity));
         }
         else {
+            // targetType != 0 means "vs players", but the method is public and
+            // the cast is unchecked: a non-player entity threw
+            // ClassCastException instead of simply not being attackable.
+            if (!(entity instanceof EntityPlayer)) {
+                return false;
+            }
             ret = (entity != this && !((EntityPlayer)entity).capabilities.isCreativeMode && !entity.isDead && !this.getTeamName().isEmpty() && !this.isOnSameTeam(entity) && entity.getHealth() > 0.0f && !ac.isMountedEntity((Entity)entity));
         }
-        if (ret && ws.getCurrentWeapon().getGuidanceSystem() != null) {
+        if (ret && ws != null && ws.getCurrentWeapon() != null && ws.getCurrentWeapon().getGuidanceSystem() != null) {
             ret = ws.getCurrentWeapon().getGuidanceSystem().canLockEntity((Entity)entity);
         }
         return ret;
@@ -316,7 +322,11 @@ public class MCH_EntityGunner extends EntityLivingBase
             final MCH_WeaponBase cw = ac.getCurrentWeapon((Entity)this).getCurrentWeapon();
             if (!(cw instanceof MCH_WeaponEntitySeeker)) {
                 final MCH_AircraftInfo.Weapon wi = ai.getWeaponById(ac.getCurrentWeaponID((Entity)this));
-                if (Math.abs(wi.minPitch) + Math.abs(wi.maxPitch) > 0.0f) {
+                // getWeaponById returns null when the gunner has no weapon
+                // selected (id -1), and wi.minPitch threw NullPointerException.
+                // The catch below swallowed it, which made the whole method
+                // silently return true instead of checking the pitch limits.
+                if (wi != null && Math.abs(wi.minPitch) + Math.abs(wi.maxPitch) > 0.0f) {
                     if (pitch < wi.minPitch) {
                         return false;
                     }
@@ -347,6 +357,11 @@ public class MCH_EntityGunner extends EntityLivingBase
                 return true;
             }
             final MCH_AircraftInfo.Weapon wi = ac.getAcInfo().getWeaponById(ac.getCurrentWeaponID((Entity)this));
+            // No weapon selected: nothing to aim, the catch below used to turn
+            // this into "not attackable" only by accident.
+            if (wi == null) {
+                return false;
+            }
             final Vec3 v1 = Vec3.createVectorHelper(0.0, 0.0, 1.0);
             final float yaw = -ac.getRotYaw() + (wi.maxYaw + wi.minYaw) / 2.0f - wi.defaultYaw;
             v1.rotateAroundY(yaw * 3.1415927f / 180.0f);

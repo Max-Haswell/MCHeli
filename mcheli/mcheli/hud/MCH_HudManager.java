@@ -58,7 +58,14 @@ public class MCH_HudManager
                             if (str.length() <= eqIdx + 1) {
                                 continue;
                             }
-                            info.loadItemData(line, str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                            // One malformed HUD line must not make the HUD
+                            // unusable: report it and keep reading the file.
+                            try {
+                                info.loadItemData(line, str.substring(0, eqIdx).trim().toLowerCase(), str.substring(eqIdx + 1).trim());
+                            }
+                            catch (RuntimeException ex) {
+                                MCH_Lib.Log("### Bad HUD line %s : line=%d : %s", new Object[] { MCH_Assets.fileName(source), line, str });
+                            }
                         }
                         info.checkData();
                         MCH_HudManager.map.put(name, info);
@@ -68,9 +75,12 @@ public class MCH_HudManager
                     e.printStackTrace();
                 }
                 catch (Exception e2) {
+                    // Was rethrown as RuntimeException, and load() is called
+                    // from preInit without a try/catch: one bad HUD file took
+                    // the whole game start down. Report it and move on to the
+                    // next file instead.
                     MCH_Lib.Log("### HUD file error! %s Line=%d", MCH_Assets.fileName(source), line);
                     e2.printStackTrace();
-                    throw new RuntimeException(e2);
                 }
                 finally {
                     inFile.close();

@@ -63,7 +63,7 @@ public class MCH_Hud extends MCH_BaseInfo
         else if (item.equalsIgnoreCase("DrawString") || item.equalsIgnoreCase("DrawCenteredString")) {
             if (prm.length >= 3) {
                 String s = prm[2];
-                if (s.charAt(0) == '\"' && s.charAt(s.length() - 1) == '\"') {
+                if (s.length() >= 2 && s.charAt(0) == '\"' && s.charAt(s.length() - 1) == '\"') {
                     s = s.substring(1, s.length() - 1);
                     // The HUD tables are shipped in English, but the labels
                     // ("FREE LOOK", "HOVERING", "NIGHT VISION", ...) should
@@ -190,9 +190,12 @@ public class MCH_Hud extends MCH_BaseInfo
                     continue;
                 }
                 catch (Exception e) {
-                    MCH_Lib.Log("#### Draw HUD Error!!!: line=%d, file=%s", line, this.fileName);
+                    // Was rethrown, and drawItems() runs inside the client
+                    // render loop: a single broken HUD line crashed the game.
+                    // Log it and stop drawing this HUD for the frame.
+                    MCH_Lib.Log("#### Draw HUD Error!!!: line=%d, file=%s", new Object[] { line, this.fileName });
                     e.printStackTrace();
-                    throw new RuntimeException(e);
+                    break;
                 }
             }
             this.exit = false;

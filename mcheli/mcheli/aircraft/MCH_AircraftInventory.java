@@ -152,7 +152,9 @@ public class MCH_AircraftInventory implements IInventory
     }
     
     public boolean isUseableByPlayer(final EntityPlayer player) {
-        return player.getDistanceSqToEntity((Entity)this.aircraft) <= 144.0;
+        // A destroyed aircraft keeps its GUI open even when it is gone; the
+        // other containers also refuse a dead entity.
+        return this.aircraft != null && !this.aircraft.isDead && player != null && player.getDistanceSqToEntity((Entity)this.aircraft) <= 144.0;
     }
     
     public boolean isItemValidForSlot(final int par1, final ItemStack par2ItemStack) {

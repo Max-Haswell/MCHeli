@@ -258,3 +258,5 @@ mcheli.keys.on=オン
 mcheli.keys.off=オフ
 mcheli.keys.gear_up=ギア上 : 
 mcheli.keys.gear_down=ギア下 : 
+commands.mcheli.usage=/mcheli <コマンド> — 一覧は /mcheli list
+mcheli.title.jsonException=タイトルのJSONが不正です: %s

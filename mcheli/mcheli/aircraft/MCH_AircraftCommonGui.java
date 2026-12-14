@@ -186,7 +186,7 @@ public abstract class MCH_AircraftCommonGui extends MCH_Gui
             msg = append12.append(MCH_KeyName.getDescOrName(MCH_Config.KeySwitchWeapon2.prmInt)).toString();
             this.drawString(msg, LX, this.centerY - 70, colorActive);
         }
-        if (ws.getCurrentWeapon().numMode > 0) {
+        if (ws != null && ws.getCurrentWeapon() != null && ws.getCurrentWeapon().numMode > 0) {
             final StringBuilder append13 = new StringBuilder().append(W_LanguageRegistry.translate("mcheli.keys.weapon_mode"));
             final MCH_Config config15 = MCH_MOD.config;
             msg = append13.append(MCH_KeyName.getDescOrName(MCH_Config.KeySwWeaponMode.prmInt)).toString();

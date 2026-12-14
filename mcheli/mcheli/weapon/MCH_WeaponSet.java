@@ -84,7 +84,8 @@ public class MCH_WeaponSet
     }
     
     public int getAmmoNumMax() {
-        return this.getFirstWeapon().getNumAmmoMax();
+        final MCH_WeaponBase w = this.getFirstWeapon();
+        return (w != null) ? w.getNumAmmoMax() : 0;
     }
     
     public int getRestAllAmmoNum() {
@@ -92,7 +93,8 @@ public class MCH_WeaponSet
     }
     
     public int getAllAmmoNum() {
-        return this.getFirstWeapon().getAllAmmoNum();
+        final MCH_WeaponBase w = this.getFirstWeapon();
+        return (w != null) ? w.getAllAmmoNum() : 0;
     }
     
     public void setAmmoNum(final int n) {
@@ -101,15 +103,24 @@ public class MCH_WeaponSet
     
     public void setRestAllAmmoNum(final int n) {
         final int debugBefore = this.numRestAllAmmo;
-        final int m = this.getInfo().maxAmmo - this.getAmmoNum();
+        final MCH_WeaponInfo info = this.getInfo();
+        if (info == null) {
+            this.numRestAllAmmo = n;
+            return;
+        }
+        final int m = info.maxAmmo - this.getAmmoNum();
         this.numRestAllAmmo = ((n <= m) ? n : m);
         MCH_Lib.DbgLog(this.getFirstWeapon().worldObj, "MCH_WeaponSet.setRestAllAmmoNum:%s %d->%d (%d)", new Object[] { this.getName(), debugBefore, this.numRestAllAmmo, n });
     }
     
     public void supplyRestAllAmmo() {
-        final int m = this.getInfo().maxAmmo;
+        final MCH_WeaponInfo info = this.getInfo();
+        if (info == null) {
+            return;
+        }
+        final int m = info.maxAmmo;
         if (this.getRestAllAmmoNum() + this.getAmmoNum() < m) {
-            this.setRestAllAmmoNum(this.getRestAllAmmoNum() + this.getAmmoNum() + this.getInfo().suppliedNum);
+            this.setRestAllAmmoNum(this.getRestAllAmmoNum() + this.getAmmoNum() + info.suppliedNum);
         }
     }
     
@@ -127,11 +138,15 @@ public class MCH_WeaponSet
     }
     
     public boolean isLongDelayWeapon() {
-        return this.getInfo().delay > 4;
+        final MCH_WeaponInfo info = this.getInfo();
+        return info != null && info.delay > 4;
     }
     
     public void reload() {
         final MCH_WeaponBase crtWpn = this.getCurrentWeapon();
+        if (crtWpn == null) {
+            return;
+        }
         if (this.getAmmoNumMax() > 0 && this.getAmmoNum() < this.getAmmoNumMax() && crtWpn.getReloadCount() > 0) {
             this.countReloadWait = crtWpn.getReloadCount();
             if (crtWpn.worldObj.isRemote) {
@@ -175,7 +190,8 @@ public class MCH_WeaponSet
                     this.countWait = -cntSwitch;
                 }
             }
-            if (this.getCurrentWeapon().worldObj.isRemote) {
+            final MCH_WeaponBase cur = this.getCurrentWeapon();
+            if (cur != null && cur.worldObj.isRemote) {
                 W_McClient.DEF_playSoundFX("random.click", 1.0f, 1.0f);
             }
         }
@@ -210,7 +226,9 @@ public class MCH_WeaponSet
     }
     
     public void update(final Entity shooter, final boolean isSelected, final boolean isUsed) {
-        if (this.getCurrentWeapon().getInfo() == null) {
+        // getCurrentWeapon() returns null when the set has no weapon at all.
+        final MCH_WeaponBase cur = this.getCurrentWeapon();
+        if (cur == null || cur.getInfo() == null) {
             return;
         }
         if (this.countReloadWait > 0) {
@@ -236,7 +254,7 @@ public class MCH_WeaponSet
             }
         }
         if (this.currentHeat > 0) {
-            if (this.currentHeat < this.getCurrentWeapon().getInfo().maxHeatCount) {
+            if (cur.getInfo() != null && this.currentHeat < cur.getInfo().maxHeatCount) {
                 ++this.cooldownSpeed;
             }
             this.currentHeat -= this.cooldownSpeed / 20 + 1;
@@ -415,7 +433,10 @@ public class MCH_WeaponSet
     }
     
     public MCH_WeaponBase getWeapon(final int idx) {
-        if (this.weapons != null && this.weapons.length > 0 && idx < this.weapons.length) {
+        // idx < 0 was not checked: a negative index (for instance from a
+        // weapon id that had not been set yet) threw AIOOBE instead of
+        // returning null.
+        if (this.weapons != null && this.weapons.length > 0 && idx >= 0 && idx < this.weapons.length) {
             return this.weapons[idx];
         }
         return null;
@@ -426,7 +447,8 @@ public class MCH_WeaponSet
     }
     
     public MCH_WeaponInfo getInfo() {
-        return this.getFirstWeapon().getInfo();
+        final MCH_WeaponBase w = this.getFirstWeapon();
+        return (w != null) ? w.getInfo() : null;
     }
     
     public double getLandInDistance(final MCH_WeaponParam prm) {

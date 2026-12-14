@@ -98,7 +98,10 @@ public class MCP_PlanePacketHandler
                 ac.openGui(player);
             }
             if (pc.switchHatch > 0) {
-                if (ac.getAcInfo().haveHatch()) {
+                // getAcInfo() can be null for an entity whose type is not
+                // loaded on this side; dereferencing it threw in the packet
+                // handler.
+                if (ac.getAcInfo() != null && ac.getAcInfo().haveHatch()) {
                     ac.foldHatch(pc.switchHatch == 2);
                 }
                 else {

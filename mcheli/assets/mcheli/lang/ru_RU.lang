@@ -265,3 +265,5 @@ mcheli.keys.on=ВКЛ
 mcheli.keys.off=ВЫКЛ
 mcheli.keys.gear_up=Шасси вверх : 
 mcheli.keys.gear_down=Шасси вниз : 
+commands.mcheli.usage=/mcheli <команда> — список команд: /mcheli list
+mcheli.title.jsonException=Некорректный JSON заголовка: %s
