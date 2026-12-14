@@ -39,4 +39,13 @@ jobs:
             n=$((n+1))
             [ $n -ge 8 ] && break
           done < <(fold -w 1200 /tmp/report.txt)
+          cp /tmp/report.txt /tmp/build-report.txt 2>/dev/null || true
+          cp /tmp/build.log /tmp/build-log.txt 2>/dev/null || true
           exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-report
+          path: |
+            /tmp/build-report.txt
+            /tmp/build-log.txt
