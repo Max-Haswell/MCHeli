@@ -20,18 +20,23 @@ jobs:
           set +e
           ./gradlew build --stacktrace --no-daemon --console=plain > /tmp/build.log 2>&1
           rc=$?
-          # Surface the compiler output as annotations (the log archive is not
-          # always reachable from tooling, annotations are).
-          grep -nE "(error:|warning: \[|FAILURE:|What went wrong|Could not (resolve|find|download)|Caused by|^> )" /tmp/build.log | head -60 | while IFS= read -r line; do
-            esc=${line//'%'/'%25'}; esc=${esc//$'\r'/''}; esc=${esc//$'\n'/'%0A'}
-            echo "::error::$esc"
-          done
-          # Emit the tail of the log in chunks of annotations (each annotation
-          # is capped by GitHub, so split by 25 lines).
-          total=$(wc -l < /tmp/build.log)
-          start=$(( total > 220 ? total - 220 : 1 ))
-          sed -n "${start},${total}p" /tmp/build.log | fold -w 900 | head -80 | while IFS= read -r line; do
-            esc=${line//'%'/'%25'}; esc=${esc//$'\r'/''}
-            echo "::error::$esc"
-          done
+          # GitHub caps annotations at 10 per step, so build ONE compact report.
+          python3 - << 'PY' > /tmp/report.txt
+          import re, collections
+          lines = open('/tmp/build.log', errors='ignore').read().splitlines()
+          errors = [l for l in lines if re.search(r':\d+: error:|^\s*error:|FAILURE:|What went wrong|Caused by:|Could not |A problem occurred', l)]
+          out = []
+          out.append('TOTAL_LINES=%d  ERRORS=%d' % (len(lines), len(errors)))
+          out.extend(errors[:400])
+          if not errors:
+              out.append('--- tail ---')
+              out.extend(lines[-80:])
+          print('\n'.join(out))
+          PY
+          n=0
+          while IFS= read -r chunk; do
+            echo "::error::$chunk"
+            n=$((n+1))
+            [ $n -ge 8 ] && break
+          done < <(fold -w 1200 /tmp/report.txt)
           exit $rc
