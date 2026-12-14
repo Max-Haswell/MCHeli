@@ -79,8 +79,39 @@ public class MCH_Lib
         return v1.crossProduct(v2).normalize();
     }
     
+    /**
+     * Lenient number parser for the config file and the data tables.
+     *
+     * A single typo in mcheli.cfg ("ExplosionPower = abc") used to throw
+     * NumberFormatException straight out of MCH_Config.load(), which aborted
+     * mod initialisation. Values that are not numbers now fall back to 0 and
+     * the bad value is reported once, so the rest of the config still loads.
+     */
     public static double parseDouble(final String s) {
-        return (s == null) ? 0.0 : Double.parseDouble(s.replace(',', '.'));
+        if (s == null) {
+            return 0.0;
+        }
+        final String t = s.trim().replace(',', '.');
+        if (t.isEmpty()) {
+            return 0.0;
+        }
+        try {
+            return Double.parseDouble(t);
+        }
+        catch (NumberFormatException e) {
+            logBadNumber(t);
+            return 0.0;
+        }
+    }
+
+    private static final java.util.Set<String> BAD_NUMBERS = new java.util.HashSet<String>();
+
+    private static void logBadNumber(final String value) {
+        // Reported once per distinct value: load() runs on every reload and
+        // would otherwise repeat the same warning each time.
+        if (BAD_NUMBERS.add(value)) {
+            Log("[mcheli] Ignoring non-numeric value \"%s\" in config", value);
+        }
     }
     
     public static float RNG(final float a, final float min, final float max) {

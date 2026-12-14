@@ -586,8 +586,18 @@ public class MCH_Config
         return MCH_Config.dummyBreakableMaterials;
     }
     
+    /**
+     * Parses one colour channel of the hit-marker colour ("r,g,b,a").
+     * A malformed entry used to abort MCH_Config.load(); it now becomes 0.
+     */
     public int toInt255(final String s) {
-        final int a = Integer.valueOf(s);
+        int a = 0;
+        try {
+            a = Integer.parseInt(s.trim());
+        }
+        catch (NumberFormatException e) {
+            MCH_Lib.Log("[mcheli] Ignoring non-numeric colour value \"%s\" in config", s);
+        }
         return (a < 0) ? 0 : ((a > 255) ? 255 : a);
     }
     
@@ -599,7 +609,14 @@ public class MCH_Config
                     MCH_Config.DebugLog = true;
                 }
                 else {
-                    this.readConfigData(str);
+                    // One malformed line must not abort mod initialisation:
+                    // the remaining settings are still applied.
+                    try {
+                        this.readConfigData(str);
+                    }
+                    catch (RuntimeException e) {
+                        MCH_Lib.Log("[mcheli] Skipping bad config line: " + str, new Object[0]);
+                    }
                 }
             }
             file.close();

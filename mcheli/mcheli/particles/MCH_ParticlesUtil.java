@@ -205,26 +205,30 @@ public class MCH_ParticlesUtil
         }
         else if (p_72726_1_.startsWith("iconcrack_")) {
             final String[] astring = p_72726_1_.split("_", 3);
-            final int j = Integer.parseInt(astring[1]);
+            final int j = (astring.length > 1) ? parseIntOr(astring[1], 0) : 0;
             if (astring.length > 2) {
-                final int k = Integer.parseInt(astring[2]);
+                final int k = parseIntOr(astring[2], 0);
                 entityfx = (EntityFX)new EntityBreakingFX((World)mc.theWorld, p_72726_2_, p_72726_4_, p_72726_6_, p_72726_8_, p_72726_10_, p_72726_12_, Item.getItemById(j), k);
             }
             else {
                 entityfx = (EntityFX)new EntityBreakingFX((World)mc.theWorld, p_72726_2_, p_72726_4_, p_72726_6_, p_72726_8_, p_72726_10_, p_72726_12_, Item.getItemById(j), 0);
             }
         }
-        else if (p_72726_1_.startsWith("blockcrack_")) {
+        else if (p_72726_1_.startsWith("blockcrack_") || p_72726_1_.startsWith("blockdust_")) {
+            // Particle names arrive from the server, so a malformed or short
+            // name ("blockdust_1", no metadata) must not throw out of the
+            // render loop. The metadata is optional in that case.
             final String[] astring = p_72726_1_.split("_", 3);
-            final Block block = Block.getBlockById(Integer.parseInt(astring[1]));
-            final int k = Integer.parseInt(astring[2]);
-            entityfx = (EntityFX)new EntityDiggingFX((World)mc.theWorld, p_72726_2_, p_72726_4_, p_72726_6_, p_72726_8_, p_72726_10_, p_72726_12_, block, k).applyRenderColor(k);
-        }
-        else if (p_72726_1_.startsWith("blockdust_")) {
-            final String[] astring = p_72726_1_.split("_", 3);
-            final Block block = Block.getBlockById(Integer.parseInt(astring[1]));
-            final int k = Integer.parseInt(astring[2]);
-            entityfx = (EntityFX)new MCH_EntityBlockDustFX((World)mc.theWorld, p_72726_2_, p_72726_4_, p_72726_6_, p_72726_8_, p_72726_10_, p_72726_12_, block, k).applyRenderColor(k);
+            final Block block = (astring.length > 1) ? Block.getBlockById(parseIntOr(astring[1], 0)) : null;
+            final int k = (astring.length > 2) ? parseIntOr(astring[2], 0) : 0;
+            if (block != null) {
+                if (p_72726_1_.startsWith("blockcrack_")) {
+                    entityfx = (EntityFX)new EntityDiggingFX((World)mc.theWorld, p_72726_2_, p_72726_4_, p_72726_6_, p_72726_8_, p_72726_10_, p_72726_12_, block, k).applyRenderColor(k);
+                }
+                else {
+                    entityfx = (EntityFX)new MCH_EntityBlockDustFX((World)mc.theWorld, p_72726_2_, p_72726_4_, p_72726_6_, p_72726_8_, p_72726_10_, p_72726_12_, block, k).applyRenderColor(k);
+                }
+            }
         }
         if (entityfx != null) {
             mc.effectRenderer.addEffect(entityfx);
@@ -232,6 +236,18 @@ public class MCH_ParticlesUtil
         return entityfx;
     }
     
+    /**
+     * Integer parser that never throws: particle names come over the network.
+     */
+    private static int parseIntOr(final String s, final int fallback) {
+        try {
+            return Integer.parseInt(s.trim());
+        }
+        catch (RuntimeException e) {
+            return fallback;
+        }
+    }
+
     public static void spawnParticle(final MCH_ParticleParam p) {
         if (p.world.isRemote) {
             MCH_EntityParticleBase entityFX = null;

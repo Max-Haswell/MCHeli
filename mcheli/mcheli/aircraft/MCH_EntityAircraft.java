@@ -711,7 +711,12 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (sid > 0 && sid < this.getSeatsInfo().length && this.getSeatsInfo()[sid].invCamPos) {
             return this.getSeatsInfo()[sid].getCamPos();
         }
-        return this.getAcInfo().cameraPosition.get(0);
+        // cameraPosition is rebuilt from the table on /mcheli reload and is only
+        // guaranteed non-empty after isValidData(); guard the lookup so a
+        // reload at the wrong moment cannot crash the render loop. Callers
+        // already handle null (this method returns null without acInfo).
+        final List camPos = this.getAcInfo().cameraPosition;
+        return camPos.isEmpty() ? null : (MCH_AircraftInfo.CameraPosition)camPos.get(0);
     }
     
     public int getCameraId() {
@@ -4441,12 +4446,19 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             final MCH_AircraftInfo.WeaponSet ws = this.getAcInfo().weaponSetList.get(j);
             final MCH_WeaponBase[] wb = new MCH_WeaponBase[ws.weapons.size()];
             for (int k = 0; k < ws.weapons.size(); ++k) {
-                wb[k] = MCH_WeaponCreator.createWeapon(this.worldObj, ws.type, ws.weapons.get(k).pos, ws.weapons.get(k).yaw, ws.weapons.get(k).pitch, this, ws.weapons.get(k).turret);
-                wb[k].aircraft = this;
+                final MCH_WeaponBase weapon = MCH_WeaponCreator.createWeapon(this.worldObj, ws.type, ws.weapons.get(k).pos, ws.weapons.get(k).yaw, ws.weapons.get(k).pitch, this, ws.weapons.get(k).turret);
+                // createWeapon returns null when the table has no usable
+                // "Type" (an unknown weapon), and dereferencing it here threw
+                // NullPointerException while the aircraft was being spawned.
+                if (weapon != null) {
+                    weapon.aircraft = this;
+                    wb[k] = weapon;
+                }
             }
-            if (wb.length > 0 && wb[0] != null) {
+            final MCH_WeaponBase[] valid = compressWeapons(wb);
+            if (valid.length > 0) {
                 final float defYaw = ws.weapons.get(0).defaultYaw;
-                weaponSetArray[j] = new MCH_WeaponSet(wb);
+                weaponSetArray[j] = new MCH_WeaponSet(valid);
                 weaponSetArray[j].prevRotationYaw = defYaw;
                 weaponSetArray[j].rotationYaw = defYaw;
                 weaponSetArray[j].defaultRotationYaw = defYaw;
@@ -4455,6 +4467,31 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         return weaponSetArray;
     }
     
+    /**
+     * Drops null entries from a weapon array. MCH_WeaponSet reads
+     * weapon[0].name and weapon[i].getInfo() for every slot, so a weapon whose
+     * table entry was not recognised must not leave a hole in the array.
+     */
+    private static MCH_WeaponBase[] compressWeapons(final MCH_WeaponBase[] weapons) {
+        int count = 0;
+        for (final MCH_WeaponBase w : weapons) {
+            if (w != null) {
+                ++count;
+            }
+        }
+        if (count == weapons.length) {
+            return weapons;
+        }
+        final MCH_WeaponBase[] out = new MCH_WeaponBase[count];
+        int i = 0;
+        for (final MCH_WeaponBase w : weapons) {
+            if (w != null) {
+                out[i++] = w;
+            }
+        }
+        return out;
+    }
+
     public void switchWeapon(final Entity entity, int id) {
         final int sid = this.getSeatIdByEntity(entity);
         if (!this.isValidSeatID(sid)) {

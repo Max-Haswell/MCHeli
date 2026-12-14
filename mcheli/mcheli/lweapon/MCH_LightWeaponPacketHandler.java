@@ -42,6 +42,11 @@ public class MCH_LightWeaponPacketHandler
         if (pc.useWeapon && is.getMetadata() < is.getMaxDurability()) {
             final String name = MCH_ItemLightWeaponBase.getName(player.getHeldItem());
             final MCH_WeaponBase w = MCH_WeaponCreator.createWeapon(player.worldObj, name, Vec3.createVectorHelper(0.0, 0.0, 0.0), 0.0f, 0.0f, null, false);
+            if (w == null) {
+                // The client asked to fire a light weapon whose table entry is
+                // missing; without this check the server crashed on w.shot().
+                return;
+            }
             final MCH_WeaponParam prm = new MCH_WeaponParam();
             prm.entity = (Entity)player;
             prm.user = (Entity)player;

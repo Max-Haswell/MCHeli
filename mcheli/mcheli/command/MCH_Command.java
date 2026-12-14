@@ -239,7 +239,9 @@ public class MCH_Command extends CommandBase
             throw new WrongUsageException("/mcheli attackentity <entity class name : example1 EntityBat , example2 minecraft.entity.passive> <damage> [damage source]", new Object[0]);
         }
         final String className = args[1].toLowerCase();
-        final float damage = Float.valueOf(args[2]);
+        // Player-supplied argument: a typo must produce a command error, not a
+        // raw NumberFormatException.
+        final float damage = (float)CommandBase.parseDouble(sender, args[2]);
         final String damageName = (args.length >= 4) ? args[3].toLowerCase() : "";
         DamageSource ds = DamageSource.generic;
         if (!damageName.isEmpty()) {
@@ -347,7 +349,7 @@ public class MCH_Command extends CommandBase
     }
     
     private void executeStatusSub(final ICommandSender sender, final String[] args, final String title, final List list) {
-        final int minNum = (args.length >= 3) ? Integer.valueOf(args[2]) : 0;
+        final int minNum = (args.length >= 3) ? CommandBase.parseIntBounded(sender, args[2], 0, Integer.MAX_VALUE) : 0;
         final HashMap<String, Integer> map = new HashMap<String, Integer>();
         for (int i = 0; i < list.size(); ++i) {
             final String key = list.get(i).getClass().getName();
