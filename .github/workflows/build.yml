@@ -31,25 +31,32 @@ jobs:
         shell: bash
         run: |
           python3 - << 'PYEOF'
-          import base64, gzip, os, re, subprocess
+          import base64, gzip, subprocess
+
+          def sh(cmd):
+              r = subprocess.run(['bash', '-lc', cmd], capture_output=True, text=True)
+              return (r.stdout + r.stderr).splitlines()
+
           out = []
-          # where did the patched MC sources / deps end up?
-          out.append('--- find ItemStack.java ---')
-          try:
-              out.extend(subprocess.run(['bash','-lc','find build -name "ItemStack.java" | head -5'],
-                                        capture_output=True, text=True).stdout.splitlines())
-              out.append('--- find *.srg ---')
-              out.extend(subprocess.run(['bash','-lc','find build -name "*.srg" | head -10'],
-                                        capture_output=True, text=True).stdout.splitlines())
-              out.append('--- find minecraft jars ---')
-              out.extend(subprocess.run(['bash','-lc','find build -name "*minecraft*.jar" | head -10'],
-                                        capture_output=True, text=True).stdout.splitlines())
-              out.append('--- javac classpath snippet ---')
-              out.extend(subprocess.run(['bash','-lc','find build -name "*.txt" | head -10'],
-                                        capture_output=True, text=True).stdout.splitlines())
-          except Exception as e:
-              out.append(str(e))
-          body = '\n'.join(out[:400])
+          jars = sh("find ~/.gradle -name '*.jar' 2>/dev/null | grep -iE 'forge|minecraft' | head -20")
+          out.append('--- candidate jars ---')
+          out.extend(jars)
+          for j in jars:
+              if 'sources' in j or 'javadoc' in j:
+                  continue
+              listing = sh("cd /tmp && javap -classpath '%s' net.minecraft.item.ItemStack 2>/dev/null | grep -iE 'damage|metadata'" % j)
+              if listing:
+                  out.append('=== %s' % j)
+                  out.extend(listing)
+              il = sh("cd /tmp && javap -classpath '%s' net.minecraft.item.Item 2>/dev/null | grep -iE 'damage|metadata'" % j)
+              if il:
+                  out.append('=== Item in %s' % j)
+                  out.extend(il)
+          out.append('--- srg files ---')
+          out.extend(sh("find ~/.gradle -name '*.srg' 2>/dev/null | head -10"))
+          out.append('--- /mappings? ---')
+          out.extend(sh("ls -la build/ 2>/dev/null; ls build/sources 2>/dev/null"))
+          body = '\n'.join(out[:600])
           b64 = base64.b64encode(gzip.compress(body.encode())).decode()
           print('::error::facts_len=%d' % len(b64))
           for n, off in enumerate(range(0, len(b64), 5000)):
