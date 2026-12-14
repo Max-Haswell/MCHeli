@@ -175,6 +175,10 @@ public class MCH_MOD
         MCH_ItemRecipe.registerItemRecipe();
         MCH_WeaponInfoManager.setRoundItems();
         MCH_MOD.proxy.readClientModList();
+        // The lit drafting table is the same block switched on, has no recipe
+        // and must not look like a separate item in NEI. Done in postInit, when
+        // NEI has loaded and is ready to receive item list changes.
+        W_NeiIntegration.hideBlocks("mcheli", (Block)MCH_MOD.blockDraftingTableLit);
     }
     
     @Mod.EventHandler
