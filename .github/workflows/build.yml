@@ -231,13 +231,18 @@ jobs:
               # Generic fallback: keep the original wording, but mark it as-is.
               return s
 
-          latest = git('tag', '--list', 'v*', '--sort=-v:refname').split()
-          latest = [t for t in latest if t != tag]
-          commits = read_log('%s..%s' % (latest[0], sha)) if latest else read_log(sha)
+          # Previous release tag = newest tag that is NOT this release. The
+          # current tag may already exist when a build is re-run, so it is
+          # explicitly skipped and the range falls back to the full history.
+          tags = git('tag', '--list', 'v*', '--sort=-v:refname').split()
+          prev = next((t for t in tags if t != tag), None)
+          commits = read_log('%s..%s' % (prev, sha)) if prev else read_log(sha)
 
           junk = r'^(ci:|update readme|merge |wip|fix typo|typo|message$)'
-          commits = [c for c in commits if not re.match(junk, c[1].strip().lower())]
-          commits = commits[:30]
+          filtered = [c for c in commits if not re.match(junk, c[1].strip().lower())]
+          # Never end up with an empty table: if everything in this range is an
+          # infrastructure commit, show it rather than "no changes".
+          commits = (filtered or commits)[:30]
 
           def row(n, subject, csha):
               text = translate(subject).replace('|', '\\|')
