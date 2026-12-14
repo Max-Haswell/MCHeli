@@ -7,7 +7,7 @@ package mcheli.wrapper;
 import net.minecraft.item.*;
 import net.minecraft.block.*;
 import net.minecraft.stats.*;
-import net.minecraft.util.LanguageRegistry;
+import cpw.mods.fml.common.registry.LanguageRegistry;
 import mcheli.*;
 import java.util.*;
 import java.io.*;
@@ -80,55 +80,79 @@ public class W_LanguageRegistry
      * to be renamed and nothing has to be listed in code.
      */
     public static void registerBundledLanguages(final String langPath) {
+        // Preferred path: the folder next to the mod (works when the jar is
+        // unpacked into mods/mcheli/, which is how this mod ships).
         final File dir = new File(langPath);
-        if (!dir.isDirectory()) {
-            return;
-        }
-        final File[] files = dir.listFiles();
-        if (files == null) {
-            return;
-        }
-        for (final File f : files) {
-            final String fileName = f.getName();
-            if (!fileName.endsWith(".lang")) {
-                continue;
-            }
-            final String locale = fileName.substring(0, fileName.length() - 5);
-            if (locale.isEmpty()) {
-                continue;
-            }
-            try {
-                // The language manager keeps its own copy of the strings; the
-                // UTF-8 reader makes Cyrillic (and any other non-ASCII text)
-                // survive, unlike the default platform encoding.
-                LanguageRegistry.instance().loadLocalization(
-                        fileName, locale, true);
-                // loadLocalization resolves the file through the class loader,
-                // which does not see loose files when the mod runs from an
-                // unpacked directory; fall back to an explicit UTF-8 read.
-                if (!languageHasEntries(locale)) {
-                    loadFromFile(f, locale);
+        final File[] files = dir.isDirectory() ? dir.listFiles() : null;
+        final List<String> locales = new ArrayList<String>();
+        if (files != null) {
+            for (final File f : files) {
+                final String fileName = f.getName();
+                if (!fileName.endsWith(".lang")) {
+                    continue;
                 }
-                MCH_Lib.Log("[mcheli] Loaded language: " + locale, new Object[0]);
-            }
-            catch (Throwable t) {
-                MCH_Lib.Log("[mcheli] Failed to load language " + locale + ": " + t,
-                        new Object[0]);
+                final String locale = fileName.substring(0, fileName.length() - 5);
+                if (locale.isEmpty() || locales.contains(locale)) {
+                    continue;
+                }
+                locales.add(locale);
+                try {
+                    loadFromFile(f, locale);
+                    MCH_Lib.Log("[mcheli] Loaded language: " + locale, new Object[0]);
+                }
+                catch (Throwable t) {
+                    MCH_Lib.Log("[mcheli] Failed to load language " + locale + ": " + t,
+                            new Object[0]);
+                }
             }
         }
+        if (!locales.isEmpty()) {
+            return;
+        }
+        // Fallback: read the tables straight out of the mod archive, so a jar
+        // dropped into mods/ still gets its translations even when the file
+        // system path does not point at an unpacked folder.
+        registerLanguagesFromResource();
     }
     
-    private static boolean languageHasEntries(final String locale) {
-        final String probe = "item.mcheli:rangefinder.name";
-        final String s = LanguageRegistry.instance().getStringLocalization(probe, locale);
-        return s != null && !s.isEmpty();
+    private static void registerLanguagesFromResource() {
+        try {
+            for (final String locale : new String[] { "en_US", "ja_JP", "zh_CN", "ru_RU" }) {
+                final InputStream is = W_LanguageRegistry.class.getResourceAsStream(
+                        "/assets/mcheli/lang/" + locale + ".lang");
+                if (is == null) {
+                    continue;
+                }
+                loadFromStream(is, locale);
+                MCH_Lib.Log("[mcheli] Loaded language from jar: " + locale, new Object[0]);
+            }
+        }
+        catch (Throwable t) {
+            MCH_Lib.Log("[mcheli] Failed to load bundled languages: " + t, new Object[0]);
+        }
     }
     
     private static void loadFromFile(final File file, final String locale) {
+        BufferedInputStream is = null;
+        try {
+            is = new BufferedInputStream(new FileInputStream(file));
+            loadFromStream(is, locale);
+        }
+        catch (Throwable t) {
+            MCH_Lib.Log("[mcheli] Failed to read " + file + ": " + t, new Object[0]);
+        }
+        finally {
+            closeQuietly(is);
+        }
+    }
+    
+    private static void loadFromStream(final InputStream in, final String locale) {
         BufferedReader br = null;
         try {
-            br = new BufferedReader(new InputStreamReader(
-                    new FileInputStream(file), "UTF-8"));
+            // The language manager keeps its own copy of the strings; the
+            // UTF-8 reader makes Cyrillic (and any other non-ASCII text)
+            // survive, unlike the default platform encoding.
+            br = new BufferedReader(new InputStreamReader(in, "UTF-8"));
             String line;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
@@ -144,15 +168,19 @@ public class W_LanguageRegistry
             }
         }
         catch (Throwable t) {
-            MCH_Lib.Log("[mcheli] Failed to read " + file + ": " + t, new Object[0]);
+            MCH_Lib.Log("[mcheli] Failed to parse language " + locale + ": " + t, new Object[0]);
         }
         finally {
-            if (br != null) {
-                try {
-                    br.close();
-                }
-                catch (IOException ignored) {
-                }
+            closeQuietly(br);
+        }
+    }
+    
+    private static void closeQuietly(final Closeable c) {
+        if (c != null) {
+            try {
+                c.close();
+            }
+            catch (IOException ignored) {
             }
         }
     }
