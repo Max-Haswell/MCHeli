@@ -80,12 +80,30 @@ dependencies {
 }
 
 /*
- * Keep the resources untouched: the mod parses its own .txt/.obj/.mqo files
- * and generates sounds.json/lang files at runtime, so no token expansion is
- * performed on anything.
+ * Version metadata.
+ *
+ * FML reads the mod version from mcmod.info and MCH_MOD reports it to the user
+ * and to the update checker. The file used to be shipped verbatim with the
+ * version of the original 1.0.4 sources, so every release of this build
+ * claimed to be 1.0.4 ("Mod mcheli is missing the required element
+ * 'version'" came from the same place when the entry was absent).
+ *
+ * The version is substituted from the Gradle project version, so the jar
+ * always carries the version CI computed, and version.properties is generated
+ * as well because that is where FML looks first.
  */
 processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    filesMatching('mcmod.info') {
+        expand(version: project.version, mcversion: project.minecraft_version)
+    }
+
+    doLast {
+        def out = new File(destinationDir, 'version.properties')
+        out.text = 'version=' + project.version + '\n'
+        logger.lifecycle("version.properties -> ${out}")
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

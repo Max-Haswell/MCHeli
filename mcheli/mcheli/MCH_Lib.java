@@ -16,6 +16,8 @@ import net.minecraft.block.*;
 import net.minecraft.item.*;
 import mcheli.wrapper.*;
 import net.minecraft.item.crafting.*;
+import cpw.mods.fml.common.FMLLog;
+import org.apache.logging.log4j.Level;
 
 public class MCH_Lib
 {
@@ -201,9 +203,18 @@ public class MCH_Lib
         return (r >= 0.0) ? r : (r + 360.0);
     }
     
+    /**
+     * Writes a line to the game log.
+     *
+     * The message goes through log4j, which already prefixes every line with
+     * the timestamp and the level. Printing the time here as well is what made
+     * the log read "[18:25:00] [INFO] [18:25:00:567][mcheli][Server] ...":
+     * two clocks for one line. The side and the mod name are kept, so the
+     * lines still stand out from the vanilla ones.
+     */
     public static void Log(final String format, final Object... data) {
         final String side = MCH_MOD.proxy.isRemote() ? "[Client]" : "[Server]";
-        System.out.printf("[" + getTime() + "][" + "mcheli" + "]" + side + " " + format + "\n", data);
+        FMLLog.log("mcheli", Level.INFO, side + " " + format, data);
     }
     
     public static void Log(final World world, final String format, final Object... data) {

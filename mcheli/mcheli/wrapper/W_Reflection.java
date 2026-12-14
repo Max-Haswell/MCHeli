@@ -28,6 +28,7 @@ public class W_Reflection
     private static boolean renderManagerUnavailable;
     private static boolean entityRendererFieldsReported;
     private static boolean boundingBoxFieldReported;
+    private static final Set<String> clientFieldsReported = new HashSet<String>();
 
     /**
      * EntityRenderer keeps its camera state in private fields. In a release
@@ -38,6 +39,20 @@ public class W_Reflection
     private static final String[] F_CAM_ROLL = { "camRoll", "field_78495_O" };
     private static final String[] F_PREV_CAM_ROLL = { "prevCamRoll", "field_78505_P" };
     private static final String[] F_CAMERA_ZOOM = { "cameraZoom", "field_78503_V" };
+
+    /**
+     * Same story for the fields the first-person rendering tweaks touch: the
+     * MCP names below only exist in a development setup. In a release build the
+     * fields are field_78453_b (itemToRender), field_78454_c (equippedProgress)
+     * and field_78781_i (blockHitDelay), and passing the MCP spelling twice
+     * produced "NoSuchFieldException: itemToRender" on every client tick.
+     */
+    private static final String[] F_ITEM_TO_RENDER = { "itemToRender", "field_78453_b" };
+    private static final String[] F_EQUIPPED_PROGRESS = { "equippedProgress", "field_78454_c" };
+    private static final String[] F_BLOCK_HIT_DELAY = { "blockHitDelay", "field_78781_i" };
+    private static final String[] F_NETWORK_MANAGERS = { "networkManagers", "field_151272_f" };
+    private static final String[] F_RECEIVED_PACKETS_QUEUE = { "receivedPacketsQueue", "field_150748_i" };
+    private static final String[] F_OUTBOUND_PACKETS_QUEUE = { "outboundPacketsQueue", "field_150745_j" };
 
     /**
      * These setters run several times per tick, so a failure used to print a
@@ -51,6 +66,19 @@ public class W_Reflection
         entityRendererFieldsReported = true;
         MCH_Lib.Log("[mcheli] Camera fields of EntityRenderer are not accessible; "
                 + "zoom and roll effects while riding are disabled (" + e + ")");
+    }
+
+    /**
+     * Reports a missing client field once per field and session: the callers run
+     * every tick, so an unconditional stack trace floods the log (the reported
+     * log had hundreds of copies of "NoSuchFieldException: itemToRender").
+     */
+    private static void reportClientFieldFailure(final String field, final Exception e) {
+        if (!clientFieldsReported.add(field)) {
+            return;
+        }
+        MCH_Lib.Log("[mcheli] Client field " + field + " is not accessible, the related "
+                + "tweak is disabled for this session (" + e + ")");
     }
 
     public static RenderManager getRenderManager(final Render render) {
@@ -158,10 +186,10 @@ public class W_Reflection
     public static void setCreativeDigSpeed(final int n) {
         try {
             final Minecraft mc = Minecraft.getMinecraft();
-            ObfuscationReflectionHelper.setPrivateValue((Class)PlayerControllerMP.class, (Object)mc.playerController, (Object)n, new String[] { "blockHitDelay", "blockHitDelay" });
+            ObfuscationReflectionHelper.setPrivateValue((Class)PlayerControllerMP.class, (Object)mc.playerController, (Object)n, W_Reflection.F_BLOCK_HIT_DELAY);
         }
         catch (Exception e8) {
-            e8.printStackTrace();
+            reportClientFieldFailure("blockHitDelay", e8);
         }
     }
     
@@ -171,30 +199,30 @@ public class W_Reflection
     
     public static void setItemRenderer_ItemToRender(final ItemStack itemToRender) {
         try {
-            ObfuscationReflectionHelper.setPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), (Object)itemToRender, new String[] { "itemToRender", "itemToRender" });
+            ObfuscationReflectionHelper.setPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), (Object)itemToRender, W_Reflection.F_ITEM_TO_RENDER);
         }
         catch (Exception e9) {
-            e9.printStackTrace();
+            reportClientFieldFailure("itemToRender", e9);
         }
     }
     
     public static ItemStack getItemRenderer_ItemToRender() {
         try {
-            final ItemStack itemstack = (ItemStack)ObfuscationReflectionHelper.getPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), new String[] { "itemToRender", "itemToRender" });
+            final ItemStack itemstack = (ItemStack)ObfuscationReflectionHelper.getPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), W_Reflection.F_ITEM_TO_RENDER);
             return itemstack;
         }
         catch (Exception e10) {
-            e10.printStackTrace();
+            reportClientFieldFailure("itemToRender", e10);
             return null;
         }
     }
     
     public static void setItemRendererProgress(final float equippedProgress) {
         try {
-            ObfuscationReflectionHelper.setPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), (Object)equippedProgress, new String[] { "equippedProgress", "equippedProgress" });
+            ObfuscationReflectionHelper.setPrivateValue((Class)ItemRenderer.class, (Object)getItemRenderer(), (Object)equippedProgress, W_Reflection.F_EQUIPPED_PROGRESS);
         }
         catch (Exception e11) {
-            e11.printStackTrace();
+            reportClientFieldFailure("equippedProgress", e11);
         }
     }
     
@@ -223,7 +251,7 @@ public class W_Reflection
 
     public static List getNetworkManagers() {
         try {
-            final List list = (List)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkSystem.class, (Object)MinecraftServer.getServer().getNetworkSystem(), new String[] { "networkManagers", "networkManagers" });
+            final List list = (List)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkSystem.class, (Object)MinecraftServer.getServer().getNetworkSystem(), W_Reflection.F_NETWORK_MANAGERS);
             return list;
         }
         catch (Exception e13) {
@@ -234,7 +262,7 @@ public class W_Reflection
     
     public static Queue getReceivedPacketsQueue(final NetworkManager nm) {
         try {
-            final Queue queue = (Queue)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkManager.class, (Object)nm, new String[] { "receivedPacketsQueue", "receivedPacketsQueue" });
+            final Queue queue = (Queue)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkManager.class, (Object)nm, W_Reflection.F_RECEIVED_PACKETS_QUEUE);
             return queue;
         }
         catch (Exception e14) {
@@ -245,7 +273,7 @@ public class W_Reflection
     
     public static Queue getSendPacketsQueue(final NetworkManager nm) {
         try {
-            final Queue queue = (Queue)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkManager.class, (Object)nm, new String[] { "outboundPacketsQueue", "outboundPacketsQueue" });
+            final Queue queue = (Queue)ObfuscationReflectionHelper.getPrivateValue((Class)NetworkManager.class, (Object)nm, W_Reflection.F_OUTBOUND_PACKETS_QUEUE);
             return queue;
         }
         catch (Exception e15) {

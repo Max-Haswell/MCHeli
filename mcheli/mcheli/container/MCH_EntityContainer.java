@@ -22,6 +22,16 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
 {
     private boolean isBoatEmpty;
     private double speedMultiplier;
+    /**
+     * True while the container is standing where it was placed.
+     *
+     * The entity used the boat physics it was derived from, so a freshly placed
+     * container drifted away on its own (buoyancy on water, slope sliding) and
+     * the player had to chase it. A placed container now stays put like a chest
+     * until something actually moves it (a hit or a push), after which the
+     * original physics takes over.
+     */
+    private boolean anchored;
     private int boatPosRotationIncrements;
     private double boatX;
     private double boatY;
@@ -55,6 +65,8 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         this.prevPosX = par2;
         this.prevPosY = par4;
         this.prevPosZ = par6;
+        // Placed by the item: stay exactly here until something hits it.
+        this.anchored = true;
     }
     
     protected boolean canTriggerWalking() {
@@ -87,7 +99,9 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
     
     @Override
     public String getInvName() {
-        return "Container " + super.getInvName();
+        // The GUI used to show "Container Inventory", assembled from two
+        // hardcoded English words, so it ignored the language setting.
+        return W_LanguageRegistry.translate("container.mcheli.chest");
     }
     
     public double getMountedYOffset() {
@@ -102,6 +116,9 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
             return false;
         }
         final MCH_Config config = MCH_MOD.config;
+        // A hit moves the container, so it stops being a placed piece of
+        // furniture and goes back to the raft physics.
+        this.releaseAnchor();
         damage = MCH_Config.applyDamageByExternal(this, ds, damage);
         if (!MCH_Multiplay.canAttackEntity(ds, this)) {
             return false;
@@ -159,6 +176,14 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         this.velocityZ = par5;
     }
     
+    /**
+     * Releases the anchor: called when the container is hit or pushed, so it
+     * behaves like the original raft again from that moment on.
+     */
+    public void releaseAnchor() {
+        this.anchored = false;
+    }
+
     public void onUpdate() {
         super.onUpdate();
         if (this.getTimeSinceHit() > 0) {
@@ -170,6 +195,14 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
         this.prevPosX = this.posX;
         this.prevPosY = this.posY;
         this.prevPosZ = this.posZ;
+        if (this.anchored) {
+            // No buoyancy, no sliding: the container is a piece of furniture,
+            // not a boat. Any velocity it somehow received is dropped.
+            this.motionX = 0.0;
+            this.motionY = 0.0;
+            this.motionZ = 0.0;
+            this.rotationPitch = 0.0f;
+        }
         final byte b0 = 5;
         double d0 = 0.0;
         for (int i = 0; i < b0; ++i) {
@@ -215,7 +248,7 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
                 this.motionZ *= 0.99;
             }
         }
-        else {
+        else if (!this.anchored) {
             if (d0 < 1.0) {
                 final double d5 = d0 * 2.0 - 1.0;
                 this.motionY += 0.04 * d5;
@@ -302,11 +335,15 @@ public class MCH_EntityContainer extends W_EntityContainer implements MCH_IEntit
     @Override
     protected void writeEntityToNBT(final NBTTagCompound par1NBTTagCompound) {
         super.writeEntityToNBT(par1NBTTagCompound);
+        // Keep the anchored state across save/load, so a placed container does
+        // not start drifting after the world is reopened.
+        par1NBTTagCompound.setBoolean("Anchored", this.anchored);
     }
     
     @Override
     protected void readEntityFromNBT(final NBTTagCompound par1NBTTagCompound) {
         super.readEntityFromNBT(par1NBTTagCompound);
+        this.anchored = par1NBTTagCompound.getBoolean("Anchored");
     }
     
     @SideOnly(Side.CLIENT)
