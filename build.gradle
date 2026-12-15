@@ -90,7 +90,11 @@ dependencies {
  *
  * The version is substituted from the Gradle project version, so the jar
  * always carries the version CI computed, and version.properties is generated
- * as well because that is where FML looks first.
+ * as well: when @Mod declares no version, FMLModContainer.bindMetadata()
+ * opens the jar, reads its version.properties entry and takes the
+ * "<modid>.version" key. A plain "version=" key is not the one FML looks
+ * for, so without "mcheli.version=" the loader still fell back to
+ * mcmod.info and warned about a missing version element.
  */
 processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -101,7 +105,9 @@ processResources {
 
     doLast {
         def out = new File(destinationDir, 'version.properties')
-        out.text = 'version=' + project.version + '\n'
+        // FML reads the "<modid>.version" key (FMLModContainer.
+        // searchForVersionProperties); "version=" alone is ignored there.
+        out.text = 'version=' + project.version + '\nmcheli.version=' + project.version + '\n'
         logger.lifecycle("version.properties -> ${out}")
     }
 }

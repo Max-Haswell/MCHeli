@@ -12,6 +12,7 @@ import java.io.*;
 import net.minecraft.creativetab.*;
 import net.minecraft.block.*;
 import net.minecraftforge.common.*;
+import net.minecraftforge.oredict.RecipeSorter;
 import mcheli.gui.*;
 import cpw.mods.fml.common.network.*;
 import mcheli.block.*;
@@ -86,6 +87,11 @@ public class MCH_MOD
         MCH_MOD.sourcePath = Loader.instance().activeModContainer().getSource().getPath();
         MCH_Lib.Log("SourcePath: " + MCH_MOD.sourcePath, new Object[0]);
         MCH_Lib.Log("CurrentDirectory:" + new File(".").getAbsolutePath(), new Object[0]);
+        // CraftingManager is sorted once every mod has registered its
+        // recipes; RecipeSorter logs "Unknown recipe class!" for each IRecipe
+        // class it was never told about, so declare ours before that happens.
+        RecipeSorter.register("mcheli:fuel", MCH_RecipeFuel.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
+        RecipeSorter.register("mcheli:rangefinder_reload", MCH_RecipeReloadRangeFinder.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
         MCH_MOD.proxy.init();
         MCH_MOD.creativeTabs = new MCH_CreativeTabs("MC Heli Item");
         MCH_MOD.creativeTabsHeli = new MCH_CreativeTabs("MC Heli Helicopters");
