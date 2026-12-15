@@ -41,6 +41,10 @@ public class MCH_ViewEntityDummy extends EntityPlayerSP
             }
             MCH_ViewEntityDummy.instance.setPosition(0.0, -4.0, 0.0);
             w.spawnEntityInWorld((Entity)MCH_ViewEntityDummy.instance);
+            // Map mods read playerEntities to draw player icons and fetch
+            // skins; this offline profile only produces 'User not found'
+            // warnings, so keep the camera dummy out of that list.
+            w.playerEntities.remove(MCH_ViewEntityDummy.instance);
         }
         return MCH_ViewEntityDummy.instance;
     }

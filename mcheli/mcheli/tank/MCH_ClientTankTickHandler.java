@@ -70,8 +70,15 @@ public class MCH_ClientTankTickHandler extends MCH_AircraftClientTickHandler
         }
         if (tank != null && tank.getAcInfo() != null) {
             this.update(player, tank);
-            final MCH_ViewEntityDummy viewEntityDummy = MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld);
-            viewEntityDummy.update(tank.camera);
+            final boolean cameraView = (isPilot && tank.isAlwaysCameraView()) || tank.getIsGunnerMode((Entity)player) || tank.getCameraId() > 0;
+            MCH_ViewEntityDummy viewEntityDummy = null;
+            if (cameraView) {
+                viewEntityDummy = MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld);
+                viewEntityDummy.update(tank.camera);
+            }
+            else {
+                MCH_ViewEntityDummy.onUnloadWorld();
+            }
             if (!inGUI) {
                 if (!tank.isDestroyed()) {
                     this.playerControl(player, tank, isPilot);
@@ -81,7 +88,7 @@ public class MCH_ClientTankTickHandler extends MCH_AircraftClientTickHandler
                 this.playerControlInGUI(player, tank, isPilot);
             }
             boolean hideHand = true;
-            if ((isPilot && tank.isAlwaysCameraView()) || tank.getIsGunnerMode((Entity)player) || tank.getCameraId() > 0) {
+            if (cameraView) {
                 MCH_Lib.setRenderViewEntity((EntityLivingBase)viewEntityDummy);
             }
             else {
@@ -100,7 +107,10 @@ public class MCH_ClientTankTickHandler extends MCH_AircraftClientTickHandler
         }
         if (!this.isBeforeRiding && this.isRiding && tank != null) {
             W_Reflection.setThirdPersonDistance(tank.thirdPersonDist);
-            MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld).setPosition(tank.posX, tank.posY + 0.5, tank.posZ);
+            final MCH_ViewEntityDummy enterDummy = MCH_ViewEntityDummy.getExisting((World)this.mc.theWorld);
+            if (enterDummy != null) {
+                enterDummy.setPosition(tank.posX, tank.posY + 0.5, tank.posZ);
+            }
         }
         else if (this.isBeforeRiding && !this.isRiding) {
             W_Reflection.restoreDefaultThirdPersonDistance();

@@ -72,8 +72,15 @@ public class MCP_ClientPlaneTickHandler extends MCH_AircraftClientTickHandler
         }
         if (plane != null && plane.getAcInfo() != null) {
             this.update(player, plane);
-            final MCH_ViewEntityDummy viewEntityDummy = MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld);
-            viewEntityDummy.update(plane.camera);
+            final boolean cameraView = (isPilot && plane.isAlwaysCameraView()) || plane.getIsGunnerMode((Entity)player) || plane.getCameraId() > 0;
+            MCH_ViewEntityDummy viewEntityDummy = null;
+            if (cameraView) {
+                viewEntityDummy = MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld);
+                viewEntityDummy.update(plane.camera);
+            }
+            else {
+                MCH_ViewEntityDummy.onUnloadWorld();
+            }
             if (!inGUI) {
                 if (!plane.isDestroyed()) {
                     this.playerControl(player, plane, isPilot);
@@ -83,7 +90,7 @@ public class MCP_ClientPlaneTickHandler extends MCH_AircraftClientTickHandler
                 this.playerControlInGUI(player, plane, isPilot);
             }
             boolean hideHand = true;
-            if ((isPilot && plane.isAlwaysCameraView()) || plane.getIsGunnerMode((Entity)player) || plane.getCameraId() > 0) {
+            if (cameraView) {
                 MCH_Lib.setRenderViewEntity((EntityLivingBase)viewEntityDummy);
             }
             else {
@@ -102,7 +109,10 @@ public class MCP_ClientPlaneTickHandler extends MCH_AircraftClientTickHandler
         }
         if (!this.isBeforeRiding && this.isRiding && plane != null) {
             W_Reflection.setThirdPersonDistance(plane.thirdPersonDist);
-            MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld).setPosition(plane.posX, plane.posY + 0.5, plane.posZ);
+            final MCH_ViewEntityDummy enterDummy = MCH_ViewEntityDummy.getExisting((World)this.mc.theWorld);
+            if (enterDummy != null) {
+                enterDummy.setPosition(plane.posX, plane.posY + 0.5, plane.posZ);
+            }
         }
         else if (this.isBeforeRiding && !this.isRiding) {
             W_Reflection.restoreDefaultThirdPersonDistance();

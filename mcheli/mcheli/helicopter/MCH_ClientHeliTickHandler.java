@@ -72,8 +72,15 @@ public class MCH_ClientHeliTickHandler extends MCH_AircraftClientTickHandler
         }
         if (heli != null && heli.getAcInfo() != null) {
             this.update(player, heli, isPilot);
-            final MCH_ViewEntityDummy viewEntityDummy = MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld);
-            viewEntityDummy.update(heli.camera);
+            final boolean cameraView = (isPilot && heli.isAlwaysCameraView()) || heli.getIsGunnerMode((Entity)player);
+            MCH_ViewEntityDummy viewEntityDummy = null;
+            if (cameraView) {
+                viewEntityDummy = MCH_ViewEntityDummy.getInstance((World)this.mc.theWorld);
+                viewEntityDummy.update(heli.camera);
+            }
+            else {
+                MCH_ViewEntityDummy.onUnloadWorld();
+            }
             if (!inGUI) {
                 if (!heli.isDestroyed()) {
                     this.playerControl(player, heli, isPilot);
@@ -83,7 +90,7 @@ public class MCH_ClientHeliTickHandler extends MCH_AircraftClientTickHandler
                 this.playerControlInGUI(player, heli, isPilot);
             }
             boolean hideHand = true;
-            if ((isPilot && heli.isAlwaysCameraView()) || heli.getIsGunnerMode((Entity)player)) {
+            if (cameraView) {
                 MCH_Lib.setRenderViewEntity((EntityLivingBase)viewEntityDummy);
             }
             else {
