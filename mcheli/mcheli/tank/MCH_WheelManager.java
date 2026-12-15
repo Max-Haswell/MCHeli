@@ -123,7 +123,10 @@ public class MCH_WheelManager
             final Vec3 v3 = Vec3.createVectorHelper(w4.posX - (ac.posX + wc.xCoord), w4.posY - (ac.posY + wc.yCoord), w4.posZ - (ac.posZ + wc.zCoord));
             Vec3 v4 = (w3.pos.zCoord >= 0.0) ? v3.crossProduct(v2) : v2.crossProduct(v3);
             v4 = v4.normalize();
-            double f2 = Math.abs(w3.pos.zCoord / this.avgZ);
+            // avgZ is zero for a degenerate wheel layout (a single wheel or
+            // all wheels on the same Z): the division gave Infinity/NaN and
+            // broke the tank orientation.
+            double f2 = (this.avgZ != 0.0) ? Math.abs(w3.pos.zCoord / this.avgZ) : 0.0;
             if (!w3.onGround && !w4.onGround) {
                 f2 = 0.0;
             }

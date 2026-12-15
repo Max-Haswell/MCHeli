@@ -48,9 +48,12 @@ public class MCH_EntityTorpedo extends MCH_EntityBaseBullet
             final double y = this.motionY;
             final double z = this.motionZ;
             final double d = MathHelper.sqrt_double(x * x + y * y + z * z);
-            this.motionX = x * this.acceleration / d;
-            this.motionY = y * this.acceleration / d;
-            this.motionZ = z * this.acceleration / d;
+            // A stopped torpedo (zero motion) would give 0/0 -> NaN.
+            if (d > 1.0E-8) {
+                this.motionX = x * this.acceleration / d;
+                this.motionY = y * this.acceleration / d;
+                this.motionZ = z * this.acceleration / d;
+            }
         }
         if (this.isInWater()) {
             final double a = (float)Math.atan2(this.motionZ, this.motionX);
@@ -70,9 +73,12 @@ public class MCH_EntityTorpedo extends MCH_EntityBaseBullet
             final double y = this.targetPosY - this.posY;
             final double z = this.targetPosZ - this.posZ;
             final double d = MathHelper.sqrt_double(x * x + y * y + z * z);
-            this.motionX = x * this.acceleration / d;
-            this.motionY = y * this.acceleration / d;
-            this.motionZ = z * this.acceleration / d;
+            // The target sitting exactly on the torpedo would give 0/0 -> NaN.
+            if (d > 1.0E-8) {
+                this.motionX = x * this.acceleration / d;
+                this.motionY = y * this.acceleration / d;
+                this.motionZ = z * this.acceleration / d;
+            }
         }
         if (this.isInWater()) {
             final double a = (float)Math.atan2(this.motionZ, this.motionX);

@@ -84,9 +84,11 @@ public class MCH_EntityATMissile extends MCH_EntityBaseBullet
                 }
                 else {
                     d = MathHelper.sqrt_double(d);
-                    this.motionX = x * this.acceleration / d * af;
-                    this.motionY = y * this.acceleration / d * af;
-                    this.motionZ = z * this.acceleration / d * af;
+                    if (d > 1.0E-8) {
+                        this.motionX = x * this.acceleration / d * af;
+                        this.motionY = y * this.acceleration / d * af;
+                        this.motionZ = z * this.acceleration / d * af;
+                    }
                 }
             }
         }

@@ -291,8 +291,13 @@ public class MCH_EntityVehicle extends MCH_EntityAircraft
             }
             if (move) {
                 final double d = Math.sqrt(x * x + z * z);
-                this.motionX -= x / d * 0.029999999329447746;
-                this.motionZ += z / d * 0.029999999329447746;
+                // throttleUp and throttleDown cancel when both keys are held,
+                // leaving a zero vector: 0/0 gave NaN motion and the vehicle
+                // vanished from the world.
+                if (d > 1.0E-8) {
+                    this.motionX -= x / d * 0.029999999329447746;
+                    this.motionZ += z / d * 0.029999999329447746;
+                }
             }
         }
     }

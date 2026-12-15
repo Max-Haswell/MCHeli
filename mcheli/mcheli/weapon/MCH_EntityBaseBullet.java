@@ -84,9 +84,12 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
             acceleration = 3.9;
         }
         final double d = MathHelper.sqrt_double(mx * mx + my * my + mz * mz);
-        this.motionX = mx * acceleration / d;
-        this.motionY = my * acceleration / d;
-        this.motionZ = mz * acceleration / d;
+        // A zero direction vector (speed 0) would give 0/0 -> NaN motion.
+        if (d > 1.0E-8) {
+            this.motionX = mx * acceleration / d;
+            this.motionY = my * acceleration / d;
+            this.motionZ = mz * acceleration / d;
+        }
         this.prevMotionX = this.motionX;
         this.prevMotionY = this.motionY;
         this.prevMotionZ = this.motionZ;
@@ -306,9 +309,12 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
     
     public void setMotion(final double targetX, final double targetY, final double targetZ) {
         final double d6 = MathHelper.sqrt_double(targetX * targetX + targetY * targetY + targetZ * targetZ);
-        this.motionX = targetX * this.acceleration / d6;
-        this.motionY = targetY * this.acceleration / d6;
-        this.motionZ = targetZ * this.acceleration / d6;
+        // A zero target vector would give 0/0 -> NaN motion.
+        if (d6 > 1.0E-8) {
+            this.motionX = targetX * this.acceleration / d6;
+            this.motionY = targetY * this.acceleration / d6;
+            this.motionZ = targetZ * this.acceleration / d6;
+        }
     }
     
     public boolean usingFlareOfTarget(final Entity entity) {
@@ -332,12 +338,15 @@ public abstract class MCH_EntityBaseBullet extends W_Entity
         final double ty = targetPosY - this.posY;
         final double tz = targetPosZ - this.posZ;
         final double d = MathHelper.sqrt_double(tx * tx + ty * ty + tz * tz);
-        final double mx = tx * this.acceleration / d;
-        final double my = ty * this.acceleration / d;
-        final double mz = tz * this.acceleration / d;
-        this.motionX = (this.motionX * 6.0 + mx) / 7.0;
-        this.motionY = (this.motionY * 6.0 + my) / 7.0;
-        this.motionZ = (this.motionZ * 6.0 + mz) / 7.0;
+        // The target sitting exactly on the missile would give 0/0 -> NaN.
+        if (d > 1.0E-8) {
+            final double mx = tx * this.acceleration / d;
+            final double my = ty * this.acceleration / d;
+            final double mz = tz * this.acceleration / d;
+            this.motionX = (this.motionX * 6.0 + mx) / 7.0;
+            this.motionY = (this.motionY * 6.0 + my) / 7.0;
+            this.motionZ = (this.motionZ * 6.0 + mz) / 7.0;
+        }
         final double a = (float)Math.atan2(this.motionZ, this.motionX);
         this.rotationYaw = (float)(a * 180.0 / 3.141592653589793) - 90.0f;
         final double r = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);

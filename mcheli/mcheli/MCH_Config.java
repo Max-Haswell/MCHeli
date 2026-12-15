@@ -485,11 +485,14 @@ public class MCH_Config
     
     public DamageEntity newDamageEntity(final String s) {
         final String[] splt = s.split("\\s*,\\s*");
+        // correctionParameter() runs outside load()'s per-line try block,
+        // so a raw parse here aborted the whole config load on one bad
+        // DamageVs value; MCH_Lib.parseDouble reports and falls back to 0.
         if (splt.length == 1) {
-            return new DamageEntity(Double.parseDouble(splt[0]), "");
+            return new DamageEntity(MCH_Lib.parseDouble(splt[0]), "");
         }
         if (splt.length == 2) {
-            return new DamageEntity(Double.parseDouble(splt[0]), splt[1]);
+            return new DamageEntity(MCH_Lib.parseDouble(splt[0]), splt[1]);
         }
         return new DamageEntity(1.0, "");
     }

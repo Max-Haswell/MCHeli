@@ -70,9 +70,11 @@ public class MCH_EntityASMissile extends MCH_EntityBaseBullet
                     final double y = this.targetPosY + up - this.posY;
                     final double z = this.targetPosZ - this.posZ;
                     final double d = MathHelper.sqrt_double(x * x + y * y + z * z);
-                    this.motionX = x * this.acceleration / d;
-                    this.motionY = y * this.acceleration / d;
-                    this.motionZ = z * this.acceleration / d;
+                    if (d > 1.0E-8) {
+                        this.motionX = x * this.acceleration / d;
+                        this.motionY = y * this.acceleration / d;
+                        this.motionZ = z * this.acceleration / d;
+                    }
                 }
                 else {
                     final double x2 = this.targetPosX - this.posX;
@@ -80,8 +82,10 @@ public class MCH_EntityASMissile extends MCH_EntityBaseBullet
                     y2 *= 0.3;
                     final double z2 = this.targetPosZ - this.posZ;
                     final double d2 = MathHelper.sqrt_double(x2 * x2 + y2 * y2 + z2 * z2);
-                    this.motionX = x2 * this.acceleration / d2;
-                    this.motionZ = z2 * this.acceleration / d2;
+                    if (d2 > 1.0E-8) {
+                        this.motionX = x2 * this.acceleration / d2;
+                        this.motionZ = z2 * this.acceleration / d2;
+                    }
                 }
             }
         }
