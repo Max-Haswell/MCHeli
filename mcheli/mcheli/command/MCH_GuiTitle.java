@@ -86,6 +86,11 @@ public class MCH_GuiTitle extends MCH_Gui
     }
     
     public void setupTitle(final IChatComponent chatComponent, final int showTime, final int pos) {
+        // jsonToComponent() returns null for an empty/invalid payload without
+        // throwing; a null component would NPE in Lists.newArrayList() below.
+        if (chatComponent == null) {
+            return;
+        }
         final int displayTime = 20;
         final int line = 0;
         this.chatLines.clear();
