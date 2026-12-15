@@ -418,15 +418,23 @@ jobs:
           # infrastructure commit, show it rather than "no changes".
           commits = (filtered or commits)[:30]
 
-          def row(n, subject, csha):
+          def row(subject, csha):
+              # A translation may span several lines: each line becomes its own
+              # numbered table row so one commit can list several fixes.
               text = translate(subject).replace('|', '\\|')
-              if len(text) > 160:
-                  cut = text[:160]
-                  if ' ' in cut[100:]:
-                      cut = cut[:cut.rindex(' ')]
-                  text = cut.rstrip(' ,;:') + '…'
-              return '| %d | %s | [%s](https://github.com/%s/commit/%s) |' % (
-                  n, text, csha, REPO, csha)
+              link = '[%s](https://github.com/%s/commit/%s)' % (csha, REPO, csha)
+              out = []
+              for part in text.split('\n'):
+                  part = part.strip()
+                  if not part:
+                      continue
+                  if len(part) > 160:
+                      cut = part[:160]
+                      if ' ' in cut[100:]:
+                          cut = cut[:cut.rindex(' ')]
+                      part = cut.rstrip(' ,;:') + '…'
+                  out.append('%s | %s |' % (part, link))
+              return out
 
           REPO = 'Max-Haswell/MCHeli'
           mcver = '1.7.10'
@@ -436,12 +444,15 @@ jobs:
           if commits:
               lines += ['| # | Описание изменений | Коммит |',
                         '|---|---------------------|--------|']
-              for i, (csha, subject) in enumerate(commits, 1):
-                  lines.append(row(i, subject, csha))
+              row_no = 0
+              for csha, subject in commits:
+                  for row_text in row(subject, csha):
+                      row_no += 1
+                      lines.append('| %d | %s' % (row_no, row_text))
           else:
               lines.append('_В этой сборке нет изменений кода._')
 
-          lines += ['', '### Установка', '',
+          lines += ['', '---', '', '### Установка', '',
                     '1. Установите Minecraft %s и совместимый Forge (сборка проверена на Forge %s).'
                     % (mcver, forgever),
                     '2. Поместите `%s` в папку `mods`.' % name,
