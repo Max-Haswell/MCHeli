@@ -53,7 +53,7 @@ public class MCH_Flare
     
     public boolean isUsing() {
         final int type = this.getFlareType();
-        return this.tick != 0 && type < MCH_Flare.FLARE_DATA.length && this.tick > MCH_Flare.FLARE_DATA[type].tickWait - MCH_Flare.FLARE_DATA[type].tickEnable;
+        return this.tick != 0 && type >= 0 && type < MCH_Flare.FLARE_DATA.length && this.tick > MCH_Flare.FLARE_DATA[type].tickWait - MCH_Flare.FLARE_DATA[type].tickEnable;
     }
     
     public int getFlareType() {

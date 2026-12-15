@@ -115,9 +115,12 @@ public class MCH_MultiplayPacketHandler
             }
             final MCH_PacketLargeData pc = new MCH_PacketLargeData();
             pc.readData(data);
-            if (pc.imageDataIndex < 0 || pc.imageDataTotalSize <= 0 || pc.imageDataSize <= 0
-                    || pc.buf == null || pc.buf.length < pc.imageDataSize
-                    || pc.imageDataIndex + pc.imageDataSize > pc.imageDataTotalSize) {
+            // Cap the announced size: imageDataTotalSize comes from the packet,
+            // and allocating an attacker-chosen multi-gigabyte array would throw
+            // OutOfMemoryError, which the catch (Exception) below cannot handle.
+            if (pc.imageDataIndex < 0 || pc.imageDataTotalSize <= 0 || pc.imageDataTotalSize > 100000000
+                    || pc.imageDataSize <= 0 || pc.buf == null || pc.buf.length < pc.imageDataSize
+                    || (long)pc.imageDataIndex + pc.imageDataSize > pc.imageDataTotalSize) {
                 return;
             }
             if (pc.imageDataIndex == 0) {
@@ -142,7 +145,7 @@ public class MCH_MultiplayPacketHandler
                 MCH_MultiplayPacketHandler.lastDataPercent = 0.0;
                 return;
             }
-            if (pc.imageDataIndex + pc.imageDataSize > MCH_MultiplayPacketHandler.imageData.length) {
+            if ((long)pc.imageDataIndex + pc.imageDataSize > MCH_MultiplayPacketHandler.imageData.length) {
                 // The buffer was sized from an earlier packet of this transfer;
                 // a mismatching (malformed or fragmented) packet must not write
                 // outside it.
