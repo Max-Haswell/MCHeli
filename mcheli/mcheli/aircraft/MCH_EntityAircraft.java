@@ -2104,7 +2104,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                 }
             }
         }
-        if (this.getCountOnUpdate() % 30 == 0 && (this.getAcInfo() == null || !this.getAcInfo().isFloat) && MCH_Lib.isBlockInWater(this.worldObj, (int)(this.posX + 0.5), (int)(this.posY + 1.5 + this.getAcInfo().submergedDamageHeight), (int)(this.posZ + 0.5))) {
+        if (this.getCountOnUpdate() % 30 == 0 && this.getAcInfo() != null && !this.getAcInfo().isFloat && MCH_Lib.isBlockInWater(this.worldObj, (int)(this.posX + 0.5), (int)(this.posY + 1.5 + this.getAcInfo().submergedDamageHeight), (int)(this.posZ + 0.5))) {
             int hp = this.getMaxHP() / 10;
             if (hp <= 0) {
                 hp = 1;
