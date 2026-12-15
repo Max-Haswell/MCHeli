@@ -4557,10 +4557,13 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (!this.isValidSeatID(sid)) {
             return;
         }
-        final int beforeWeaponID = this.currentWeaponID[sid];
+        // createWeapon(0) leaves currentWeaponID empty until the type is set;
+        // the array must be checked before indexing (isValidSeatID only bounds
+        // the seat number, not this array).
         if (this.getWeaponNum() <= 0 || this.currentWeaponID.length <= 0) {
             return;
         }
+        final int beforeWeaponID = this.currentWeaponID[sid];
         if (id < 0) {
             this.currentWeaponID[sid] = -1;
         }
