@@ -107,6 +107,7 @@ public class MCH_ClientTankTickHandler extends MCH_AircraftClientTickHandler
             MCH_Lib.enableFirstPersonItemRender();
             MCH_Lib.setRenderViewEntity((EntityLivingBase)player);
             W_Reflection.setCameraRoll(0.0f);
+            MCH_ViewEntityDummy.onUnloadWorld();
         }
     }
     

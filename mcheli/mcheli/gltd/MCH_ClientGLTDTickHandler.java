@@ -97,6 +97,7 @@ public class MCH_ClientGLTDTickHandler extends MCH_ClientTickHandlerBase
             else {
                 MCH_Lib.enableFirstPersonItemRender();
                 MCH_Lib.setRenderViewEntity((EntityLivingBase)player);
+                MCH_ViewEntityDummy.onUnloadWorld();
             }
         }
     }

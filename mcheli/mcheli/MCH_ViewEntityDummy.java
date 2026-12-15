@@ -45,6 +45,14 @@ public class MCH_ViewEntityDummy extends EntityPlayerSP
         return MCH_ViewEntityDummy.instance;
     }
     
+    public static MCH_ViewEntityDummy getExisting(final World w) {
+        if (MCH_ViewEntityDummy.instance != null && !MCH_ViewEntityDummy.instance.isDead
+                && MCH_ViewEntityDummy.instance.worldObj == w) {
+            return MCH_ViewEntityDummy.instance;
+        }
+        return null;
+    }
+    
     public static void onUnloadWorld() {
         if (MCH_ViewEntityDummy.instance != null) {
             MCH_ViewEntityDummy.instance.setDead();

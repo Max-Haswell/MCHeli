@@ -88,6 +88,7 @@ public class MCH_ClientVehicleTickHandler extends MCH_AircraftClientTickHandler
             W_Reflection.restoreDefaultThirdPersonDistance();
             MCH_Lib.enableFirstPersonItemRender();
             MCH_Lib.setRenderViewEntity((EntityLivingBase)player);
+            MCH_ViewEntityDummy.onUnloadWorld();
         }
     }
     

@@ -108,6 +108,7 @@ public class MCH_ClientHeliTickHandler extends MCH_AircraftClientTickHandler
             W_Reflection.setCameraRoll(0.0f);
             MCH_Lib.enableFirstPersonItemRender();
             MCH_Lib.setRenderViewEntity((EntityLivingBase)player);
+            MCH_ViewEntityDummy.onUnloadWorld();
         }
     }
     

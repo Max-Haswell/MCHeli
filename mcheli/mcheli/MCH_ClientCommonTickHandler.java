@@ -450,7 +450,7 @@ public class MCH_ClientCommonTickHandler extends W_TickHandler
             }
             ac.updateWeaponsRotation();
         }
-        final Entity de = (Entity)MCH_ViewEntityDummy.getInstance(player.worldObj);
+        final Entity de = (Entity)MCH_ViewEntityDummy.getExisting(player.worldObj);
         if (de != null) {
             de.rotationYaw = player.rotationYaw;
             de.prevRotationYaw = player.prevRotationYaw;
@@ -469,7 +469,7 @@ public class MCH_ClientCommonTickHandler extends W_TickHandler
     }
     
     public void correctViewEntityDummy(final Entity entity) {
-        final Entity de = (Entity)MCH_ViewEntityDummy.getInstance(entity.worldObj);
+        final Entity de = (Entity)MCH_ViewEntityDummy.getExisting(entity.worldObj);
         if (de != null) {
             if (de.rotationYaw - de.prevRotationYaw > 180.0f) {
                 final Entity entity2 = de;
@@ -504,7 +504,7 @@ public class MCH_ClientCommonTickHandler extends W_TickHandler
     public void onRenderTickPost(final float partialTicks) {
         if (this.mc.thePlayer != null) {
             MCH_ClientTickHandlerBase.applyRotLimit((Entity)this.mc.thePlayer);
-            final Entity e = (Entity)MCH_ViewEntityDummy.getInstance(this.mc.thePlayer.worldObj);
+            final Entity e = (Entity)MCH_ViewEntityDummy.getExisting(this.mc.thePlayer.worldObj);
             if (e != null) {
                 e.rotationPitch = this.mc.thePlayer.rotationPitch;
                 e.rotationYaw = this.mc.thePlayer.rotationYaw;
