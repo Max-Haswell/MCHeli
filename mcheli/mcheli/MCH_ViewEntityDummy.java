@@ -9,6 +9,9 @@ import net.minecraft.world.*;
 import net.minecraft.client.*;
 import mcheli.wrapper.*;
 import net.minecraft.entity.*;
+import com.mojang.authlib.properties.Property;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
 public class MCH_ViewEntityDummy extends EntityPlayerSP
 {
@@ -17,6 +20,14 @@ public class MCH_ViewEntityDummy extends EntityPlayerSP
     
     private MCH_ViewEntityDummy(final World world) {
         super(Minecraft.getMinecraft(), world, W_Session.newSession(), 0);
+        // JourneyMap's skin module resolves a face for every EntityPlayer in
+        // the world. This offline profile (McHeliDummyEntity) does not exist
+        // at Mojang, so each lookup logged 'User not found'. A local textures
+        // property lets skin lookups answer from the profile itself instead
+        // of querying the session server.
+        this.getGameProfile().getProperties().put("textures",
+            new Property("textures", Base64.getEncoder().encodeToString(
+                "{\"textures\":{}}".getBytes(StandardCharsets.UTF_8)), null));
         this.hurtTime = 0;
         this.maxHurtTime = 1;
         this.setSize(1.0f, 1.0f);
