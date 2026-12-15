@@ -102,7 +102,7 @@ public class MCH_Flare
     
     public void update() {
         final int type = this.getFlareType();
-        if (this.aircraft == null || this.aircraft.isDead || type <= 0 || type >= MCH_Flare.FLARE_DATA.length) {
+        if (this.aircraft == null || this.aircraft.isDead || this.aircraft.getAcInfo() == null || type <= 0 || type >= MCH_Flare.FLARE_DATA.length) {
             return;
         }
         if (this.tick > 0) {
