@@ -146,7 +146,7 @@ public class MCH_DraftingTableGuiContainer extends Container
             final Map<Item, Integer> mapRecipe = MCH_Lib.getItemMapFromRecipe(recipe);
             boolean isEqual = true;
             for (final Item key : map.keySet()) {
-                if (!mapRecipe.containsKey(key) || mapRecipe.get(key) != map.get(key)) {
+                if (!mapRecipe.containsKey(key) || !mapRecipe.get(key).equals(map.get(key))) {
                     isEqual = false;
                     break;
                 }

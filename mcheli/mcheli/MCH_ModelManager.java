@@ -172,6 +172,9 @@ public class MCH_ModelManager extends W_ModelBase
     
     public static W_ModelCustom getRandome() {
         final int size = MCH_ModelManager.map.size();
+        if (size <= 0) {
+            return null;
+        }
         for (int i = 0; i < 10; ++i) {
             int idx = 0;
             final int index = MCH_ModelManager.rand.nextInt(size);
