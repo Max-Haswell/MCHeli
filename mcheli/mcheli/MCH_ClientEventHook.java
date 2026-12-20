@@ -162,9 +162,6 @@ public class MCH_ClientEventHook extends W_ClientEventHook
             MCH_Lib.DbgLog(true, "MCH_ClientEventHook.entityJoinWorldEvent : " + event.entity, new Object[0]);
             MCH_ItemRangeFinder.mode = (Minecraft.getMinecraft().isSingleplayer() ? 1 : 0);
             MCH_ParticlesUtil.clearMarkPoint();
-            // The local player just joined a world: look for a newer release
-            // right now instead of waiting for the periodic tick.
-            MCH_UpdateChecker.onPlayerJoinedWorld();
         }
     }
     
