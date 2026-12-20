@@ -24,7 +24,9 @@ import net.minecraft.event.*;
  * is completely silent when offline or when the request fails - a mod must not
  * break or spam the game just because GitHub is unreachable.
  */
-@SideOnly(Side.CLIENT)
+// The class itself is server-safe: only the client-only methods below carry
+// @SideOnly(Side.CLIENT), so FMLServerStartedEvent can start the lookup on a
+// dedicated server (the result is logged there; chat stays client-side).
 public class MCH_UpdateChecker
 {
     /** Where releases are downloaded from (shown to the player). */
@@ -44,29 +46,56 @@ public class MCH_UpdateChecker
     private static boolean checked;
 
     /**
-     * Called from the client tick handler. Schedules the lookup shortly after
-     * joining a world and periodically afterwards.
+     * Called from the client tick handler. The lookup runs once the player is
+     * in a world (armed by {@link #onPlayerJoinedWorld()}), then periodically
+     * for long sessions; the chat message appears as soon as the worker
+     * finishes instead of waiting for the next slow pass.
      */
+    @SideOnly(Side.CLIENT)
     public static void onClientTick() {
-        // Players who do not want the mod to talk to GitHub can switch the
-        // check off with "EnableUpdateCheck = false" in config/mcheli.cfg.
+        if (++MCH_UpdateChecker.tickCounter >= MCH_UpdateChecker.scheduledDelay) {
+            MCH_UpdateChecker.tickCounter = 0;
+            MCH_UpdateChecker.scheduledDelay = MCH_UpdateChecker.CHECK_INTERVAL_TICKS;
+            if (!MCH_UpdateChecker.checked
+                    || (MCH_UpdateChecker.latestVersion != null && !MCH_UpdateChecker.notifying)) {
+                // Only re-announce in the same session if the answer changes.
+                MCH_UpdateChecker.checkNow();
+            }
+        }
+        MCH_UpdateChecker.showMessageIfNeeded();
+    }
+
+    /**
+     * Dedicated/internal server finished starting (FMLServerStartedEvent):
+     * run the lookup once for the whole session. The result goes to the log;
+     * players are told in chat by the client-side check when they join.
+     */
+    public static void onServerStarted() {
+        MCH_UpdateChecker.checkNow();
+    }
+
+    /**
+     * The local player joined a world (EntityJoinWorldEvent): start the check
+     * immediately instead of waiting for the periodic tick, and show the
+     * message as soon as the answer arrives (one second later at most).
+     */
+    public static void onPlayerJoinedWorld() {
+        MCH_UpdateChecker.tickCounter = 0;
+        MCH_UpdateChecker.scheduledDelay = 20;
+        MCH_UpdateChecker.checkNow();
+    }
+
+    /**
+     * Config-gated entry point shared by the server and the join triggers:
+     * players who do not want the mod to talk to GitHub can switch the check
+     * off with "EnableUpdateCheck = false" in config/mcheli.cfg.
+     */
+    private static void checkNow() {
         if (MCH_MOD.config != null && MCH_Config.EnableUpdateCheck != null
                 && !MCH_Config.EnableUpdateCheck.prmBool) {
             return;
         }
-        if (++MCH_UpdateChecker.tickCounter < MCH_UpdateChecker.scheduledDelay) {
-            return;
-        }
-        MCH_UpdateChecker.tickCounter = 0;
-        MCH_UpdateChecker.scheduledDelay = MCH_UpdateChecker.CHECK_INTERVAL_TICKS;
-        if (!MCH_UpdateChecker.checked) {
-            MCH_UpdateChecker.startCheck();
-        }
-        else if (MCH_UpdateChecker.latestVersion != null && !MCH_UpdateChecker.notifying) {
-            // Only re-announce in the same session if the answer changes.
-            MCH_UpdateChecker.startCheck();
-        }
-        MCH_UpdateChecker.showMessageIfNeeded();
+        MCH_UpdateChecker.startCheck();
     }
 
     private static void startCheck() {
@@ -202,6 +231,7 @@ public class MCH_UpdateChecker
         }
     }
 
+    @SideOnly(Side.CLIENT)
     private static void showMessageIfNeeded() {
         if (MCH_UpdateChecker.latestVersion == null || MCH_UpdateChecker.notifying) {
             return;

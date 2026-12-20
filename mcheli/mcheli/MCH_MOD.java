@@ -230,6 +230,8 @@ public class MCH_MOD
     
     @Mod.EventHandler
     public void registerCommand(final FMLServerStartedEvent e) {
+        // The server is fully started: check GitHub Releases once (log only).
+        MCH_UpdateChecker.onServerStarted();
         final CommandHandler handler = (CommandHandler)FMLCommonHandler.instance().getSidedDelegate().getServer().getCommandManager();
         handler.registerCommand((ICommand)new MCH_Command());
     }
