@@ -358,7 +358,11 @@ public abstract class MCH_AircraftInfo extends MCH_BaseInfo
             throw new Exception();
         }
         if (this.itemID <= 0) {}
-        for (int i = 0; i < this.partWeaponBay.size(); ++i) {
+        // Removing while iterating forward skipped the next element: it shifts
+        // into the removed slot while i still advances, so a valid bay right
+        // after a broken one never got its weaponIds and could not open.
+        // Iterate backwards so remove(i) never skips an entry.
+        for (int i = this.partWeaponBay.size() - 1; i >= 0; --i) {
             final WeaponBay wb = this.partWeaponBay.get(i);
             final String[] weaponNames = wb.weaponName.split("\\s*/\\s*");
             if (weaponNames.length <= 0) {
