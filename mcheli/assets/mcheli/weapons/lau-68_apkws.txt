@@ -9,7 +9,7 @@ Delay = 50
 ModelBullet = hydra70
 Round = 4
 ReloadTime = 120
-Sound = lau-68_snd
+Sound = rocket_snd
 
 DamageFactor = tank, 2.0
 
