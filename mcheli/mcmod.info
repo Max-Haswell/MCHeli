@@ -9,7 +9,7 @@
   "updateUrl": "",
   "authors": ["EMB4"],
   "credits": "",
-  "logoFile": "",
+  "logoFile": "logo.png",
   "screenshots": [],
   "dependencies": []
 }

@@ -70,6 +70,8 @@ sourceSets {
             include 'readme_mcheli_cfg.txt'
             include 'Recipe1.png'
             include 'Recipe2.gif'
+            // Shown in the Forge mod list (logoFile in mcmod.info).
+            include 'logo.png'
         }
     }
 }
