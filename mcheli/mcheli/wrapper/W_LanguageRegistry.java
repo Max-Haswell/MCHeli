@@ -188,6 +188,10 @@ public class W_LanguageRegistry
             String line;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
+                // UTF-8 BOM from Windows editors would corrupt the first key.
+                if (line.startsWith("\uFEFF")) {
+                    line = line.substring(1).trim();
+                }
                 if (line.isEmpty() || line.startsWith("#") || line.indexOf('=') < 0) {
                     continue;
                 }

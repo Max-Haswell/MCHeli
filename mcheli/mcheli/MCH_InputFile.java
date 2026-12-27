@@ -24,6 +24,7 @@ public class MCH_InputFile
             // MCH_Assets reads from the unpacked folder, from inside the mod jar
             // or from the classpath, so this works for a normal installation.
             this.br = new BufferedReader(new InputStreamReader(MCH_Assets.openStream(path)));
+            this.skipBom();
         }
         catch (Exception e) {
             MCH_Lib.DbgLog(true, "FILE open failed MCH_InputFile.open:" + filePath, new Object[0]);
@@ -41,6 +42,7 @@ public class MCH_InputFile
         this.file = new File(path);
         try {
             this.br = new BufferedReader(new InputStreamReader(MCH_Assets.openStream(path), "UTF-8"));
+            this.skipBom();
         }
         catch (Exception e) {
             // A missing resource is a normal situation for an optional file;
@@ -60,6 +62,18 @@ public class MCH_InputFile
         }
     }
     
+    // Windows editors often save UTF-8 text files with a BOM; without
+    // stripping it, the first line starts with U+FEFF and its key (exact
+    // matches in every table loader) never matches - the bnr32 tank table
+    // lost its DisplayName exactly this way. BufferedReader.mark/reset
+    // peeks at the first character and rewinds when it is not the BOM.
+    private void skipBom() throws IOException {
+        this.br.mark(1);
+        if (this.br.read() != 65279) {
+            this.br.reset();
+        }
+    }
+
     public void close() {
         try {
             if (this.br != null) {

@@ -60,6 +60,10 @@ public class MCH_WeaponInfoManager
                 while ((str = br.readLine()) != null) {
                     ++line;
                     str = str.trim();
+                    // UTF-8 BOM from Windows editors would corrupt the first key.
+                    if (str.startsWith("\uFEFF")) {
+                        str = str.substring(1).trim();
+                    }
                     final int eqIdx = str.indexOf(61);
                     if (eqIdx < 0) {
                         continue;

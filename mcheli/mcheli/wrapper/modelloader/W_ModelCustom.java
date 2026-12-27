@@ -90,6 +90,11 @@ public abstract class W_ModelCustom implements IModelCustom
         if (line == null) {
             return null;
         }
+        // A UTF-8 BOM (common in files saved by Windows editors) would make
+        // the first line fail every prefix check in the MQO/OBJ parsers.
+        if (line.startsWith("\uFEFF")) {
+            return normalizeLine(line.substring(1));
+        }
         StringBuilder normalized = null;
         int i = 0;
         while (i < line.length()) {
