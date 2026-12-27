@@ -108,6 +108,9 @@ public abstract class MCH_Gui extends GuiScreen
     }
     
     public void drawDigit(final String s, final int x, final int y, final int interval, final int color) {
+        if (s == null || s.length() == 0) {
+            return;
+        }
         GL11.glEnable(3042);
         GL11.glColor4ub((byte)(color >> 16 & 0xFF), (byte)(color >> 8 & 0xFF), (byte)(color & 0xFF), (byte)(color >> 24 & 0xFF));
         final int srcBlend = GL11.glGetInteger(3041);
@@ -139,7 +142,9 @@ public abstract class MCH_Gui extends GuiScreen
         GL11.glColor4ub((byte)(color >> 16 & 0xFF), (byte)(color >> 8 & 0xFF), (byte)(color >> 0 & 0xFF), (byte)(color >> 24 & 0xFF));
         final Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(mode);
-        for (int i = 0; i < line.length; i += 2) {
+        // Pairs of points: an odd trailing element has no partner and must
+        // not be read past the end of the array.
+        for (int i = 0; line != null && i + 1 < line.length; i += 2) {
             tessellator.addVertex(line[i + 0], line[i + 1], (double)this.zLevel);
         }
         tessellator.draw();

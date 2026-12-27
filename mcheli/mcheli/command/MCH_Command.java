@@ -240,6 +240,12 @@ public class MCH_Command extends CommandBase
                 final MCH_Config config5 = MCH_MOD.config;
                 MCH_Config.HitBoxDelayTick.prmInt = parseInt(sender, prm[1]);
                 final MCH_Config config6 = MCH_MOD.config;
+                // The lower clamp matters as much as the upper one: a negative
+                // delay is used as a list index/remove position in
+                // MCH_BoundingBox and crashed the aircraft tick.
+                if (MCH_Config.HitBoxDelayTick.prmInt < 0) {
+                    MCH_Config.HitBoxDelayTick.prmInt = 0;
+                }
                 if (MCH_Config.HitBoxDelayTick.prmInt > 50) {
                     final MCH_Config config7 = MCH_MOD.config;
                     MCH_Config.HitBoxDelayTick.prmInt = 50;

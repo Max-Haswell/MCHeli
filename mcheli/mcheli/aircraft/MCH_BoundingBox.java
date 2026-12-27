@@ -34,15 +34,17 @@ public class MCH_BoundingBox
     
     public void add(final double x, final double y, final double z) {
         this.pos.add(0, Vec3.createVectorHelper(x, y, z));
+        // HitBoxDelayTick is a public mutable config value: the /mcheli
+        // delayhitbox command used to accept negatives, and a negative delay
+        // made remove(delay + 2) throw IndexOutOfBoundsException here.
+        final MCH_Config config = MCH_MOD.config;
+        final int delay = Math.max(0, MCH_Config.HitBoxDelayTick.prmInt);
         while (true) {
             final int size = this.pos.size();
-            final MCH_Config config = MCH_MOD.config;
-            if (size <= MCH_Config.HitBoxDelayTick.prmInt + 2) {
+            if (size <= delay + 2) {
                 break;
             }
-            final List<Vec3> pos = this.pos;
-            final MCH_Config config2 = MCH_MOD.config;
-            pos.remove(MCH_Config.HitBoxDelayTick.prmInt + 2);
+            this.pos.remove(delay + 2);
         }
     }
     
@@ -55,7 +57,7 @@ public class MCH_BoundingBox
         this.rotatedOffset = MCH_Lib.RotVec3(v, -yaw, -pitch, -roll);
         this.add(posX + this.rotatedOffset.xCoord, posY + this.rotatedOffset.yCoord, posZ + this.rotatedOffset.zCoord);
         final MCH_Config config = MCH_MOD.config;
-        final int index = MCH_Config.HitBoxDelayTick.prmInt;
+        final int index = Math.max(0, MCH_Config.HitBoxDelayTick.prmInt);
         final Vec3 cp = (index + 0 < this.pos.size()) ? this.pos.get(index + 0) : this.pos.get(this.pos.size() - 1);
         final Vec3 pp = (index + 1 < this.pos.size()) ? this.pos.get(index + 1) : this.pos.get(this.pos.size() - 1);
         final double sx = (this.width + Math.abs(cp.xCoord - pp.xCoord)) / 2.0;
