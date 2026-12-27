@@ -82,6 +82,43 @@ public abstract class W_ModelCustom implements IModelCustom
         this.size = this.max - this.min;
     }
     
+    /**
+     * Схлопывает пробелы без компиляции регулярного выражения для каждой строки.
+     * Правила совпадают с replaceAll("\\s+", " ").trim().
+     */
+    protected static String normalizeLine(final String line) {
+        if (line == null) {
+            return null;
+        }
+        StringBuilder normalized = null;
+        int i = 0;
+        while (i < line.length()) {
+            final char c = line.charAt(i);
+            if (isRegexWhitespace(c)) {
+                if (normalized == null) {
+                    normalized = new StringBuilder(line.length());
+                    normalized.append(line, 0, i);
+                }
+                normalized.append(' ');
+                do {
+                    ++i;
+                }
+                while (i < line.length() && isRegexWhitespace(line.charAt(i)));
+            }
+            else {
+                if (normalized != null) {
+                    normalized.append(c);
+                }
+                ++i;
+            }
+        }
+        return (normalized == null ? line : normalized.toString()).trim();
+    }
+
+    private static boolean isRegexWhitespace(final char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\u000b' || c == '\f' || c == '\r';
+    }
+
     public abstract boolean containsPart(final String p0);
     
     public abstract void renderAll(final int p0, final int p1);

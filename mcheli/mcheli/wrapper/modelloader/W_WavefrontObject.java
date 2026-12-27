@@ -96,7 +96,7 @@ public class W_WavefrontObject extends W_ModelCustom
             reader = new BufferedReader(new InputStreamReader(inputStream));
             while ((currentLine = reader.readLine()) != null) {
                 ++lineCount;
-                currentLine = currentLine.replaceAll("\\s+", " ").trim();
+                currentLine = normalizeLine(currentLine);
                 if (!currentLine.startsWith("#")) {
                     if (currentLine.length() == 0) {
                         continue;

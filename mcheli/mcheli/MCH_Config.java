@@ -16,6 +16,8 @@ import mcheli.vehicle.*;
 import net.minecraft.entity.player.*;
 import net.minecraft.entity.*;
 import java.io.*;
+import java.nio.charset.*;
+import java.nio.file.*;
 
 public class MCH_Config
 {
@@ -892,14 +894,33 @@ public class MCH_Config
     }
     
     public void write() {
+        final StringWriter buffer = new StringWriter();
+        final PrintWriter pw = new PrintWriter(buffer);
+        this.writeConfigData(pw);
+        pw.flush();
+        final String data = buffer.toString();
+        final File configFile = new File(MCH_Config.configFilePath);
+        if (configFile.isFile()) {
+            try {
+                final byte[] oldData = Files.readAllBytes(configFile.toPath());
+                final byte[] newData = data.getBytes(StandardCharsets.UTF_8);
+                if (Arrays.equals(oldData, newData)) {
+                    MCH_Lib.Log("update " + configFile.getAbsolutePath() + " (без изменений)", new Object[0]);
+                    return;
+                }
+            }
+            catch (Exception ignored) {
+                // Если старое содержимое нельзя прочитать, выполняем обычную запись.
+            }
+        }
         final MCH_OutputFile file = new MCH_OutputFile();
         if (file.openUTF8(MCH_Config.configFilePath)) {
-            this.writeConfigData(file.pw);
+            file.pw.print(data);
             file.close();
             MCH_Lib.Log("update " + file.file.getAbsolutePath(), new Object[0]);
         }
         else {
-            MCH_Lib.Log("" + new File(MCH_Config.configFilePath).getAbsolutePath() + " cannot open.", new Object[0]);
+            MCH_Lib.Log("" + configFile.getAbsolutePath() + " cannot open.", new Object[0]);
         }
     }
     

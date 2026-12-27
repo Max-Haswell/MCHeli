@@ -28,6 +28,7 @@ public class MCH_MultiplayClient
     private static int[] pixelValues;
     private static MCH_OStream dataOutputStream;
     private static List<String> modList;
+    private static boolean modListReady;
     
     public static void startSendImageData() {
         final Minecraft mc = Minecraft.getMinecraft();
@@ -94,6 +95,7 @@ public class MCH_MultiplayClient
     }
     
     public static void readModList(final String playerName, final String commandSenderName) {
+        MCH_MultiplayClient.modListReady = false;
         (MCH_MultiplayClient.modList = new ArrayList<String>()).add(EnumChatFormatting.RED + "###### Name:" + commandSenderName + " ######");
         MCH_MultiplayClient.modList.add(EnumChatFormatting.RED + "###### ID  :" + playerName + " ######");
         final String[] arr$;
@@ -214,13 +216,18 @@ public class MCH_MultiplayClient
                 MCH_MultiplayClient.modList.add(file.getName() + " : Read LiteLoader failed.");
             }
         }
+        MCH_MultiplayClient.modListReady = true;
     }
     
     public static void sendModsInfo(final String playerName, final String commandSenderName, final int id) {
-        final MCH_Config config = MCH_MOD.config;
-        if (MCH_Config.DebugLog) {
-            MCH_MultiplayClient.modList.clear();
+        if (MCH_Config.DebugLog || !MCH_MultiplayClient.modListReady) {
             readModList(playerName, commandSenderName);
+        }
+        else if (MCH_MultiplayClient.modList.size() >= 2) {
+            // Кэшируется только дорогой обход модов; заголовки относятся
+            // к текущему запросу и должны остаться такими же, как раньше.
+            MCH_MultiplayClient.modList.set(0, EnumChatFormatting.RED + "###### Name:" + commandSenderName + " ######");
+            MCH_MultiplayClient.modList.set(1, EnumChatFormatting.RED + "###### ID  :" + playerName + " ######");
         }
         MCH_PacketModList.send(MCH_MultiplayClient.modList, id);
     }

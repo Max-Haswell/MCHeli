@@ -186,7 +186,8 @@ public class MCH_MOD
             ex.printStackTrace();
         }
         MCH_WeaponInfoManager.setRoundItems();
-        MCH_MOD.proxy.readClientModList();
+        // Список модов собирается при первой команде /mcheli modlist,
+        // чтобы не открывать все JAR во время postInit.
         // The lit drafting table is the same block switched on, has no recipe
         // and must not look like a separate item in NEI. Done in postInit, when
         // NEI has loaded and is ready to receive item list changes.

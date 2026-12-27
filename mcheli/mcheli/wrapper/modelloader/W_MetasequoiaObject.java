@@ -83,7 +83,7 @@ public class W_MetasequoiaObject extends W_ModelCustom
             reader = new BufferedReader(new InputStreamReader(inputStream));
             while ((currentLine = reader.readLine()) != null) {
                 ++lineCount;
-                currentLine = currentLine.replaceAll("\\s+", " ").trim();
+                currentLine = normalizeLine(currentLine);
                 if (isValidGroupObjectLine(currentLine)) {
                     final W_GroupObject group = this.parseGroupObject(currentLine, lineCount);
                     if (group == null) {
@@ -97,7 +97,7 @@ public class W_MetasequoiaObject extends W_ModelCustom
                     boolean shading = false;
                     while ((currentLine = reader.readLine()) != null) {
                         ++lineCount;
-                        currentLine = currentLine.replaceAll("\\s+", " ").trim();
+                        currentLine = normalizeLine(currentLine);
                         if (currentLine.equalsIgnoreCase("mirror 1")) {
                             mirror = true;
                         }
@@ -116,7 +116,7 @@ public class W_MetasequoiaObject extends W_ModelCustom
                     if (vertexNum > 0) {
                         while ((currentLine = reader.readLine()) != null) {
                             ++lineCount;
-                            currentLine = currentLine.replaceAll("\\s+", " ").trim();
+                            currentLine = normalizeLine(currentLine);
                             final String[] s = currentLine.split(" ");
                             if (s.length == 3) {
                                 final W_Vertex v = new W_Vertex(Float.valueOf(s[0]) / 100.0f, Float.valueOf(s[1]) / 100.0f, Float.valueOf(s[2]) / 100.0f);
@@ -137,7 +137,7 @@ public class W_MetasequoiaObject extends W_ModelCustom
                         int faceNum = 0;
                         while ((currentLine = reader.readLine()) != null) {
                             ++lineCount;
-                            currentLine = currentLine.replaceAll("\\s+", " ").trim();
+                            currentLine = normalizeLine(currentLine);
                             if (isValidFaceLine(currentLine)) {
                                 faceNum = Integer.valueOf(currentLine.split(" ")[1]);
                                 break;
@@ -146,7 +146,7 @@ public class W_MetasequoiaObject extends W_ModelCustom
                         if (faceNum > 0) {
                             while ((currentLine = reader.readLine()) != null) {
                                 ++lineCount;
-                                currentLine = currentLine.replaceAll("\\s+", " ").trim();
+                                currentLine = normalizeLine(currentLine);
                                 final String[] s2 = currentLine.split(" ");
                                 if (s2.length > 2) {
                                     if (Integer.valueOf(s2[0]) >= 3) {
@@ -196,10 +196,12 @@ public class W_MetasequoiaObject extends W_ModelCustom
     }
     
     public void calcVerticesNormal(final W_GroupObject group, final boolean shading, final double facet) {
+        final Map<Integer, List<W_Face>> facesByVertex = indexFaces(group);
         for (final W_Face f : group.faces) {
             f.vertexNormals = new W_Vertex[f.verticesID.length];
             for (int i = 0; i < f.verticesID.length; ++i) {
-                final W_Vertex vn = this.getVerticesNormalFromFace(f.faceNormal, f.verticesID[i], group, (float)facet);
+                final List<W_Face> faces = facesByVertex.get(Integer.valueOf(f.verticesID[i]));
+                final W_Vertex vn = this.getVerticesNormalFromFace(f.faceNormal, faces, (float)facet);
                 vn.normalize();
                 if (shading) {
                     if (f.faceNormal.x * vn.x + f.faceNormal.y * vn.y + f.faceNormal.z * vn.z >= facet) {
@@ -215,7 +217,33 @@ public class W_MetasequoiaObject extends W_ModelCustom
             }
         }
     }
-    
+
+    private static Map<Integer, List<W_Face>> indexFaces(final W_GroupObject group) {
+        final Map<Integer, List<W_Face>> result = new HashMap<Integer, List<W_Face>>();
+        for (final W_Face face : group.faces) {
+            final int[] ids = face.verticesID;
+            for (int i = 0; i < ids.length; ++i) {
+                boolean duplicate = false;
+                for (int j = 0; j < i; ++j) {
+                    if (ids[j] == ids[i]) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+                if (!duplicate) {
+                    final Integer id = Integer.valueOf(ids[i]);
+                    List<W_Face> faces = result.get(id);
+                    if (faces == null) {
+                        faces = new ArrayList<W_Face>();
+                        result.put(id, faces);
+                    }
+                    faces.add(face);
+                }
+            }
+        }
+        return result;
+    }
+
     public W_Vertex getVerticesNormalFromFace(final W_Vertex faceNormal, final int verticesID, final W_GroupObject group, final float facet) {
         final W_Vertex v = new W_Vertex(0.0f, 0.0f, 0.0f);
         for (final W_Face f : group.faces) {
@@ -233,6 +261,21 @@ public class W_MetasequoiaObject extends W_ModelCustom
                 }
                 else {
                     ++i$2;
+                }
+            }
+        }
+        v.normalize();
+        return v;
+    }
+
+    private W_Vertex getVerticesNormalFromFace(final W_Vertex faceNormal, final List<W_Face> faces, final float facet) {
+        final W_Vertex v = new W_Vertex(0.0f, 0.0f, 0.0f);
+        if (faces != null) {
+            // Порядок списка совпадает с group.faces, поэтому сохраняется
+            // исходный порядок суммирования float-нормалей.
+            for (final W_Face f : faces) {
+                if (f.faceNormal.x * faceNormal.x + f.faceNormal.y * faceNormal.y + f.faceNormal.z * faceNormal.z >= facet) {
+                    v.add(f.faceNormal);
                 }
             }
         }
