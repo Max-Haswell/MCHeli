@@ -9,6 +9,7 @@ import mcheli.flare.*;
 import mcheli.chain.*;
 import mcheli.uav.*;
 import net.minecraft.entity.player.*;
+import net.minecraft.server.*;
 import mcheli.command.*;
 import cpw.mods.fml.relauncher.*;
 import io.netty.buffer.*;
@@ -165,6 +166,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     private int fuelSuppliedCount;
     private int supplyAmmoWait;
     private boolean beforeSupplyAmmo;
+    private String commandOwner = "";
     public WeaponBay[] weaponBays;
     public float[] rotPartRotation;
     public float[] prevRotPartRotation;
@@ -418,9 +420,38 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public void setCommand(final String s, final EntityPlayer player) {
-        if (!this.worldObj.isRemote && MCH_Command.canUseCommand((Entity)player)) {
+        // The command is executed later, potentially without this player.
+        // Save only the controlling player's identity here.  The command
+        // manager will check that player's actual permissions when it runs;
+        // requiring operator level 2 here would also block ordinary commands.
+        if (!this.worldObj.isRemote && player != null && MCH_Command.canUseCommand(player)
+                && s != null && s.length() <= 512 && player.getUniqueID() != null) {
+            this.commandOwner = s.length() == 0 ? "" : player.getUniqueID().toString();
             this.setCommandForce(s);
         }
+    }
+
+    private EntityPlayer getCommandOwnerPlayer(final String command) {
+        if (command == null || this.commandOwner == null || this.commandOwner.length() == 0) {
+            return null;
+        }
+        final MinecraftServer server = MinecraftServer.getServer();
+        if (server == null) {
+            return null;
+        }
+        for (final Object obj : server.getConfigurationManager().playerEntityList) {
+            if (obj instanceof EntityPlayerMP && !((EntityPlayer)obj).isDead) {
+                final EntityPlayer player = (EntityPlayer)obj;
+                if (player.getUniqueID() != null
+                        && this.commandOwner.equals(player.getUniqueID().toString())) {
+                    // Do not substitute a level-2 check for the command's own
+                    // permission requirement.  executeCommand performs the
+                    // normal CommandHandler/Forge authorization as this player.
+                    return player;
+                }
+            }
+        }
+        return null;
     }
     
     public void setCommandForce(final String s) {
@@ -800,6 +831,13 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         super.readEntityFromNBT(nbt);
         this.getGuiInventory().readEntityFromNBT(nbt);
         this.setCommandForce(nbt.getString("AcCommand"));
+        this.commandOwner = nbt.getString("AcCommandOwner");
+        // Commands written by older versions have no authenticated owner.
+        // Do not execute them later with another player's or the console's
+        // privileges.
+        if (this.commandOwner.length() == 0) {
+            this.setCommandForce("");
+        }
         this.setGunnerStatus(nbt.getBoolean("AcGunnerStatus"));
         this.setFuel(nbt.getInteger("AcFuel"));
         final int[] wa_list = nbt.getIntArray("AcWeaponsAmmo");
@@ -835,6 +873,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         nbt.setFloat("AcLastRYaw", this.getLastRiderYaw());
         nbt.setFloat("AcLastRPitch", this.getLastRiderPitch());
         nbt.setString("AcCommand", this.getCommand());
+        nbt.setString("AcCommandOwner", this.commandOwner == null ? "" : this.commandOwner);
         if (!nbt.hasKey("AcGunnerStatus")) {
             this.setGunnerStatus(true);
         }
@@ -966,8 +1005,14 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
                     if (cmd.startsWith("/")) {
                         cmd = cmd.substring(1);
                     }
-                    if (!cmd.isEmpty()) {
-                        MCH_DummyCommandSender.execCommand(cmd);
+                    if (!cmd.isEmpty() && MCH_MOD.config != null && MCH_Config.EnableCommand.prmBool) {
+                        // Execute only as the authenticated command owner.
+                        // The unrestricted dummy sender must never be used for
+                        // entity-supplied command strings.
+                        final EntityPlayer commandPlayer = this.getCommandOwnerPlayer(cmd);
+                        if (commandPlayer != null) {
+                            MCH_DummyCommandSender.execCommand(cmd, commandPlayer);
+                        }
                     }
                     if (dmt.equalsIgnoreCase("inWall")) {
                         this.explosionByCrash(0.0);
@@ -1030,7 +1075,11 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             is.setTagCompound(new NBTTagCompound());
         }
         final NBTTagCompound nbt = is.getTagCompound();
+        // Preserve the command for its authenticated owner.  The item loader
+        // must also prove that the placing player is that owner; item NBT is
+        // not, by itself, an authentication token.
         nbt.setString("MCH_Command", this.getCommand());
+        nbt.setString("MCH_CommandOwner", this.commandOwner == null ? "" : this.commandOwner);
         final MCH_Config config = MCH_MOD.config;
         if (MCH_Config.ItemFuel.prmBool) {
             nbt.setInteger("MCH_Fuel", this.getFuel());
@@ -1042,11 +1091,33 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public void getAcDataFromItem(final ItemStack is) {
-        if (!is.hasTagCompound()) {
+        // Dispenser and other callers without a player must fail closed.
+        this.getAcDataFromItem(is, null);
+    }
+
+    public void getAcDataFromItem(final ItemStack is, final EntityPlayer placingPlayer) {
+        this.setCommandForce("");
+        this.commandOwner = "";
+        if (is == null || !is.hasTagCompound()) {
             return;
         }
         final NBTTagCompound nbt = is.getTagCompound();
-        this.setCommandForce(nbt.getString("MCH_Command"));
+        final String command = nbt.getString("MCH_Command");
+        final String owner = nbt.getString("MCH_CommandOwner");
+        // Only the player who authenticated the original command may place
+        // the item with that command restored.  This prevents a crafted item
+        // from borrowing an online operator's UUID and privileges.
+        if (placingPlayer != null && placingPlayer.getUniqueID() != null
+                && MCH_MOD.config != null && MCH_Config.EnableCommand.prmBool
+                && owner != null && command != null
+                && owner.equals(placingPlayer.getUniqueID().toString())
+                && command.length() > 0 && command.length() <= 512) {
+            this.commandOwner = owner;
+            this.setCommandForce(command);
+        }
+        // Do not leave untrusted executable data in the consumed item.
+        nbt.removeTag("MCH_Command");
+        nbt.removeTag("MCH_CommandOwner");
         final MCH_Config config = MCH_MOD.config;
         if (MCH_Config.ItemFuel.prmBool) {
             this.setFuel(nbt.getInteger("MCH_Fuel"));
@@ -2374,52 +2445,59 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public void supplyAmmo(final int weaponID) {
+        // Keep the legacy caller behaviour: the physical pilot supplies the
+        // ammunition.  Network handlers must use the overload below so a UAV
+        // operator cannot spend the physical pilot's inventory.
+        final EntityPlayer player = (!this.worldObj.isRemote
+                && this.getRiddenByEntity() instanceof EntityPlayer)
+                ? (EntityPlayer)this.getRiddenByEntity() : null;
+        this.supplyAmmo(weaponID, player);
+    }
+
+    public void supplyAmmo(final int weaponID, final EntityPlayer player) {
         if (this.worldObj.isRemote) {
             final MCH_WeaponSet ws = this.getWeapon(weaponID);
             if (ws != null) {
                 ws.supplyRestAllAmmo();
             }
+            return;
         }
-        else {
-            MCH_Achievement.addStat(this.riddenByEntity, MCH_Achievement.supplyAmmo, 1);
-            if (this.getRiddenByEntity() instanceof EntityPlayer) {
-                final EntityPlayer player = (EntityPlayer)this.getRiddenByEntity();
-                if (this.canPlayerSupplyAmmo(player, weaponID)) {
-                    final MCH_WeaponSet ws2 = this.getWeapon(weaponID);
-                    if (ws2 == null || ws2.getInfo() == null) {
-                        return;
-                    }
-                    for (final MCH_WeaponInfo.RoundItem ri : ws2.getInfo().roundItems) {
-                        int num = ri.num;
-                        for (int i = 0; i < player.inventory.mainInventory.length; ++i) {
-                            final ItemStack itemStack = player.inventory.mainInventory[i];
-                            if (itemStack != null && ri.itemStack != null && itemStack.isItemEqual(ri.itemStack)) {
-                                if (itemStack.getItem() == W_Item.getItemByName("water_bucket") || itemStack.getItem() == W_Item.getItemByName("lava_bucket")) {
-                                    if (itemStack.stackSize == 1) {
-                                        player.inventory.setInventorySlotContents(i, new ItemStack(W_Item.getItemByName("bucket"), 1));
-                                        --num;
-                                    }
-                                }
-                                else if (itemStack.stackSize > num) {
-                                    final ItemStack itemStack2 = itemStack;
-                                    itemStack2.stackSize -= num;
-                                    num = 0;
-                                }
-                                else {
-                                    num -= itemStack.stackSize;
-                                    itemStack.stackSize = 0;
-                                    player.inventory.mainInventory[i] = null;
-                                }
-                            }
-                            if (num <= 0) {
-                                break;
-                            }
+        if (player == null || weaponID < 0 || weaponID >= this.getWeaponNum()) {
+            return;
+        }
+        final MCH_WeaponSet ws2 = this.getWeapon(weaponID);
+        if (ws2 == null || ws2.getInfo() == null || !this.canPlayerSupplyAmmo(player, weaponID)) {
+            return;
+        }
+        MCH_Achievement.addStat(player, MCH_Achievement.supplyAmmo, 1);
+        for (final MCH_WeaponInfo.RoundItem ri : ws2.getInfo().roundItems) {
+            int num = ri.num;
+            for (int i = 0; i < player.inventory.mainInventory.length; ++i) {
+                final ItemStack itemStack = player.inventory.mainInventory[i];
+                if (itemStack != null && ri.itemStack != null && itemStack.isItemEqual(ri.itemStack)) {
+                    if (itemStack.getItem() == W_Item.getItemByName("water_bucket") || itemStack.getItem() == W_Item.getItemByName("lava_bucket")) {
+                        if (itemStack.stackSize == 1) {
+                            player.inventory.setInventorySlotContents(i, new ItemStack(W_Item.getItemByName("bucket"), 1));
+                            --num;
                         }
                     }
-                    ws2.supplyRestAllAmmo();
+                    else if (itemStack.stackSize > num) {
+                        final ItemStack itemStack2 = itemStack;
+                        itemStack2.stackSize -= num;
+                        num = 0;
+                    }
+                    else {
+                        num -= itemStack.stackSize;
+                        itemStack.stackSize = 0;
+                        player.inventory.mainInventory[i] = null;
+                    }
+                }
+                if (num <= 0) {
+                    break;
                 }
             }
         }
+        ws2.supplyRestAllAmmo();
     }
     
     public void supplyAmmoToOtherAircraft() {
@@ -2983,12 +3061,25 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (entity == null) {
             return -1;
         }
-        if (W_Entity.isEqual(this.getRiddenByEntity(), entity)) {
+        // A UAV operator rides the station, not the aircraft entity.  Recognize
+        // that relationship here as pilot seat 0 so weapon and camera code does
+        // not reject an otherwise valid remote control flow.
+        if (this.isUAV() && entity.ridingEntity instanceof MCH_EntityUavStation) {
+            final MCH_EntityUavStation station = (MCH_EntityUavStation)entity.ridingEntity;
+            final Entity controlled = station.getControlAircract();
+            if (!station.isDead && station.riddenByEntity == entity && controlled != null
+                    && (controlled == this || W_Entity.isEqual(controlled, this))) {
+                return 0;
+            }
+        }
+        final Entity pilot = this.getRiddenByEntity();
+        if (pilot != null && (pilot == entity || W_Entity.isEqual(pilot, entity))) {
             return 0;
         }
         for (int i = 0; i < this.getSeats().length; ++i) {
             final MCH_EntitySeat seat = this.getSeats()[i];
-            if (seat != null && W_Entity.isEqual(seat.riddenByEntity, entity)) {
+            if (seat != null && seat.riddenByEntity != null
+                    && (seat.riddenByEntity == entity || W_Entity.isEqual(seat.riddenByEntity, entity))) {
                 return i + 1;
             }
         }
@@ -3007,10 +3098,12 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         if (id == 0) {
             return this.getRiddenByEntity();
         }
-        if (--id < 0 || id >= this.getSeats().length) {
+        final MCH_EntitySeat[] seats = this.getSeats();
+        if (--id < 0 || id >= seats.length) {
             return null;
         }
-        return (this.seats[id] != null) ? this.seats[id].riddenByEntity : null;
+        final MCH_EntitySeat seat = seats[id];
+        return (seat != null) ? seat.riddenByEntity : null;
     }
     
     public EntityPlayer getEntityByWeaponId(final int id) {
@@ -4552,9 +4645,36 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         return out;
     }
 
+    /** Returns whether the entity occupying its seat may select this weapon. */
+    public boolean canUseWeapon(final Entity entity, final int id) {
+        if (entity == null || entity.isDead || this.isDead || entity.worldObj != this.worldObj) {
+            return false;
+        }
+        final int sid = this.getSeatIdByEntity(entity);
+        if (!this.isValidSeatID(sid) || id < 0 || id >= this.getWeaponNum() || this.getAcInfo() == null) {
+            return false;
+        }
+        final MCH_AircraftInfo.Weapon weapon = this.getAcInfo().getWeaponById(id);
+        if (weapon == null) {
+            return false;
+        }
+        final int weaponSeat = this.getWeaponSeatID(this.getWeaponInfoById(id), weapon);
+        if (weaponSeat == sid) {
+            return true;
+        }
+        // A pilot may use a canUsePilot weapon assigned to an unoccupied
+        // crew seat.  A gunner may use only weapons assigned to its own seat.
+        if (sid != 0 || !weapon.canUsePilot || weaponSeat < 0 || weaponSeat > this.getSeatNum()) {
+            return false;
+        }
+        final Entity weaponUser = this.getEntityBySeatId(weaponSeat);
+        return !(weaponUser instanceof EntityPlayer) && !(weaponUser instanceof MCH_EntityGunner);
+    }
+
     public void switchWeapon(final Entity entity, int id) {
         final int sid = this.getSeatIdByEntity(entity);
-        if (!this.isValidSeatID(sid)) {
+        if (!this.isValidSeatID(sid) || this.currentWeaponID == null || sid >= this.currentWeaponID.length
+                || (!this.worldObj.isRemote && id >= 0 && !this.canUseWeapon(entity, id))) {
             return;
         }
         // createWeapon(0) leaves currentWeaponID empty until the type is set;
@@ -4661,7 +4781,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     protected MCH_WeaponSet getWeapon(final int id) {
-        if (id < 0 || this.weapons.length <= 0 || id >= this.weapons.length) {
+        if (id < 0 || this.weapons == null || this.weapons.length <= 0 || id >= this.weapons.length) {
             return this.dummyWeapon;
         }
         final MCH_WeaponSet ws = this.weapons[id];
@@ -4669,7 +4789,7 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public int getWeaponIDBySeatID(final int sid) {
-        if (sid < 0 || sid >= this.currentWeaponID.length) {
+        if (sid < 0 || this.currentWeaponID == null || sid >= this.currentWeaponID.length) {
             return -1;
         }
         return this.currentWeaponID[sid];
@@ -4707,6 +4827,19 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public boolean useCurrentWeapon(final MCH_WeaponParam prm) {
+        if (prm == null || this.getAcInfo() == null) {
+            return false;
+        }
+        if (!this.worldObj.isRemote) {
+            if (prm.entity != this || prm.user == null || prm.user.isDead || this.isDead
+                    || prm.user.worldObj != this.worldObj) {
+                return false;
+            }
+            final int weaponId = this.getCurrentWeaponID(prm.user);
+            if (weaponId < 0 || !this.canUseWeapon(prm.user, weaponId)) {
+                return false;
+            }
+        }
         prm.isInfinity = this.isInfinityAmmo(prm.user);
         if (prm.user != null) {
             final MCH_WeaponSet currentWs = this.getCurrentWeapon(prm.user);
@@ -4745,11 +4878,17 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public void switchCurrentWeaponMode(final Entity entity) {
+        if (!this.worldObj.isRemote) {
+            final int weaponId = this.getCurrentWeaponID(entity);
+            if (weaponId < 0 || !this.canUseWeapon(entity, weaponId)) {
+                return;
+            }
+        }
         this.getCurrentWeapon(entity).switchMode();
     }
     
     public int getWeaponNum() {
-        return this.weapons.length;
+        return this.weapons != null ? this.weapons.length : 0;
     }
     
     public int getCurrentWeaponID(final Entity entity) {
@@ -4757,7 +4896,40 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             return -1;
         }
         final int id = this.getSeatIdByEntity(entity);
-        return (id >= 0 && id < this.currentWeaponID.length) ? this.currentWeaponID[id] : -1;
+        return (id >= 0 && this.currentWeaponID != null && id < this.currentWeaponID.length) ? this.currentWeaponID[id] : -1;
+    }
+
+    /**
+     * Returns whether this aircraft currently has a server-side lock owned by
+     * {@code user} on {@code target}.  Lock packets are only a notification
+     * request; their entity id must not be accepted as proof of a lock.
+     */
+    public boolean hasActiveLock(final Entity user, final Entity target) {
+        if (user == null || target == null || user.worldObj != this.worldObj
+                || target.worldObj != this.worldObj || user.isDead || target.isDead
+                || this.getSeatIdByEntity(user) < 0) {
+            return false;
+        }
+        final int weaponId = this.getCurrentWeaponID(user);
+        if (weaponId < 0 || weaponId >= this.getWeaponNum()) {
+            return false;
+        }
+        final MCH_WeaponSet weaponSet = this.getWeapon(weaponId);
+        if (weaponSet == null) {
+            return false;
+        }
+        for (int i = 0; i < weaponSet.getWeaponNum(); ++i) {
+            final MCH_WeaponBase weapon = weaponSet.getWeapon(i);
+            if (!(weapon instanceof MCH_WeaponEntitySeeker)) {
+                continue;
+            }
+            final MCH_WeaponGuidanceSystem guidance = ((MCH_WeaponEntitySeeker)weapon).guidanceSystem;
+            if (guidance != null && guidance.getLockCount() > 0
+                    && guidance.isLockOwnedBy(user) && guidance.getTargetEntity() == target) {
+                return true;
+            }
+        }
+        return false;
     }
     
     public int getNextWeaponID(final Entity entity, final int step) {
@@ -4799,7 +4971,11 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public int getWeaponSeatID(final MCH_WeaponInfo wi, final MCH_AircraftInfo.Weapon w) {
-        if (wi != null && (wi.target & 0xC3) == 0x0 && wi.type.isEmpty() && (MCH_MOD.proxy.isSinglePlayer() || MCH_Config.TestMode.prmBool)) {
+        if (w == null) {
+            return -1;
+        }
+        if (wi != null && wi.type != null && (wi.target & 0xC3) == 0x0 && wi.type.isEmpty()
+                && (MCH_MOD.proxy.isSinglePlayer() || MCH_Config.TestMode.prmBool)) {
             return 1000;
         }
         return w.seatID;
@@ -4863,6 +5039,9 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
         if (this.getAcInfo().getWeaponNum() <= 0) {
             return;
+        }
+        if (!this.worldObj.isRemote) {
+            this.updateServerWeaponLocks();
         }
         final int prevUseWeaponStat = this.useWeaponStat;
         if (!this.worldObj.isRemote) {
@@ -4970,6 +5149,79 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
         }
     }
     
+    /**
+     * Advance the server-side guidance state for the weapon currently selected
+     * by each player.  Client-side guidance remains useful for prediction, but
+     * a packet containing an entity id must never be the only proof of a lock.
+     */
+    private void updateServerWeaponLocks() {
+        if (this.weapons == null) {
+            return;
+        }
+        // Identity maps are intentional: entity ids are only unique within a
+        // world, while these objects belong to this aircraft and this tick.
+        final Map<Entity, MCH_WeaponGuidanceSystem> activeUsers =
+                new IdentityHashMap<Entity, MCH_WeaponGuidanceSystem>();
+        for (final Object obj : this.worldObj.playerEntities) {
+            if (!(obj instanceof EntityPlayer)) {
+                continue;
+            }
+            final EntityPlayer entity = (EntityPlayer)obj;
+            if (entity.isDead || this.getSeatIdByEntity(entity) < 0) {
+                continue;
+            }
+            final int weaponId = this.getCurrentWeaponID(entity);
+            if (weaponId < 0 || weaponId >= this.getWeaponNum() || !this.canUseWeapon(entity, weaponId)) {
+                continue;
+            }
+            final MCH_WeaponSet weaponSet = this.getWeapon(weaponId);
+            if (weaponSet == null) {
+                continue;
+            }
+            final MCH_WeaponBase weapon = weaponSet.getCurrentWeapon();
+            if (weapon instanceof MCH_WeaponEntitySeeker) {
+                final MCH_WeaponGuidanceSystem guidance = ((MCH_WeaponEntitySeeker)weapon).guidanceSystem;
+                if (guidance != null) {
+                    activeUsers.put(entity, guidance);
+                }
+            }
+        }
+
+        // A seat change or weapon switch must release the old owner's state.
+        // Otherwise a new occupant could be locked out of a shared weapon
+        // forever, or could inherit its completed target.
+        for (final MCH_WeaponSet weaponSet : this.weapons) {
+            if (weaponSet == null) {
+                continue;
+            }
+            for (int i = 0; i < weaponSet.getWeaponNum(); ++i) {
+                final MCH_WeaponBase weapon = weaponSet.getWeapon(i);
+                if (!(weapon instanceof MCH_WeaponEntitySeeker)) {
+                    continue;
+                }
+                final MCH_WeaponGuidanceSystem guidance = ((MCH_WeaponEntitySeeker)weapon).guidanceSystem;
+                if (guidance == null) {
+                    continue;
+                }
+                final Entity owner = guidance.getLockOwner();
+                if (owner != null && activeUsers.get(owner) != guidance) {
+                    guidance.releaseLock(owner);
+                }
+            }
+        }
+
+        // If several seats reference the same weapon, only its current owner
+        // advances it.  The first active user claims a released state; all
+        // other users fail the ownership check and cannot fire its lock.
+        for (final Map.Entry<Entity, MCH_WeaponGuidanceSystem> entry : activeUsers.entrySet()) {
+            final Entity user = entry.getKey();
+            final MCH_WeaponGuidanceSystem guidance = entry.getValue();
+            if (guidance.getLockOwner() == null || guidance.isLockOwnedBy(user)) {
+                guidance.lock(user);
+            }
+        }
+    }
+
     public void updateWeaponsRotation() {
         if (this.getAcInfo() == null) {
             return;

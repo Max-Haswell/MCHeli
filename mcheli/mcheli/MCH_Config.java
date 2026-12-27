@@ -19,6 +19,7 @@ import java.io.*;
 
 public class MCH_Config
 {
+    public static final double DEFAULT_STINGER_LOCK_RANGE = 320.0;
     public static String mcPath;
     public static String configFilePath;
     public static boolean DebugLog;
@@ -167,6 +168,8 @@ public class MCH_Config
     public static MCH_ConfigPrm ItemID_Container;
     public static MCH_ConfigPrm ItemID_Stinger;
     public static MCH_ConfigPrm ItemID_StingerMissile;
+    public static MCH_ConfigPrm ItemID_Javelin;
+    public static MCH_ConfigPrm ItemID_JavelinMissile;
     public static MCH_ConfigPrm[] ItemID_UavStation;
     public static MCH_ConfigPrm ItemID_InvisibleItem;
     public static MCH_ConfigPrm ItemID_DraftingTable;
@@ -303,7 +306,7 @@ public class MCH_Config
         MCH_Config.EntityMarkerSize = new MCH_ConfigPrm("EntityMarkerSize", 10.0);
         MCH_Config.BlockMarkerSize = new MCH_ConfigPrm("BlockMarkerSize", 10.0);
         MCH_Config.ReplaceRenderViewEntity = new MCH_ConfigPrm("ReplaceRenderViewEntity", true);
-        MCH_Config.StingerLockRange = new MCH_ConfigPrm("StingerLockRange", 320.0);
+        MCH_Config.StingerLockRange = new MCH_ConfigPrm("StingerLockRange", DEFAULT_STINGER_LOCK_RANGE);
         MCH_Config.StingerLockRange.validVer = "1.0.0";
         MCH_Config.DefaultExplosionParticle = new MCH_ConfigPrm("DefaultExplosionParticle", false);
         MCH_Config.RangeFinderSpotDist = new MCH_ConfigPrm("RangeFinderSpotDist", 400);
@@ -352,6 +355,8 @@ public class MCH_Config
         MCH_Config.ItemID_RangeFinder = new MCH_ConfigPrm("ItemID_RangeFinder", 28789);
         MCH_Config.ItemID_Stinger = new MCH_ConfigPrm("ItemID_Stinger", 28900);
         MCH_Config.ItemID_StingerMissile = new MCH_ConfigPrm("ItemID_StingerMissile", 28901);
+        MCH_Config.ItemID_Javelin = new MCH_ConfigPrm("ItemID_Javelin", 28902);
+        MCH_Config.ItemID_JavelinMissile = new MCH_ConfigPrm("ItemID_JavelinMissile", 28903);
         MCH_Config.BlockID_DraftingTableOFF = new MCH_ConfigPrm("BlockID_DraftingTable", 3450);
         MCH_Config.BlockID_DraftingTableON = new MCH_ConfigPrm("BlockID_DraftingTableON", 3451);
         MCH_Config.General = new MCH_ConfigPrm[] { MCH_Config.TestMode, MCH_Config.EnableCommand, null, MCH_Config.PlaceableOnSpongeOnly, MCH_Config.ItemDamage, MCH_Config.ItemFuel, MCH_Config.AutoRepairHP, MCH_Config.Explosion_DestroyBlock, MCH_Config.Explosion_FlamingBlock, MCH_Config.BulletBreakableBlock, MCH_Config.Collision_DestroyBlock, MCH_Config.Collision_Car_BreakableBlock, MCH_Config.Collision_Car_NoBreakableBlock, MCH_Config.Collision_Car_BreakableMaterial, MCH_Config.Collision_Tank_BreakableBlock, MCH_Config.Collision_Tank_NoBreakableBlock, MCH_Config.Collision_Tank_BreakableMaterial, MCH_Config.Collision_EntityDamage, MCH_Config.Collision_EntityTankDamage, MCH_Config.InfinityAmmo, MCH_Config.InfinityFuel, MCH_Config.DismountAll, MCH_Config.MountMinecartHeli, MCH_Config.MountMinecartPlane, MCH_Config.MountMinecartVehicle, MCH_Config.MountMinecartTank, MCH_Config.PreventingBroken, MCH_Config.DropItemInCreativeMode, MCH_Config.BreakableOnlyPickaxe, MCH_Config.AllHeliSpeed, MCH_Config.AllPlaneSpeed, MCH_Config.AllTankSpeed, MCH_Config.HurtResistantTime, MCH_Config.StingerLockRange, MCH_Config.RangeFinderSpotDist, MCH_Config.RangeFinderSpotTime, MCH_Config.RangeFinderConsume, MCH_Config.EnablePutRackInFlying, MCH_Config.EnableDebugBoundingBox, MCH_Config.DespawnCount, MCH_Config.HitBoxDelayTick, MCH_Config.EnableRotationLimit, MCH_Config.PitchLimitMax, MCH_Config.PitchLimitMin, MCH_Config.RollLimit, MCH_Config.RangeOfGunner_VsMonster_Horizontal, MCH_Config.RangeOfGunner_VsMonster_Vertical, MCH_Config.RangeOfGunner_VsPlayer_Horizontal, MCH_Config.RangeOfGunner_VsPlayer_Vertical, MCH_Config.FixVehicleAtPlacedPoint, MCH_Config.KillPassengersWhenDestroyed, null, MCH_Config.InvertMouse, MCH_Config.MouseSensitivity, MCH_Config.MouseControlStickModeHeli, MCH_Config.MouseControlStickModePlane, MCH_Config.MouseControlFlightSimMode, MCH_Config.AutoThrottleDownHeli, MCH_Config.AutoThrottleDownPlane, MCH_Config.AutoThrottleDownTank, MCH_Config.SwitchWeaponWithMouseWheel, MCH_Config.LWeaponAutoFire, MCH_Config.DisableItemRender, MCH_Config.HideKeybind, MCH_Config.RenderDistanceWeight, MCH_Config.MobRenderDistanceWeight, MCH_Config.CreativeTabIcon, MCH_Config.CreativeTabIconHeli, MCH_Config.CreativeTabIconPlane, MCH_Config.CreativeTabIconTank, MCH_Config.CreativeTabIconVehicle, MCH_Config.DisableShader, MCH_Config.DefaultExplosionParticle, MCH_Config.AliveTimeOfCartridge, MCH_Config.HitMarkColor, MCH_Config.SmoothShading, MCH_Config.EnableModEntityRender, MCH_Config.DisableRenderLivingSpecials, MCH_Config.DisplayHUDThirdPerson, MCH_Config.DisableCameraDistChange, MCH_Config.EnableReplaceTextureManager, MCH_Config.DisplayEntityMarker, MCH_Config.EntityMarkerSize, MCH_Config.BlockMarkerSize, MCH_Config.ReplaceRenderViewEntity, null, MCH_Config.ItemRecipe_Fuel, MCH_Config.ItemRecipe_GLTD, MCH_Config.ItemRecipe_Chain, MCH_Config.ItemRecipe_Parachute, MCH_Config.ItemRecipe_Container, MCH_Config.ItemRecipe_UavStation[0], MCH_Config.ItemRecipe_UavStation[1], MCH_Config.ItemRecipe_DraftingTable, MCH_Config.ItemRecipe_Wrench, MCH_Config.ItemRecipe_RangeFinder, MCH_Config.ItemRecipe_Stinger, MCH_Config.ItemRecipe_StingerMissile, MCH_Config.ItemRecipe_Javelin, MCH_Config.ItemRecipe_JavelinMissile, MCH_Config.ItemRecipe_GunnerVsMonster, MCH_Config.ItemRecipe_GunnerVsPlayer };
@@ -702,6 +707,8 @@ public class MCH_Config
             MCH_Config.ItemID_RangeFinder,
             MCH_Config.ItemID_Stinger,
             MCH_Config.ItemID_StingerMissile,
+            MCH_Config.ItemID_Javelin,
+            MCH_Config.ItemID_JavelinMissile,
             MCH_Config.ItemID_InvisibleItem,
             MCH_Config.BlockID_DraftingTableOFF,
             MCH_Config.BlockID_DraftingTableON
@@ -877,6 +884,8 @@ public class MCH_Config
         MCH_Config.putDesc("ItemID_RangeFinder", "ID дальномера (28789)");
         MCH_Config.putDesc("ItemID_Stinger", "ID пусковой установки Stinger (28900)");
         MCH_Config.putDesc("ItemID_StingerMissile", "ID ракеты Stinger (28901)");
+        MCH_Config.putDesc("ItemID_Javelin", "ID пусковой установки Javelin (28902)");
+        MCH_Config.putDesc("ItemID_JavelinMissile", "ID ракеты Javelin (28903)");
         MCH_Config.putDesc("ItemID_Internal", "служебный невидимый предмет (28794); не меняйте без необходимости");
         MCH_Config.putDesc("BlockID_DraftingTable", "блочный ID чертёжного стола (3450)");
         MCH_Config.putDesc("BlockID_DraftingTableON", "блочный ID чертёжного стола в работе (3451)");

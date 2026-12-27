@@ -15,8 +15,10 @@ public class MCH_PacketNotifyMarkPoint extends MCH_Packet
     public int px;
     public int py;
     public int pz;
+    public boolean valid;
     
     public MCH_PacketNotifyMarkPoint() {
+        this.valid = false;
         final int n = 0;
         this.pz = n;
         this.px = n;
@@ -28,13 +30,17 @@ public class MCH_PacketNotifyMarkPoint extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.px = data.readInt();
             this.py = data.readInt();
             this.pz = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.px = 0;
+            this.py = 0;
+            this.pz = 0;
         }
     }
     

@@ -11,23 +11,80 @@ import mcheli.wrapper.*;
 import mcheli.*;
 import net.minecraft.server.*;
 import mcheli.weapon.*;
+import mcheli.uav.*;
+import mcheli.command.*;
 import net.minecraft.world.*;
 import java.util.*;
 
 public class MCH_AircraftPacketHandler
 {
+    private static boolean isSameEntity(final Entity first, final Entity second) {
+        // W_Entity.isEqual(null, null) is true (-1 == -1); authorization must
+        // never turn two missing entities into a successful match.
+        return first != null && second != null && (first == second || W_Entity.isEqual(first, second));
+    }
+
+    /** Returns true only for the player currently riding the controlling UAV station. */
+    public static boolean isUavOperator(final EntityPlayer player, final MCH_EntityAircraft ac) {
+        if (player == null || ac == null || ac.isDead
+                || !(player.ridingEntity instanceof MCH_EntityUavStation)) {
+            return false;
+        }
+        final MCH_EntityUavStation station = (MCH_EntityUavStation)player.ridingEntity;
+        return !station.isDead && station.riddenByEntity == player
+                && isSameEntity(station.getControlAircract(), ac)
+                && ac.checkTeam(player);
+    }
+
+    /** Pilot or the operator of this aircraft's UAV station, not an arbitrary crew member. */
+    public static boolean canControlAircraft(final EntityPlayer player, final MCH_EntityAircraft ac) {
+        if (player == null || ac == null || ac.isDead) {
+            return false;
+        }
+        if (isUavOperator(player, ac)) {
+            return true;
+        }
+        // The pilot seat is the aircraft entity itself.  A player riding an
+        // MCH_EntitySeat is a crew member and must not inherit pilot-only
+        // controls (throttle, unmount, GUI and administrative actions).
+        return isSameEntity(ac.getRiddenByEntity(), player)
+                && isSameEntity(player.ridingEntity, ac);
+    }
+
+    /** Unmounts the authenticated pilot, including a remote UAV operator. */
+    public static void unmountPilot(final EntityPlayer player, final MCH_EntityAircraft ac) {
+        if (!canControlAircraft(player, ac)) {
+            return;
+        }
+        if (isUavOperator(player, ac) && player.ridingEntity instanceof MCH_EntityUavStation) {
+            // The operator rides the station, not the aircraft.  Dismounting
+            // the aircraft would leave the station operator in control (and
+            // could disturb a different physical pilot).
+            ((MCH_EntityUavStation)player.ridingEntity).unmountEntity(true);
+        }
+        else {
+            ac.unmountEntity();
+        }
+    }
+
     public static void onPacketIndRotation(final EntityPlayer player, final ByteArrayDataInput data) {
         if (player == null || player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketIndRotation req = new MCH_PacketIndRotation();
         req.readData(data);
-        if (req.entityID_Ac <= 0) {
+        if (!req.valid || req.entityID_Ac <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(req.entityID_Ac);
         if (e instanceof MCH_EntityAircraft) {
             final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
+            if (!canControlAircraft(player, ac)
+                    || Float.isNaN(req.yaw) || Float.isInfinite(req.yaw)
+                    || Float.isNaN(req.pitch) || Float.isInfinite(req.pitch)
+                    || Float.isNaN(req.roll) || Float.isInfinite(req.roll)) {
+                return;
+            }
             ac.setRotRoll(req.roll);
             if (req.rollRev) {
                 MCH_Lib.DbgLog(ac.worldObj, "onPacketIndRotation Error:req.rollRev y=%.2f, p=%.2f, r=%.2f", req.yaw, req.pitch, req.roll);
@@ -54,6 +111,9 @@ public class MCH_AircraftPacketHandler
         }
         final MCH_PacketNotifyOnMountEntity req = new MCH_PacketNotifyOnMountEntity();
         req.readData(data);
+        if (!req.valid) {
+            return;
+        }
         MCH_Lib.DbgLog(player.worldObj, "onPacketOnMountEntity.rcv:%d, %d, %d, %d", W_Entity.getEntityId((Entity)player), req.entityID_Ac, req.entityID_rider, req.seatID);
         if (req.entityID_Ac <= 0) {
             return;
@@ -78,7 +138,7 @@ public class MCH_AircraftPacketHandler
         }
         final MCH_PacketNotifyAmmoNum status = new MCH_PacketNotifyAmmoNum();
         status.readData(data);
-        if (status.entityID_Ac <= 0) {
+        if (!status.valid || status.entityID_Ac <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(status.entityID_Ac);
@@ -112,12 +172,12 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketStatusRequest(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketStatusRequest req = new MCH_PacketStatusRequest();
         req.readData(data);
-        if (req.entityID_AC <= 0) {
+        if (!req.valid || req.entityID_AC <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(req.entityID_AC);
@@ -127,52 +187,66 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketIndNotifyAmmoNum(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketIndNotifyAmmoNum req = new MCH_PacketIndNotifyAmmoNum();
         req.readData(data);
-        if (req.entityID_Ac <= 0) {
+        if (!req.valid || req.entityID_Ac <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(req.entityID_Ac);
         if (e instanceof MCH_EntityAircraft) {
+            final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
             if (req.weaponID >= 0) {
-                MCH_PacketNotifyAmmoNum.sendAmmoNum((MCH_EntityAircraft)e, player, req.weaponID);
+                if (req.weaponID < ac.getWeaponNum()) {
+                    MCH_PacketNotifyAmmoNum.sendAmmoNum(ac, player, req.weaponID);
+                }
             }
-            else {
-                MCH_PacketNotifyAmmoNum.sendAllAmmoNum((MCH_EntityAircraft)e, player);
+            else if (req.weaponID == -1) {
+                MCH_PacketNotifyAmmoNum.sendAllAmmoNum(ac, player);
             }
         }
     }
     
     public static void onPacketIndReload(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketIndReload ind = new MCH_PacketIndReload();
         ind.readData(data);
-        if (ind.entityID_Ac <= 0) {
+        if (!ind.valid || ind.entityID_Ac <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(ind.entityID_Ac);
         if (e instanceof MCH_EntityAircraft) {
             final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
+            // Reloading is a GUI action and consumes the requesting player's
+            // inventory, not the physical pilot's inventory (which may be a
+            // different player for a UAV).
+            if (!canControlAircraft(player, ac)
+                    || !(player.openContainer instanceof MCH_AircraftGuiContainer)) {
+                return;
+            }
+            final MCH_AircraftGuiContainer container = (MCH_AircraftGuiContainer)player.openContainer;
+            if (container.player != player || container.aircraft != ac || !container.canInteractWith(player)) {
+                return;
+            }
             MCH_Lib.DbgLog(e.worldObj, "onPacketIndReload :%s", (ac.getAcInfo() != null) ? ac.getAcInfo().displayName : "null");
             if (ind.weaponID >= 0 && ind.weaponID < ac.getWeaponNum()) {
-                ac.supplyAmmo(ind.weaponID);
+                ac.supplyAmmo(ind.weaponID, player);
             }
         }
     }
     
     public static void onPacketStatusResponse(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (!player.worldObj.isRemote) {
+        if (player == null || !player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketStatusResponse status = new MCH_PacketStatusResponse();
         status.readData(data);
         String msg = "onPacketStatusResponse:";
-        if (status.entityID_AC <= 0) {
+        if (!status.valid || status.entityID_AC <= 0) {
             return;
         }
         msg = msg + "EID=" + status.entityID_AC + ":";
@@ -194,12 +268,12 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketNotifyWeaponID(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (!player.worldObj.isRemote) {
+        if (player == null || !player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketNotifyWeaponID status = new MCH_PacketNotifyWeaponID();
         status.readData(data);
-        if (status.entityID_Ac <= 0) {
+        if (!status.valid || status.entityID_Ac <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(status.entityID_Ac);
@@ -221,11 +295,14 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketNotifyHitBullet(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (!player.worldObj.isRemote) {
+        if (player == null || !player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketNotifyHitBullet status = new MCH_PacketNotifyHitBullet();
         status.readData(data);
+        if (!status.valid) {
+            return;
+        }
         if (status.entityID_Ac <= 0) {
             MCH_MOD.proxy.hitBullet();
         }
@@ -238,12 +315,12 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketSeatListRequest(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketSeatListRequest req = new MCH_PacketSeatListRequest();
         req.readData(data);
-        if (req.entityID_AC <= 0) {
+        if (!req.valid || req.entityID_AC <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(req.entityID_AC);
@@ -253,36 +330,34 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketNotifyTVMissileEntity(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
-            final MCH_PacketNotifyTVMissileEntity packet = new MCH_PacketNotifyTVMissileEntity();
-            packet.readData(data);
-            if (packet.entityID_Ac <= 0) {
-                return;
-            }
-            if (packet.entityID_TVMissile <= 0) {
-                return;
-            }
-            Entity e = player.worldObj.getEntityByID(packet.entityID_Ac);
-            if (e == null || !(e instanceof MCH_EntityAircraft)) {
-                return;
-            }
-            final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
-            e = player.worldObj.getEntityByID(packet.entityID_TVMissile);
-            if (e == null || !(e instanceof MCH_EntityTvMissile)) {
-                return;
-            }
-            ((MCH_EntityTvMissile)e).shootingEntity = (Entity)player;
-            ac.setTVMissile((MCH_EntityTvMissile)e);
+        if (player == null || !player.worldObj.isRemote) {
+            return;
         }
+        final MCH_PacketNotifyTVMissileEntity packet = new MCH_PacketNotifyTVMissileEntity();
+        packet.readData(data);
+        if (!packet.valid || packet.entityID_Ac <= 0 || packet.entityID_TVMissile <= 0) {
+            return;
+        }
+        Entity e = player.worldObj.getEntityByID(packet.entityID_Ac);
+        if (!(e instanceof MCH_EntityAircraft)) {
+            return;
+        }
+        final MCH_EntityAircraft ac = (MCH_EntityAircraft)e;
+        e = player.worldObj.getEntityByID(packet.entityID_TVMissile);
+        if (!(e instanceof MCH_EntityTvMissile)) {
+            return;
+        }
+        ((MCH_EntityTvMissile)e).shootingEntity = (Entity)player;
+        ac.setTVMissile((MCH_EntityTvMissile)e);
     }
     
     public static void onPacketSeatListResponse(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (!player.worldObj.isRemote) {
+        if (player == null || !player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketSeatListResponse seatList = new MCH_PacketSeatListResponse();
         seatList.readData(data);
-        if (seatList.entityID_AC <= 0) {
+        if (!seatList.valid || seatList.entityID_AC <= 0) {
             return;
         }
         final Entity e = player.worldObj.getEntityByID(seatList.entityID_AC);
@@ -304,7 +379,7 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacket_PlayerControl(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
             return;
         }
         MCH_EntityAircraft ac = null;
@@ -318,12 +393,30 @@ public class MCH_AircraftPacketHandler
         if (ac == null) {
             return;
         }
+        final boolean uavOperator = isUavOperator(player, ac);
+        // A remote UAV operator is not physically mounted in a seat.  Allow
+        // that flow explicitly, but do not let it perform physical seat
+        // switching or parachuting operations.
+        if (!ac.isMountedEntity((Entity)player) && !uavOperator) {
+            return;
+        }
         final MCH_PacketSeatPlayerControl pc = new MCH_PacketSeatPlayerControl();
         pc.readData(data);
+        if (!pc.valid) {
+            return;
+        }
         if (pc.isUnmount) {
-            ac.unmountEntityFromSeat((Entity)player);
+            if (uavOperator) {
+                unmountPilot(player, ac);
+            }
+            else {
+                ac.unmountEntityFromSeat((Entity)player);
+            }
         }
         else if (pc.switchSeat > 0) {
+            if (uavOperator) {
+                return;
+            }
             if (pc.switchSeat == 3) {
                 player.mountEntity((Entity)null);
                 ac.interactFirst(player, ac.keepOnRideRotation = true);
@@ -336,18 +429,25 @@ public class MCH_AircraftPacketHandler
             }
         }
         else if (pc.parachuting) {
+            if (uavOperator || (!ac.canParachuting((Entity)player) && !ac.canRepelling((Entity)player))) {
+                return;
+            }
             ac.unmount((Entity)player);
         }
     }
     
     public static void onPacket_ClientSetting(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
             return;
         }
         final MCH_PacketNotifyClientSetting pc = new MCH_PacketNotifyClientSetting();
         pc.readData(data);
+        if (!pc.valid) {
+            return;
+        }
         final MCH_EntityAircraft ac = MCH_EntityAircraft.getAircraft_RiddenOrControl((Entity)player);
-        if (ac != null) {
+        if (ac != null && (ac.isMountedEntity((Entity)player)
+                || isUavOperator(player, ac))) {
             final int sid = ac.getSeatIdByEntity((Entity)player);
             if (sid == 0) {
                 ac.cs_dismountAll = pc.dismountAll;
@@ -360,11 +460,21 @@ public class MCH_AircraftPacketHandler
     }
     
     public static void onPacketNotifyInfoReloaded(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote) {
+            return;
+        }
+        // Reloading definitions changes aircraft and weapons in every loaded
+        // world.  It is an administrative operation, not a client notification.
+        if (!MCH_Config.EnableCommand.prmBool
+                || !MCH_Command.checkCommandPermission(player, MCH_Command.CMD_RECONFIG)
+                || MinecraftServer.getServer() == null) {
             return;
         }
         final MCH_PacketNotifyInfoReloaded pc = new MCH_PacketNotifyInfoReloaded();
         pc.readData(data);
+        if (!pc.valid) {
+            return;
+        }
         switch (pc.type) {
             case 0: {
                 MCH_EntityAircraft ac = MCH_EntityAircraft.getAircraft_RiddenOrControl((Entity)player);

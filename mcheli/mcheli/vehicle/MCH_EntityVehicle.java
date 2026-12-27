@@ -148,7 +148,7 @@ public class MCH_EntityVehicle extends MCH_EntityAircraft
             // Every caller passes a user, but the rest of this method reads
             // prm.user.rotationPitch unconditionally, so a null user would
             // throw instead of just failing to fire.
-            return (prm != null) && super.useCurrentWeapon(prm);
+            return false;
         }
         final MCH_WeaponSet currentWs = this.getCurrentWeapon(prm.user);
         if (currentWs != null && currentWs.getInfo() != null && this.getAcInfo() != null) {

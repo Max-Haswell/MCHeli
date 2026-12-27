@@ -17,8 +17,10 @@ public class MCH_PacketNotifyWeaponID extends MCH_Packet
     public int weaponID;
     public short ammo;
     public short restAmmo;
+    public boolean valid;
     
     public MCH_PacketNotifyWeaponID() {
+        this.valid = false;
         this.entityID_Ac = -1;
         this.seatID = -1;
         this.weaponID = -1;
@@ -33,15 +35,19 @@ public class MCH_PacketNotifyWeaponID extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
             this.seatID = data.readByte();
             this.weaponID = data.readByte();
             this.ammo = data.readShort();
             this.restAmmo = data.readShort();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_Ac = -1;
+            this.seatID = -1;
+            this.weaponID = -1;
         }
     }
     

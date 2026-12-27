@@ -24,7 +24,9 @@ public class MCH_ItemAircraftDispenseBehavior extends BehaviorDefaultDispenseIte
                 if (!ac.isUAV()) {
                     if (!bs.getWorld().isRemote) {
                         ac.getAcDataFromItem(itemStack);
-                        bs.getWorld().spawnEntityInWorld((Entity)ac);
+                        if (!bs.getWorld().spawnEntityInWorld((Entity)ac)) {
+                            return itemStack;
+                        }
                     }
                     itemStack.splitStack(1);
                     MCH_Lib.DbgLog(bs.getWorld(), "dispenseStack:x=%.1f,y=%.1f,z=%.1f;dir=%s:item=" + itemStack.getDisplayName(), x, y, z, enumfacing.toString());

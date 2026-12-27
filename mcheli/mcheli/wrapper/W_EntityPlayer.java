@@ -10,6 +10,7 @@ import net.minecraft.entity.player.*;
 import net.minecraft.util.*;
 import net.minecraft.item.*;
 import net.minecraft.entity.item.*;
+import cpw.mods.fml.common.*;
 
 public abstract class W_EntityPlayer extends EntityPlayer
 {
@@ -46,5 +47,37 @@ public abstract class W_EntityPlayer extends EntityPlayer
     
     public static boolean isPlayer(final Entity entity) {
         return entity instanceof EntityPlayer;
+    }
+
+    private static final String[] ITEM_IN_USE_FIELDS = { "itemInUse", "field_71074_e" };
+    private static final String[] ITEM_IN_USE_COUNT_FIELDS = { "itemInUseCount", "field_71072_f" };
+
+    /**
+     * Returns the elapsed item-use time on either physical side.
+     *
+     * EntityPlayer's item-use accessors are client-only in 1.7.10, while its
+     * backing fields are private.  Reading those fields through FML's
+     * reflection helper keeps this method usable by dedicated-server packet
+     * handlers without calling a stripped client method.  Both the MCP and
+     * SRG names are supplied because development and production use different
+     * names.  Any lookup or type failure fails closed to zero.
+     */
+    public static int getItemUseDuration(final EntityPlayer player, final ItemStack stack) {
+        if (player == null || stack == null || player.worldObj == null) {
+            return 0;
+        }
+        try {
+            final ItemStack inUse = (ItemStack)ObfuscationReflectionHelper.getPrivateValue(
+                    (Class)EntityPlayer.class, (Object)player, ITEM_IN_USE_FIELDS);
+            final Integer count = (Integer)ObfuscationReflectionHelper.getPrivateValue(
+                    (Class)EntityPlayer.class, (Object)player, ITEM_IN_USE_COUNT_FIELDS);
+            if (inUse != stack || count == null || count.intValue() <= 0) {
+                return 0;
+            }
+            return Math.max(0, stack.getMaxItemUseDuration() - count.intValue());
+        }
+        catch (Exception ex) {
+            return 0;
+        }
     }
 }

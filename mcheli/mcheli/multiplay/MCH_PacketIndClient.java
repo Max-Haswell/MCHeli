@@ -14,9 +14,11 @@ public class MCH_PacketIndClient extends MCH_Packet
 {
     public int CmdID;
     public String CmdStr;
+    public boolean valid;
     
     public MCH_PacketIndClient() {
         this.CmdID = -1;
+        this.valid = false;
     }
     
     public int getMessageID() {
@@ -24,12 +26,15 @@ public class MCH_PacketIndClient extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.CmdID = data.readInt();
-            this.CmdStr = data.readUTF();
+            this.CmdStr = readString(data, 4096);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.CmdID = -1;
+            this.CmdStr = null;
         }
     }
     

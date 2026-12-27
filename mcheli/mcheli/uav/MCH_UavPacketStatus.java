@@ -14,8 +14,10 @@ public class MCH_UavPacketStatus extends MCH_Packet
     public byte posUavY;
     public byte posUavZ;
     public boolean continueControl;
+    public boolean valid;
     
     public MCH_UavPacketStatus() {
+        this.valid = false;
         this.posUavX = 0;
         this.posUavY = 0;
         this.posUavZ = 0;
@@ -27,14 +29,16 @@ public class MCH_UavPacketStatus extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.posUavX = data.readByte();
             this.posUavY = data.readByte();
             this.posUavZ = data.readByte();
             this.continueControl = (data.readByte() != 0);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.continueControl = false;
         }
     }
     

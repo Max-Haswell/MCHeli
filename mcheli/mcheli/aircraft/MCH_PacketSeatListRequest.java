@@ -13,9 +13,11 @@ import mcheli.wrapper.*;
 public class MCH_PacketSeatListRequest extends MCH_Packet
 {
     public int entityID_AC;
+    public boolean valid;
     
     public MCH_PacketSeatListRequest() {
         this.entityID_AC = -1;
+        this.valid = false;
     }
     
     @Override
@@ -25,11 +27,13 @@ public class MCH_PacketSeatListRequest extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_AC = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_AC = -1;
         }
     }
     

@@ -60,6 +60,9 @@ public abstract class MCH_ItemAircraft extends W_Item
     public abstract MCH_EntityAircraft createAircraft(final World p0, final double p1, final double p2, final double p3, final ItemStack p4);
     
     public MCH_EntityAircraft onTileClick(final ItemStack itemStack, final World world, final float rotationYaw, final int x, final int y, final int z) {
+        if (itemStack == null || world == null) {
+            return null;
+        }
         final MCH_EntityAircraft ac = this.createAircraft(world, x + 0.5f, y + 1.0f, z + 0.5f, itemStack);
         if (ac == null) {
             return null;
@@ -145,9 +148,12 @@ public abstract class MCH_ItemAircraft extends W_Item
     }
     
     public MCH_EntityAircraft spawnAircraft(final ItemStack itemStack, final World world, final EntityPlayer player, final int x, final int y, final int z) {
+        if (itemStack == null || world == null || player == null || player.isDead) {
+            return null;
+        }
         MCH_EntityAircraft ac = this.onTileClick(itemStack, world, player.rotationYaw, x, y, z);
         if (ac != null) {
-            if (ac.getAcInfo() != null && ac.getAcInfo().creativeOnly && !player.capabilities.isCreativeMode) {
+            if (ac.getAcInfo() == null || (ac.getAcInfo().creativeOnly && !player.capabilities.isCreativeMode)) {
                 return null;
             }
             if (ac.isUAV()) {
@@ -163,8 +169,10 @@ public abstract class MCH_ItemAircraft extends W_Item
             }
             else {
                 if (!world.isRemote) {
-                    ac.getAcDataFromItem(itemStack);
-                    world.spawnEntityInWorld((Entity)ac);
+                    ac.getAcDataFromItem(itemStack, player);
+                    if (!world.spawnEntityInWorld((Entity)ac)) {
+                        return null;
+                    }
                     MCH_Achievement.addStat((Entity)player, MCH_Achievement.welcome, 1);
                 }
                 if (!player.capabilities.isCreativeMode) {

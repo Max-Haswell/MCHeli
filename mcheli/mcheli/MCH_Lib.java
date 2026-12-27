@@ -169,25 +169,133 @@ public class MCH_Lib
     }
     
     public static boolean canPlayerCreateItem(final IRecipe recipe, final InventoryPlayer inventory) {
-        if (recipe != null) {
-            final Map<Item, Integer> map = getItemMapFromRecipe(recipe);
-            for (int i = 0; i < inventory.getSizeInventory(); ++i) {
-                final ItemStack is = inventory.getStackInSlot(i);
-                if (is != null) {
-                    final Item item = is.getItem();
-                    if (map.containsKey(item)) {
-                        map.put(item, map.get(item) - is.stackSize);
-                    }
-                }
-            }
-            for (final int j : map.values()) {
-                if (j > 0) {
-                    return false;
-                }
-            }
-            return true;
+        if (recipe == null || inventory == null) {
+            return false;
         }
-        return false;
+        final List<ItemStack> ingredients = getRecipeIngredients(recipe);
+        if (ingredients == null || ingredients.isEmpty()) {
+            return false;
+        }
+        final int size = inventory.getSizeInventory();
+        final int[] remaining = new int[size];
+        for (int i = 0; i < size; ++i) {
+            final ItemStack stack = inventory.getStackInSlot(i);
+            remaining[i] = (stack == null) ? 0 : Math.max(0, stack.stackSize);
+        }
+        // Simulate consumption without changing the inventory.  Keeping the
+        // required ItemStacks (rather than only Item keys) preserves metadata
+        // and stack sizes when several ingredients have the same item.
+        for (final ItemStack required : ingredients) {
+            int needed = required.stackSize;
+            for (int i = 0; i < size && needed > 0; ++i) {
+                final ItemStack available = inventory.getStackInSlot(i);
+                if (remaining[i] > 0 && isIngredientMatch(required, available)) {
+                    final int take = Math.min(needed, remaining[i]);
+                    remaining[i] -= take;
+                    needed -= take;
+                }
+            }
+            if (needed > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Returns the exact ingredients of a vanilla shaped/shapeless recipe.
+     * Null means that the recipe type or an ingredient is not understood and
+     * therefore must not be consumed by the drafting table.
+     */
+    public static List<ItemStack> getRecipeIngredients(final IRecipe recipe) {
+        final List<ItemStack> result = new ArrayList<ItemStack>();
+        if (recipe instanceof ShapedRecipes) {
+            final ItemStack[] items = ((ShapedRecipes)recipe).recipeItems;
+            if (items == null) {
+                return null;
+            }
+            for (final ItemStack item : items) {
+                if (item == null) {
+                    continue;
+                }
+                if (!isValidIngredient(item)) {
+                    return null;
+                }
+                result.add(item);
+            }
+            return result;
+        }
+        if (recipe instanceof ShapelessRecipes) {
+            final List items = ((ShapelessRecipes)recipe).recipeItems;
+            if (items == null) {
+                return null;
+            }
+            for (final Object object : items) {
+                final ItemStack item = asIngredient(object);
+                if (!isValidIngredient(item)) {
+                    return null;
+                }
+                result.add(item);
+            }
+            return result;
+        }
+        return null;
+    }
+
+    private static ItemStack asIngredient(final Object object) {
+        if (object instanceof ItemStack) {
+            return (ItemStack)object;
+        }
+        if (object instanceof Item) {
+            return new ItemStack((Item)object);
+        }
+        if (object instanceof Block) {
+            return new ItemStack((Block)object);
+        }
+        return null;
+    }
+
+    private static boolean isValidIngredient(final ItemStack item) {
+        return item != null && item.getItem() != null && item.stackSize > 0;
+    }
+
+    /** Metadata 32767 is the vanilla wildcard used by recipe ingredients. */
+    public static boolean isIngredientMatch(final ItemStack required, final ItemStack available) {
+        return required != null && available != null && required.getItem() != null
+                && required.getItem() == available.getItem()
+                && (required.getMetadata() == Short.MAX_VALUE || required.getMetadata() == available.getMetadata());
+    }
+
+    /** Consumes one exact ingredient stack, or returns false without changing
+     * the inventory if there are not enough matching items.
+     */
+    public static boolean consumeIngredient(final InventoryPlayer inventory, final ItemStack required) {
+        if (inventory == null || !isValidIngredient(required)) {
+            return false;
+        }
+        final int size = inventory.getSizeInventory();
+        int needed = required.stackSize;
+        for (int i = 0; i < size && needed > 0; ++i) {
+            final ItemStack available = inventory.getStackInSlot(i);
+            if (available != null && isIngredientMatch(required, available)) {
+                needed -= Math.min(needed, available.stackSize);
+            }
+        }
+        if (needed > 0) {
+            return false;
+        }
+        needed = required.stackSize;
+        for (int i = 0; i < size && needed > 0; ++i) {
+            final ItemStack available = inventory.getStackInSlot(i);
+            if (available != null && isIngredientMatch(required, available)) {
+                final int take = Math.min(needed, available.stackSize);
+                available.stackSize -= take;
+                needed -= take;
+                if (available.stackSize <= 0) {
+                    inventory.setInventorySlotContents(i, (ItemStack)null);
+                }
+            }
+        }
+        return needed == 0;
     }
     
     public static void applyEntityHurtResistantTimeConfig(final Entity entity) {
@@ -484,34 +592,51 @@ public class MCH_Lib
         }
     }
     
+    /** A stable packet key for an ingredient.  Metadata zero keeps the old
+     * item-name representation for compatibility; other metadata is explicit
+     * so recipes with different metadata cannot be confused. */
+    public static String getItemStackKey(final ItemStack stack) {
+        if (stack == null || stack.getItem() == null) {
+            return "";
+        }
+        final String name = W_Item.getNameForItem(stack.getItem());
+        if (name == null || name.length() == 0) {
+            return "";
+        }
+        return name + ((stack.getMetadata() == 0) ? "" : "#" + stack.getMetadata());
+    }
+
+    /** Returns exact ingredient counts, including metadata and wildcard
+     * metadata.  This is the server-side recipe identity used by the drafting
+     * table; it is deliberately not a client-provided consumption authority. */
+    public static Map<String, Integer> getRecipeMapFromRecipe(final IRecipe recipe) {
+        final Map<String, Integer> map = new HashMap<String, Integer>();
+        final List<ItemStack> ingredients = getRecipeIngredients(recipe);
+        if (ingredients == null) {
+            return map;
+        }
+        for (final ItemStack ingredient : ingredients) {
+            final String key = getItemStackKey(ingredient);
+            if (key.length() == 0) {
+                map.clear();
+                return map;
+            }
+            final int old = map.containsKey(key) ? map.get(key) : 0;
+            map.put(key, old + ingredient.stackSize);
+        }
+        return map;
+    }
+
     public static Map<Item, Integer> getItemMapFromRecipe(final IRecipe recipe) {
         final Map<Item, Integer> map = new HashMap<Item, Integer>();
-        if (recipe instanceof ShapedRecipes) {
-            for (final ItemStack is : ((ShapedRecipes)recipe).recipeItems) {
-                if (is != null) {
-                    final Item item = is.getItem();
-                    if (map.containsKey(item)) {
-                        map.put(item, map.get(item) + 1);
-                    }
-                    else {
-                        map.put(item, 1);
-                    }
-                }
-            }
+        final List<ItemStack> ingredients = getRecipeIngredients(recipe);
+        if (ingredients == null) {
+            return map;
         }
-        else if (recipe instanceof ShapelessRecipes) {
-            for (final Object o : ((ShapelessRecipes)recipe).recipeItems) {
-                final ItemStack is2 = (ItemStack)o;
-                if (is2 != null) {
-                    final Item item2 = is2.getItem();
-                    if (map.containsKey(item2)) {
-                        map.put(item2, map.get(item2) + 1);
-                    }
-                    else {
-                        map.put(item2, 1);
-                    }
-                }
-            }
+        for (final ItemStack ingredient : ingredients) {
+            final Item item = ingredient.getItem();
+            final int old = map.containsKey(item) ? map.get(item) : 0;
+            map.put(item, old + ingredient.stackSize);
         }
         return map;
     }

@@ -58,7 +58,7 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
         MCH_ClientLightWeaponTickHandler.gs.canLockOnGround = false;
         MCH_ClientLightWeaponTickHandler.gs.canLockInWater = false;
         MCH_ClientLightWeaponTickHandler.gs.setLockCountMax(40);
-        MCH_ClientLightWeaponTickHandler.gs.lockRange = 120.0;
+        MCH_ClientLightWeaponTickHandler.gs.lockRange = MCH_Config.DEFAULT_STINGER_LOCK_RANGE;
         MCH_ClientLightWeaponTickHandler.lockonSoundCount = 0;
         this.initWeaponParam(null);
     }
@@ -304,6 +304,6 @@ public class MCH_ClientLightWeaponTickHandler extends MCH_ClientTickHandlerBase
         MCH_ClientLightWeaponTickHandler.markEntity = null;
         MCH_ClientLightWeaponTickHandler.markPos = Vec3.createVectorHelper(0.0, 0.0, 0.0);
         MCH_ClientLightWeaponTickHandler.gs = new MCH_WeaponGuidanceSystem();
-        MCH_ClientLightWeaponTickHandler.lockRange = 120.0;
+        MCH_ClientLightWeaponTickHandler.lockRange = MCH_Config.DEFAULT_STINGER_LOCK_RANGE;
     }
 }

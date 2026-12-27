@@ -13,9 +13,11 @@ import mcheli.wrapper.*;
 public class MCH_PacketIndSpotEntity extends MCH_Packet
 {
     public int targetFilter;
+    public boolean valid;
     
     public MCH_PacketIndSpotEntity() {
         this.targetFilter = -1;
+        this.valid = false;
     }
     
     public int getMessageID() {
@@ -23,11 +25,13 @@ public class MCH_PacketIndSpotEntity extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.targetFilter = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.targetFilter = -1;
         }
     }
     

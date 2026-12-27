@@ -19,8 +19,10 @@ public class MCH_PacketLargeData extends MCH_Packet
     public int imageDataSize;
     public int imageDataTotalSize;
     public byte[] buf;
+    public boolean valid;
     
     public MCH_PacketLargeData() {
+        this.valid = false;
         this.imageDataIndex = -1;
         this.imageDataSize = 0;
         this.imageDataTotalSize = 0;
@@ -31,6 +33,7 @@ public class MCH_PacketLargeData extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.imageDataIndex = data.readInt();
             this.imageDataSize = data.readInt();
@@ -47,11 +50,12 @@ public class MCH_PacketLargeData extends MCH_Packet
                 return;
             }
             data.readFully(this.buf = new byte[this.imageDataSize]);
+            this.valid = true;
         }
         catch (Exception e) {
+            this.valid = false;
             this.imageDataSize = 0;
             this.buf = new byte[0];
-            e.printStackTrace();
         }
     }
     

@@ -21,12 +21,14 @@ public class MCH_PacketNotifyServerSettings extends MCH_Packet
     public byte pitchLimitMax;
     public byte pitchLimitMin;
     public byte rollLimit;
+    public boolean valid;
     
     public MCH_PacketNotifyServerSettings() {
+        this.valid = false;
         this.enableCamDistChange = true;
         this.enableEntityMarker = true;
         this.enablePVP = true;
-        this.stingerLockRange = 120.0;
+        this.stingerLockRange = MCH_Config.DEFAULT_STINGER_LOCK_RANGE;
         this.enableDebugBoundingBox = true;
         this.enableRotationLimit = false;
         this.pitchLimitMax = 10;
@@ -39,6 +41,7 @@ public class MCH_PacketNotifyServerSettings extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             final byte b = data.readByte();
             this.enableCamDistChange = this.getBit(b, 0);
@@ -50,9 +53,14 @@ public class MCH_PacketNotifyServerSettings extends MCH_Packet
             this.pitchLimitMax = data.readByte();
             this.pitchLimitMin = data.readByte();
             this.rollLimit = data.readByte();
+            if (Double.isNaN(this.stingerLockRange) || Double.isInfinite(this.stingerLockRange)
+                    || this.stingerLockRange <= 0.0 || this.stingerLockRange > 100000.0) {
+                throw new IOException("Invalid lock range");
+            }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.stingerLockRange = MCH_Config.DEFAULT_STINGER_LOCK_RANGE;
         }
     }
     

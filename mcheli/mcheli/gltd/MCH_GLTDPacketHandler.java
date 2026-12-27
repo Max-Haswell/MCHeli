@@ -11,19 +11,23 @@ import net.minecraft.entity.*;
 public class MCH_GLTDPacketHandler
 {
     public static void onPacket_GLTDPlayerControl(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (!(player.ridingEntity instanceof MCH_EntityGLTD)) {
-            return;
-        }
-        if (player.worldObj.isRemote) {
+        if (player == null || player.worldObj.isRemote
+                || !(player.ridingEntity instanceof MCH_EntityGLTD)) {
             return;
         }
         final MCH_PacketGLTDPlayerControl pc = new MCH_PacketGLTDPlayerControl();
         pc.readData(data);
+        if (!pc.valid) {
+            return;
+        }
         final MCH_EntityGLTD gltd = (MCH_EntityGLTD)player.ridingEntity;
+        // ridingEntity is server state, but also verify the actual rider so a
+        // stale mount cannot operate or unmount somebody else's GLTD.
+        if (gltd.isDead || gltd.riddenByEntity != player) {
+            return;
+        }
         if (pc.unmount) {
-            if (gltd.riddenByEntity != null) {
-                gltd.riddenByEntity.mountEntity((Entity)null);
-            }
+            player.mountEntity((Entity)null);
         }
         else {
             if (pc.switchCameraMode >= 0) {
@@ -33,7 +37,10 @@ public class MCH_GLTDPacketHandler
                 gltd.switchWeapon((int)pc.switchWeapon);
             }
             if (pc.useWeapon) {
-                gltd.useCurrentWeapon(pc.useWeaponOption1, pc.useWeaponOption2);
+                // GLTD currently has one fixed CAS mode.  MCH_WeaponCAS.shot
+                // does not consume option1/option2, so never forward values
+                // from the client as though they were validated weapon modes.
+                gltd.useCurrentWeapon(0, 0);
             }
         }
     }

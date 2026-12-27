@@ -11,14 +11,20 @@ import mcheli.*;
 public class MCH_DraftingTablePacketHandler
 {
     public static void onPacketCreate(final EntityPlayer player, final ByteArrayDataInput data) {
-        if (!player.worldObj.isRemote) {
-            final MCH_DraftingTableCreatePacket packet = new MCH_DraftingTableCreatePacket();
-            packet.readData(data);
-            final boolean openScreen = player.openContainer instanceof MCH_DraftingTableGuiContainer;
-            MCH_Lib.DbgLog(false, "MCH_DraftingTablePacketHandler.onPacketCreate : " + openScreen, new Object[0]);
-            if (openScreen) {
-                ((MCH_DraftingTableGuiContainer)player.openContainer).createRecipeItem(packet.outputItem, packet.map);
-            }
+        if (player == null || player.worldObj.isRemote) {
+            return;
+        }
+        final MCH_DraftingTableCreatePacket packet = new MCH_DraftingTableCreatePacket();
+        packet.readData(data);
+        if (!packet.valid || !(player.openContainer instanceof MCH_DraftingTableGuiContainer)) {
+            return;
+        }
+        final MCH_DraftingTableGuiContainer container = (MCH_DraftingTableGuiContainer)player.openContainer;
+        MCH_Lib.DbgLog(false, "MCH_DraftingTablePacketHandler.onPacketCreate : true", new Object[0]);
+        // A container belongs to one player and must still be next to its
+        // drafting table when a create packet arrives.
+        if (container.player == player && container.canInteractWith(player)) {
+            container.createRecipeItem(packet.outputItem, packet.outputMetadata, packet.map);
         }
     }
 }

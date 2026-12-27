@@ -5,6 +5,7 @@
 package mcheli.aircraft;
 
 import net.minecraft.entity.player.*;
+import net.minecraft.entity.*;
 import net.minecraft.inventory.*;
 import mcheli.uav.*;
 import net.minecraft.item.*;
@@ -56,23 +57,23 @@ public class MCH_AircraftGuiContainer extends Container
     }
     
     public boolean canInteractWith(final EntityPlayer player) {
-        if (this.aircraft.getGuiInventory().isUseableByPlayer(player)) {
+        if (player == null || this.aircraft == null || this.aircraft.isDead) {
+            return false;
+        }
+        if (MCH_AircraftPacketHandler.isUavOperator(player, this.aircraft)) {
             return true;
         }
-        if (this.aircraft.isUAV()) {
-            final MCH_EntityUavStation us = this.aircraft.getUavStation();
-            if (us != null) {
-                final double x = us.posX + us.posUavX;
-                final double z = us.posZ + us.posUavZ;
-                if (this.aircraft.posX < x + 10.0 && this.aircraft.posX > x - 10.0 && this.aircraft.posZ < z + 10.0 && this.aircraft.posZ > z - 10.0) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        // Do not let a container survive a dismount merely because the
+        // aircraft is still nearby.  The server GUI handler creates this
+        // container only for the pilot, and it remains bound to that mount.
+        return this.aircraft.isMountedEntity((Entity)player)
+                && this.aircraft.getGuiInventory().isUseableByPlayer(player);
     }
     
     public ItemStack transferStackInSlot(final EntityPlayer player, final int slotIndex) {
+        if (player != this.player || slotIndex < 0 || slotIndex >= this.inventorySlots.size()) {
+            return null;
+        }
         final MCH_AircraftInventory iv = this.aircraft.getGuiInventory();
         final Slot slot = (net.minecraft.inventory.Slot)this.inventorySlots.get(slotIndex);
         if (slot == null) {

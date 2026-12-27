@@ -40,8 +40,11 @@ public class MCH_DraftingTableGuiContainer extends Container
         for (int x2 = 0; x2 < 9; ++x2) {
             this.addSlotToContainer(new Slot((IInventory)player.inventory, x2, 30 + x2 * 18, 198));
         }
-        this.outputSlotIndex = this.inventoryItemStacks.size();
-        final Slot a = new Slot(this.outputSlot, this.outputSlotIndex, 178, 90) {
+        // outputSlotIndex is the container slot used by the GUI and by
+        // getSlot(...).  The inventory index passed to Slot is separate:
+        // InventoryCraftResult contains exactly one slot (index 0).
+        this.outputSlotIndex = this.inventorySlots.size();
+        final Slot a = new Slot(this.outputSlot, 0, 178, 90) {
             public boolean isItemValid(final ItemStack par1ItemStack) {
                 return false;
             }
@@ -55,11 +58,17 @@ public class MCH_DraftingTableGuiContainer extends Container
     }
     
     public boolean canInteractWith(final EntityPlayer player) {
+        if (player == null || player != this.player) {
+            return false;
+        }
         final Block block = W_WorldFunc.getBlock(player.worldObj, this.posX, this.posY, this.posZ);
         return (W_Block.isEqual(block, (Block)MCH_MOD.blockDraftingTable) || W_Block.isEqual(block, (Block)MCH_MOD.blockDraftingTableLit)) && player.getDistanceSq((double)this.posX, (double)this.posY, (double)this.posZ) <= 144.0;
     }
     
     public ItemStack transferStackInSlot(final EntityPlayer player, final int slotIndex) {
+        if (player == null || player != this.player || slotIndex < 0 || slotIndex >= this.inventorySlots.size()) {
+            return null;
+        }
         ItemStack itemstack = null;
         final Slot slot = (Slot)this.inventorySlots.get(slotIndex);
         if (slot != null && slot.getHasStack()) {
@@ -91,27 +100,30 @@ public class MCH_DraftingTableGuiContainer extends Container
         if (!player.worldObj.isRemote) {
             final ItemStack itemstack = this.getSlot(this.outputSlotIndex).getStack();
             if (itemstack != null) {
+                // Clear before dropping so a repeated close notification cannot
+                // duplicate the result.
+                this.getSlot(this.outputSlotIndex).putStack((ItemStack)null);
                 W_EntityPlayer.dropPlayerItemWithRandomChoice(player, itemstack, false, false);
             }
         }
         MCH_Lib.DbgLog(player.worldObj, "MCH_DraftingTableGuiContainer.onContainerClosed", new Object[0]);
     }
     
-    public void createRecipeItem(final Item outputItem, final Map<Item, Integer> map) {
+    public void createRecipeItem(final Item outputItem, final int outputMetadata, final Map<String, Integer> map) {
         final boolean isCreativeMode = this.player.capabilities.isCreativeMode;
-        if (this.getSlot(this.outputSlotIndex).getHasStack() && !isCreativeMode) {
+        if (this.getSlot(this.outputSlotIndex).getHasStack()) {
             MCH_Lib.DbgLog(this.player.worldObj, "MCH_DraftingTableGuiContainer.createRecipeItem:OutputSlot is not empty", new Object[0]);
             return;
         }
-        if (outputItem == null) {
-            MCH_Lib.DbgLog(this.player.worldObj, "Error:MCH_DraftingTableGuiContainer.createRecipeItem:outputItem = null", new Object[0]);
+        if (outputItem == null || outputMetadata < 0 || outputMetadata > Short.MAX_VALUE) {
+            MCH_Lib.DbgLog(this.player.worldObj, "Error:MCH_DraftingTableGuiContainer.createRecipeItem:invalid output", new Object[0]);
             return;
         }
         if (map == null || map.size() <= 0) {
             MCH_Lib.DbgLog(this.player.worldObj, "Error:MCH_DraftingTableGuiContainer.createRecipeItem:map is null : " + map, new Object[0]);
             return;
         }
-        final ItemStack itemStack = new ItemStack(outputItem);
+        final ItemStack itemStack = new ItemStack(outputItem, 1, outputMetadata);
         boolean result = false;
         IRecipe recipe = null;
         final MCH_IRecipeList[] arr$;
@@ -120,38 +132,58 @@ public class MCH_DraftingTableGuiContainer extends Container
             final int index = this.searchRecipeFromList(rl, itemStack);
             if (index >= 0) {
                 recipe = this.isValidRecipe(rl, itemStack, index, map);
-                break;
+                if (recipe != null) {
+                    break;
+                }
             }
         }
         if (recipe != null && (isCreativeMode || MCH_Lib.canPlayerCreateItem(recipe, this.player.inventory))) {
-            for (final Item key : map.keySet()) {
-                for (int i = 0; i < map.get(key); ++i) {
-                    if (!isCreativeMode) {
-                        W_EntityPlayer.consumeInventoryItem(this.player, key);
-                    }
-                    this.getSlot(this.outputSlotIndex).putStack(recipe.getRecipeOutput().copy());
-                    result = true;
-                }
+            // The packet map selects a recipe, but it is never an authority for
+            // inventory consumption.  Consume the server-side recipe exactly.
+            final List<ItemStack> ingredients = MCH_Lib.getRecipeIngredients(recipe);
+            final boolean consumed = isCreativeMode || (ingredients != null && consumeIngredients(ingredients));
+            if (consumed) {
+                this.getSlot(this.outputSlotIndex).putStack(recipe.getRecipeOutput().copy());
+                result = true;
             }
         }
         MCH_Lib.DbgLog(this.player.worldObj, "MCH_DraftingTableGuiContainer:Result=" + result + ":Recipe=" + recipe + " :" + outputItem.getUnlocalizedName() + ": map=" + map, new Object[0]);
     }
     
-    public IRecipe isValidRecipe(final MCH_IRecipeList list, final ItemStack itemStack, final int startIndex, final Map<Item, Integer> map) {
+    private boolean consumeIngredients(final List<ItemStack> ingredients) {
+        final InventoryPlayer inventory = this.player.inventory;
+        final int size = inventory.getSizeInventory();
+        final ItemStack[] backup = new ItemStack[size];
+        for (int i = 0; i < size; ++i) {
+            final ItemStack stack = inventory.getStackInSlot(i);
+            backup[i] = stack == null ? null : stack.copy();
+        }
+        for (final ItemStack required : ingredients) {
+            if (!MCH_Lib.consumeIngredient(inventory, required)) {
+                for (int slot = 0; slot < size; ++slot) {
+                    inventory.setInventorySlotContents(slot, backup[slot]);
+                }
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public IRecipe isValidRecipe(final MCH_IRecipeList list, final ItemStack itemStack, final int startIndex, final Map<String, Integer> map) {
         for (int index = startIndex; index >= 0 && index < list.getRecipeListSize(); ++index) {
             final IRecipe recipe = list.getRecipe(index);
-            if (recipe == null || recipe.getRecipeOutput() == null || recipe.getRecipeOutput().getItem() == null || !itemStack.isItemEqual(recipe.getRecipeOutput())) {
-                return null;
+            if (recipe == null) {
+                continue;
             }
-            final Map<Item, Integer> mapRecipe = MCH_Lib.getItemMapFromRecipe(recipe);
-            boolean isEqual = true;
-            for (final Item key : map.keySet()) {
-                if (!mapRecipe.containsKey(key) || !mapRecipe.get(key).equals(map.get(key))) {
-                    isEqual = false;
-                    break;
-                }
+            final ItemStack output = recipe.getRecipeOutput();
+            if (output == null || output.getItem() == null || !itemStack.isItemEqual(output)) {
+                continue;
             }
-            if (isEqual) {
+            final Map<String, Integer> mapRecipe = MCH_Lib.getRecipeMapFromRecipe(recipe);
+            // The client may choose between recipes with the same output, but
+            // it cannot omit ingredients or inflate/deflate their counts.
+            if (mapRecipe.equals(map)
+                    && (this.player.capabilities.isCreativeMode || MCH_Lib.canPlayerCreateItem(recipe, this.player.inventory))) {
                 return recipe;
             }
         }

@@ -16,8 +16,11 @@ public class MCH_PacketSeatListResponse extends MCH_Packet
     public int entityID_AC;
     public byte seatNum;
     public int[] seatEntityID;
+    public boolean valid;
+    private static final int MAX_SEAT_COUNT = 32;
     
     public MCH_PacketSeatListResponse() {
+        this.valid = false;
         this.entityID_AC = -1;
         this.seatNum = -1;
         this.seatEntityID = new int[] { -1 };
@@ -30,18 +33,29 @@ public class MCH_PacketSeatListResponse extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_AC = data.readInt();
-            this.seatNum = data.readByte();
-            if (this.seatNum > 0) {
-                this.seatEntityID = new int[this.seatNum];
-                for (int i = 0; i < this.seatNum; ++i) {
+            final int count = data.readUnsignedByte();
+            if (count == 255) {
+                this.seatNum = -1;
+                this.seatEntityID = new int[0];
+            }
+            else {
+                if (count > MAX_SEAT_COUNT) {
+                    throw new IOException("Too many seat entries");
+                }
+                this.seatNum = (byte)count;
+                this.seatEntityID = new int[count];
+                for (int i = 0; i < count; ++i) {
                     this.seatEntityID[i] = data.readInt();
                 }
             }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.seatNum = -1;
+            this.seatEntityID = new int[0];
         }
     }
     

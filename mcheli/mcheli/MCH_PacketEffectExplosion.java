@@ -11,8 +11,10 @@ import mcheli.wrapper.*;
 public class MCH_PacketEffectExplosion extends MCH_Packet
 {
     ExplosionParam prm;
+    public boolean valid;
     
     public MCH_PacketEffectExplosion() {
+        this.valid = false;
         this.prm = new ExplosionParam();
     }
     
@@ -21,6 +23,7 @@ public class MCH_PacketEffectExplosion extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.prm.posX = data.readDouble();
             this.prm.posY = data.readDouble();
@@ -28,9 +31,16 @@ public class MCH_PacketEffectExplosion extends MCH_Packet
             this.prm.size = data.readFloat();
             this.prm.exploderID = data.readInt();
             this.prm.inWater = (data.readByte() != 0);
+            if (Double.isNaN(this.prm.posX) || Double.isInfinite(this.prm.posX)
+                    || Double.isNaN(this.prm.posY) || Double.isInfinite(this.prm.posY)
+                    || Double.isNaN(this.prm.posZ) || Double.isInfinite(this.prm.posZ)
+                    || Float.isNaN(this.prm.size) || Float.isInfinite(this.prm.size) || this.prm.size < 0.0f) {
+                throw new IOException("Invalid explosion parameters");
+            }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.prm = new ExplosionParam();
         }
     }
     

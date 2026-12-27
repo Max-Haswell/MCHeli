@@ -20,7 +20,7 @@ public class MCH_ServerSettings
         MCH_ServerSettings.enableCamDistChange = true;
         MCH_ServerSettings.enableEntityMarker = true;
         MCH_ServerSettings.enablePVP = true;
-        MCH_ServerSettings.stingerLockRange = 120.0;
+        MCH_ServerSettings.stingerLockRange = MCH_Config.DEFAULT_STINGER_LOCK_RANGE;
         MCH_ServerSettings.enableDebugBoundingBox = true;
         MCH_ServerSettings.enableRotationLimit = false;
         MCH_ServerSettings.pitchLimitMin = 10.0f;

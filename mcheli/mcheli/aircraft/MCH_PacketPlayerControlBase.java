@@ -14,6 +14,7 @@ public abstract class MCH_PacketPlayerControlBase extends MCH_Packet
     public byte switchMode;
     public byte switchCameraMode;
     public byte switchWeapon;
+    public boolean switchWeaponMode;
     public byte useFlareType;
     public boolean useWeapon;
     public int useWeaponOption1;
@@ -34,12 +35,15 @@ public abstract class MCH_PacketPlayerControlBase extends MCH_Packet
     public boolean switchSearchLight;
     public boolean useBrake;
     public boolean switchGunnerStatus;
+    public boolean valid;
     
     public MCH_PacketPlayerControlBase() {
+        this.valid = false;
         this.isUnmount = 0;
         this.switchMode = -1;
         this.switchCameraMode = 0;
         this.switchWeapon = -1;
+        this.switchWeaponMode = false;
         this.useFlareType = 0;
         this.useWeapon = false;
         this.useWeaponOption1 = 0;
@@ -63,8 +67,10 @@ public abstract class MCH_PacketPlayerControlBase extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             short bf = data.readShort();
+            this.switchWeaponMode = this.getBit(bf, 10);
             this.useWeapon = this.getBit(bf, 0);
             this.throttleUp = this.getBit(bf, 1);
             this.throttleDown = this.getBit(bf, 2);
@@ -93,9 +99,11 @@ public abstract class MCH_PacketPlayerControlBase extends MCH_Packet
             this.switchHatch = (byte)(bf >> 4 & 0x3);
             this.switchFreeLook = (byte)(bf >> 2 & 0x3);
             this.switchGear = (byte)(bf >> 0 & 0x3);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.valid = false;
+            this.useWeapon = false;
         }
     }
     
@@ -113,6 +121,7 @@ public abstract class MCH_PacketPlayerControlBase extends MCH_Packet
             bf = this.setBit(bf, 7, this.openGui);
             bf = this.setBit(bf, 8, this.useBrake);
             bf = this.setBit(bf, 9, this.switchGunnerStatus);
+            bf = this.setBit(bf, 10, this.switchWeaponMode);
             dos.writeShort(bf);
             bf = (byte)((this.putDownRack & 0x3) << 6 | (this.isUnmount & 0x3) << 4 | (this.useFlareType & 0xF));
             dos.writeByte(bf);

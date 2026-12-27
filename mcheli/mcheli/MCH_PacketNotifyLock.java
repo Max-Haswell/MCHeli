@@ -13,9 +13,11 @@ import net.minecraft.entity.player.*;
 public class MCH_PacketNotifyLock extends MCH_Packet
 {
     public int entityID;
+    public boolean valid;
     
     public MCH_PacketNotifyLock() {
         this.entityID = -1;
+        this.valid = false;
     }
     
     public int getMessageID() {
@@ -23,11 +25,13 @@ public class MCH_PacketNotifyLock extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID = -1;
         }
     }
     

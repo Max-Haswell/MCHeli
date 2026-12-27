@@ -68,6 +68,25 @@ public abstract class MCH_Packet extends W_PacketBase
     public MCH_Packet(final ByteArrayDataInput data) {
         this.readData(data);
     }
+
+    /** Reads a DataInput.writeUTF-compatible string without trusting a large
+     * packet-supplied length.  ByteArrayDataInput has no available() method;
+     * readFully rejects truncated input through the caller's exception handler.
+     */
+    protected static String readString(final ByteArrayDataInput data, final int maxLength) throws IOException {
+        if (data == null || maxLength < 0) {
+            throw new EOFException("Invalid string input");
+        }
+        final int length = data.readUnsignedShort();
+        if (length > maxLength) {
+            throw new EOFException("String length exceeds packet limit");
+        }
+        final byte[] encoded = new byte[length + 2];
+        encoded[0] = (byte)(length >>> 8);
+        encoded[1] = (byte)length;
+        data.readFully(encoded, 2, length);
+        return new DataInputStream(new ByteArrayInputStream(encoded)).readUTF();
+    }
     
     public byte setBit(final byte data, final int bit, final boolean b) {
         return (byte)(data | (b ? 1 : 0) << bit);

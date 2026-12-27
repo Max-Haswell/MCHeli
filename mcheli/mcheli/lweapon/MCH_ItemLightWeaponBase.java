@@ -34,9 +34,15 @@ public class MCH_ItemLightWeaponBase extends W_Item
         return "";
     }
     
+    /** Returns elapsed item-use time without calling the client-only
+     * EntityPlayer.getItemInUseDuration method on a dedicated server. */
+    public static int getItemUseDuration(final EntityPlayer player, final ItemStack is) {
+        return W_EntityPlayer.getItemUseDuration(player, is);
+    }
+
     public static boolean isHeld(final EntityPlayer player) {
         final ItemStack is = (player != null) ? player.getHeldItem() : null;
-        return is != null && is.getItem() instanceof MCH_ItemLightWeaponBase && player.getItemInUseDuration() > 10;
+        return is != null && is.getItem() instanceof MCH_ItemLightWeaponBase && getItemUseDuration(player, is) > 10;
     }
     
     public void onUsingTick(final ItemStack stack, final EntityPlayer player, final int count) {
@@ -44,6 +50,12 @@ public class MCH_ItemLightWeaponBase extends W_Item
         if (pe != null && pe.getDuration() < 220) {
             player.addPotionEffect(new PotionEffect(Potion.nightVision.getId(), 250, 0, false));
         }
+        MCH_LightWeaponPacketHandler.onUsingTick(player, stack, count);
+    }
+
+    @Override
+    public void onPlayerStoppedUsing(final ItemStack stack, final World world, final EntityPlayer player, final int count) {
+        MCH_LightWeaponPacketHandler.onPlayerStoppedUsing(player);
     }
     
     public boolean onEntitySwing(final EntityLivingBase entityLiving, final ItemStack stack) {

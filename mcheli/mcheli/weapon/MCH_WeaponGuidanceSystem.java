@@ -19,6 +19,7 @@ public class MCH_WeaponGuidanceSystem
     protected World worldObj;
     public Entity lastLockEntity;
     private Entity targetEntity;
+    private Entity lockOwner;
     private int lockCount;
     private int lockSoundCount;
     private int continueLockCount;
@@ -40,6 +41,7 @@ public class MCH_WeaponGuidanceSystem
         this.worldObj = w;
         this.targetEntity = null;
         this.lastLockEntity = null;
+        this.lockOwner = null;
         this.lockCount = 0;
         this.continueLockCount = 0;
         this.lockCountMax = 1;
@@ -83,7 +85,26 @@ public class MCH_WeaponGuidanceSystem
     }
     
     public boolean isLockComplete() {
-        return this.getLockCount() == this.getLockCountMax() && this.lastLockEntity != null;
+        return this.lockOwner != null && this.getLockCount() == this.getLockCountMax()
+                && this.lastLockEntity != null && this.targetEntity != null;
+    }
+
+    /** A weapon can be shared by seats, but one guidance state must belong to
+     * one user.  In particular, a second player must not complete or fire the
+     * first player's lock. */
+    public boolean isLockOwnedBy(final Entity entity) {
+        return entity != null && this.lockOwner == entity;
+    }
+
+    public Entity getLockOwner() {
+        return this.lockOwner;
+    }
+
+    /** Releases a lock only when it belongs to the supplied entity. */
+    public void releaseLock(final Entity entity) {
+        if (entity != null && this.lockOwner == entity) {
+            this.clearLock();
+        }
     }
     
     public void update() {
@@ -122,9 +143,32 @@ public class MCH_WeaponGuidanceSystem
     }
     
     public boolean lock(final Entity user, final boolean isLockContinue) {
-        if (!this.worldObj.isRemote) {
+        if (this.worldObj == null || user == null || user.isDead
+                || Double.isNaN(this.lockRange) || Double.isInfinite(this.lockRange) || this.lockRange <= 0.0) {
             return false;
         }
+        // A guidance object can be shared by multiple seats.  Never let a
+        // different live user advance or take over an existing lock.
+        if (this.lockOwner != null && this.lockOwner != user) {
+            if (this.lockOwner.isDead || this.lockOwner.worldObj != this.worldObj) {
+                this.clearLock();
+            }
+            else {
+                return false;
+            }
+        }
+        if (this.lockOwner == null) {
+            // A partially populated state is not a new lock session.  This
+            // also prevents a stale target from being inherited by another
+            // player after a seat change.
+            if (this.lockCount != 0 || this.targetEntity != null) {
+                return false;
+            }
+            this.lockOwner = user;
+        }
+        // The guidance state machine is also used by the server while a
+        // light weapon is being used.  Client-only movement or rendering must
+        // not be required for the server to advance (or validate) a lock.
         boolean result = false;
         if (this.lockCount == 0) {
             final List list = this.worldObj.getEntitiesWithinAABBExcludingEntity(user, user.boundingBox.expand(this.lockRange, this.lockRange, this.lockRange));
@@ -154,6 +198,10 @@ public class MCH_WeaponGuidanceSystem
             }
             if ((this.targetEntity = tgtEnt) != null) {
                 ++this.lockCount;
+            }
+            else {
+                // No target means there is no active ownership to protect.
+                this.lockOwner = null;
             }
         }
         else if (this.targetEntity != null && !this.targetEntity.isDead) {
@@ -227,6 +275,9 @@ public class MCH_WeaponGuidanceSystem
     }
     
     public static float getEntityStealth(final Entity entity) {
+        if (entity == null) {
+            return 0.0f;
+        }
         if (entity instanceof MCH_EntityAircraft) {
             return ((MCH_EntityAircraft)entity).getStealth();
         }
@@ -238,12 +289,28 @@ public class MCH_WeaponGuidanceSystem
     
     public void clearLock() {
         this.targetEntity = null;
+        this.lockOwner = null;
         this.lockCount = 0;
         this.continueLockCount = 0;
         this.lockSoundCount = 0;
+        this.prevLockCount = 0;
+    }
+
+    /** Returns the range after applying the same target-stealth modifier as
+     * the lock state machine. */
+    public double getEffectiveLockRange(final Entity target) {
+        if (target == null || Double.isNaN(this.lockRange) || Double.isInfinite(this.lockRange)
+                || this.lockRange <= 0.0) {
+            return 0.0;
+        }
+        final double stealth = getEntityStealth(target);
+        return this.lockRange * Math.max(0.0, 1.0 - stealth);
     }
     
     public Entity getLockEntity(final Entity entity) {
+        if (entity == null) {
+            return null;
+        }
         if (entity.ridingEntity instanceof MCH_EntityUavStation) {
             final MCH_EntityUavStation us = (MCH_EntityUavStation)entity.ridingEntity;
             if (us.getControlAircract() != null) {
@@ -254,6 +321,9 @@ public class MCH_WeaponGuidanceSystem
     }
     
     public boolean canLockEntity(final Entity entity) {
+        if (entity == null || entity.isDead) {
+            return false;
+        }
         if (this.ridableOnly && entity instanceof EntityPlayer && entity.ridingEntity == null) {
             return false;
         }
@@ -275,6 +345,9 @@ public class MCH_WeaponGuidanceSystem
     }
     
     public static boolean inLockRange(final Entity entity, final float rotationYaw, final float rotationPitch, final Entity target, final float lockAng) {
+        if (entity == null || target == null || entity.isDead || target.isDead || Float.isNaN(lockAng) || lockAng < 0.0f) {
+            return false;
+        }
         final double dx = target.posX - entity.posX;
         final double dy = target.posY + target.height / 2.0f - entity.posY;
         final double dz = target.posZ - entity.posZ;

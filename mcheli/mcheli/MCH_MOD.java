@@ -319,7 +319,7 @@ public class MCH_MOD
         W_LanguageRegistry.addName(item, "FIM-92 Stinger");
         name = "fgm148";
         final MCH_Config config2 = MCH_MOD.config;
-        item = new MCH_ItemLightWeaponBase(MCH_Config.ItemID_Stinger.prmInt, MCH_MOD.itemJavelinBullet);
+        item = new MCH_ItemLightWeaponBase(MCH_Config.ItemID_Javelin.prmInt, MCH_MOD.itemJavelinBullet);
         registerItem((W_Item)(MCH_MOD.itemJavelin = item), name, MCH_MOD.creativeTabs);
         W_LanguageRegistry.addName(item, "FGM-148 Javelin");
     }
@@ -332,7 +332,7 @@ public class MCH_MOD
         W_LanguageRegistry.addName(item, "FIM-92 Stinger missile");
         name = "fgm148_bullet";
         final MCH_Config config2 = MCH_MOD.config;
-        item = new MCH_ItemLightWeaponBullet(MCH_Config.ItemID_StingerMissile.prmInt);
+        item = new MCH_ItemLightWeaponBullet(MCH_Config.ItemID_JavelinMissile.prmInt);
         registerItem((W_Item)(MCH_MOD.itemJavelinBullet = item), name, MCH_MOD.creativeTabs);
         W_LanguageRegistry.addName(item, "FGM-148 Javelin missile");
     }

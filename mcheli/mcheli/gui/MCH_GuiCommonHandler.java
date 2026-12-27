@@ -24,11 +24,17 @@ public class MCH_GuiCommonHandler implements IGuiHandler
     public static final int GUIID_MULTI_MNG = 5;
     
     public Object getServerGuiElement(final int id, final EntityPlayer player, final World world, final int x, final int y, final int z) {
+        if (player == null || world == null) {
+            return null;
+        }
         MCH_Lib.DbgLog(world, "MCH_GuiCommonHandler.getServerGuiElement ID=%d (%d, %d, %d)", id, x, y, z);
         switch (id) {
             case 0: {
                 if (player.ridingEntity instanceof MCH_EntityUavStation) {
-                    return new MCH_ContainerUavStation(player.inventory, (MCH_EntityUavStation)player.ridingEntity);
+                    final MCH_EntityUavStation station = (MCH_EntityUavStation)player.ridingEntity;
+                    if (station.riddenByEntity == player) {
+                        return new MCH_ContainerUavStation(player.inventory, station);
+                    }
                 }
                 break;
             }
@@ -40,19 +46,33 @@ public class MCH_GuiCommonHandler implements IGuiHandler
                 else if (player.ridingEntity instanceof MCH_EntityUavStation) {
                     ac = ((MCH_EntityUavStation)player.ridingEntity).getControlAircract();
                 }
-                if (ac != null) {
+                if (ac != null && (ac.isPilot(player)
+                        || MCH_AircraftPacketHandler.isUavOperator(player, ac))) {
                     return new MCH_AircraftGuiContainer(player, ac);
                 }
                 break;
             }
             case 2: {
-                return new MCH_ConfigGuiContainer(player);
+                // This GUI is reached from MCH_AircraftGui, not from an
+                // arbitrary client-supplied GUI id.
+                if (player.openContainer instanceof MCH_AircraftGuiContainer) {
+                    return new MCH_ConfigGuiContainer(player);
+                }
+                break;
             }
             case 4: {
-                return new MCH_DraftingTableGuiContainer(player, x, y, z);
+                final MCH_DraftingTableGuiContainer container = new MCH_DraftingTableGuiContainer(player, x, y, z);
+                // Do not create a server container for an arbitrary position.
+                // The block and distance checks are also repeated by the
+                // packet handler before any recipe is consumed.
+                return container.canInteractWith(player) ? container : null;
             }
             case 5: {
-                if (MinecraftServer.getServer().isSinglePlayer()) {
+                final MinecraftServer server = MinecraftServer.getServer();
+                if (server == null) {
+                    break;
+                }
+                if (server.isSinglePlayer()) {
                     final MCH_Config config = MCH_MOD.config;
                     if (!MCH_Config.DebugLog) {
                         break;

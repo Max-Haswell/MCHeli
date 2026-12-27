@@ -16,8 +16,11 @@ public class MCH_PacketStatusResponse extends MCH_Packet
     public int entityID_AC;
     public byte seatNum;
     public byte[] weaponIDs;
+    public boolean valid;
+    private static final int MAX_SEAT_COUNT = 32;
     
     public MCH_PacketStatusResponse() {
+        this.valid = false;
         this.entityID_AC = -1;
         this.seatNum = -1;
         this.weaponIDs = new byte[] { -1 };
@@ -30,18 +33,29 @@ public class MCH_PacketStatusResponse extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_AC = data.readInt();
-            this.seatNum = data.readByte();
-            if (this.seatNum > 0) {
-                this.weaponIDs = new byte[this.seatNum];
-                for (int i = 0; i < this.seatNum; ++i) {
+            final int count = data.readUnsignedByte();
+            if (count == 255) {
+                this.seatNum = -1;
+                this.weaponIDs = new byte[0];
+            }
+            else {
+                if (count > MAX_SEAT_COUNT) {
+                    throw new IOException("Too many status entries");
+                }
+                this.seatNum = (byte)count;
+                this.weaponIDs = new byte[count];
+                for (int i = 0; i < count; ++i) {
                     this.weaponIDs[i] = data.readByte();
                 }
             }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.seatNum = -1;
+            this.weaponIDs = new byte[0];
         }
     }
     

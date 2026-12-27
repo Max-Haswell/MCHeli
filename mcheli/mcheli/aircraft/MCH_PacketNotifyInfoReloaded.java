@@ -12,9 +12,11 @@ import mcheli.wrapper.*;
 public class MCH_PacketNotifyInfoReloaded extends MCH_Packet
 {
     public int type;
+    public boolean valid;
     
     public MCH_PacketNotifyInfoReloaded() {
         this.type = -1;
+        this.valid = false;
     }
     
     @Override
@@ -24,11 +26,13 @@ public class MCH_PacketNotifyInfoReloaded extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.type = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.type = -1;
         }
     }
     

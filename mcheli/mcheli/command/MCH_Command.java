@@ -40,7 +40,14 @@ public class MCH_Command extends CommandBase
     public static MCH_Command instance;
     
     public static boolean canUseCommand(final Entity player) {
-        return player instanceof EntityPlayer && MCH_Command.instance.canCommandSenderUseCommand((ICommandSender)player);
+        if (!(player instanceof EntityPlayer) || player.isDead || MCH_MOD.config == null
+                || !MCH_Config.EnableCommand.prmBool) {
+            return false;
+        }
+        // Saving an aircraft command is available to players, as before.  The
+        // command is executed later as this same player, so CommandManager
+        // still applies the individual command's permission checks.
+        return true;
     }
     
     public String getCommandName() {
@@ -48,16 +55,19 @@ public class MCH_Command extends CommandBase
     }
     
     public static boolean checkCommandPermission(final ICommandSender sender, final String cmd) {
+        if (sender == null || cmd == null || cmd.length() == 0) {
+            return false;
+        }
         if (new CommandGameMode().canCommandSenderUseCommand(sender)) {
             return true;
         }
-        if (sender instanceof EntityPlayer && cmd.length() > 0) {
+        if (sender instanceof EntityPlayer && MCH_MOD.config != null
+                && MCH_Config.CommandPermissionList != null) {
             final String playerName = ((EntityPlayer)sender).getGameProfile().getName();
-            final MCH_Config config = MCH_MOD.config;
             for (final MCH_Config.CommandPermission c : MCH_Config.CommandPermissionList) {
-                if (c.name.equals(cmd)) {
+                if (c != null && c.name != null && c.name.equals(cmd) && c.players != null) {
                     for (final String s : c.players) {
-                        if (s.equalsIgnoreCase(playerName)) {
+                        if (s != null && s.equalsIgnoreCase(playerName)) {
                             return true;
                         }
                     }
@@ -75,7 +85,8 @@ public class MCH_Command extends CommandBase
         // array, and that path prints the usage. Cancelling the event here
         // made Forge return before processCommand, so the player got nothing
         // at all. Only check the permission when there is a subcommand.
-        if (event.parameters.length <= 0 || event.parameters[0].length() <= 0) {
+        if (event.parameters == null || event.parameters.length <= 0
+                || event.parameters[0] == null || event.parameters[0].length() <= 0) {
             return;
         }
         if (!checkCommandPermission(event.sender, event.parameters[0])) {
@@ -117,6 +128,7 @@ public class MCH_Command extends CommandBase
             }
             final EntityPlayerMP player = getPlayer(sender, prm[1]);
             if (player != null) {
+                MCH_MultiplayPacketHandler.requestScreenshot(player);
                 MCH_PacketIndClient.send((EntityPlayer)player, 1, prm[1]);
             }
         }
@@ -128,7 +140,10 @@ public class MCH_Command extends CommandBase
             for (int i = 1; i < prm.length; ++i) {
                 final EntityPlayerMP player2 = getPlayer(sender, prm[i]);
                 if (player2 != null) {
-                    MCH_PacketIndClient.send((EntityPlayer)player2, 2, "" + MCH_MultiplayPacketHandler.getPlayerInfoId((EntityPlayer)reqPlayer));
+                    final int requestId = MCH_MultiplayPacketHandler.createModListRequest(reqPlayer, player2);
+                    if (requestId >= 0) {
+                        MCH_PacketIndClient.send((EntityPlayer)player2, 2, "" + requestId);
+                    }
                 }
             }
         }

@@ -14,9 +14,11 @@ import mcheli.wrapper.*;
 public class MCH_PacketNotifyHitBullet extends MCH_Packet
 {
     public int entityID_Ac;
+    public boolean valid;
     
     public MCH_PacketNotifyHitBullet() {
         this.entityID_Ac = -1;
+        this.valid = false;
     }
     
     @Override
@@ -26,11 +28,13 @@ public class MCH_PacketNotifyHitBullet extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_Ac = -1;
         }
     }
     

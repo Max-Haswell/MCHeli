@@ -18,8 +18,11 @@ public class MCH_PacketLightWeaponPlayerControl extends MCH_Packet
     public double useWeaponPosZ;
     public int cmpReload;
     public int camMode;
+    /** False when the incoming payload was truncated or malformed. */
+    public boolean valid;
     
     public MCH_PacketLightWeaponPlayerControl() {
+        this.valid = false;
         this.useWeapon = false;
         this.useWeaponOption1 = 0;
         this.useWeaponOption2 = 0;
@@ -37,6 +40,7 @@ public class MCH_PacketLightWeaponPlayerControl extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.useWeapon = (data.readByte() != 0);
             if (this.useWeapon) {
@@ -48,9 +52,13 @@ public class MCH_PacketLightWeaponPlayerControl extends MCH_Packet
             }
             this.cmpReload = data.readByte();
             this.camMode = data.readByte();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.valid = false;
+            this.useWeapon = false;
+            this.cmpReload = 0;
+            this.camMode = 0;
         }
     }
     

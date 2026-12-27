@@ -19,7 +19,15 @@ public class MCH_ContainerUavStation extends Container
     }
     
     public boolean canInteractWith(final EntityPlayer player) {
-        return this.uavStation.isUseableByPlayer(player);
+        return player != null && this.uavStation.riddenByEntity == player
+                && player.getDistanceSqToEntity(this.uavStation) <= 64.0
+                && this.uavStation.isUseableByPlayer(player);
+    }
+
+    public ItemStack transferStackInSlot(final EntityPlayer player, final int slot) {
+        // Shift-click support was not implemented by the original container.
+        // Keep that behavior while rejecting malformed slot requests.
+        return null;
     }
     
     public void onCraftMatrixChanged(final IInventory par1IInventory) {
@@ -37,7 +45,4 @@ public class MCH_ContainerUavStation extends Container
         }
     }
     
-    public ItemStack transferStackInSlot(final EntityPlayer player, final int slot) {
-        return null;
-    }
 }

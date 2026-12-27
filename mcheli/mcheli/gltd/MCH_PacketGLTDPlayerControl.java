@@ -19,8 +19,10 @@ public class MCH_PacketGLTDPlayerControl extends MCH_Packet
     public double useWeaponPosY;
     public double useWeaponPosZ;
     public boolean unmount;
+    public boolean valid;
     
     public MCH_PacketGLTDPlayerControl() {
+        this.valid = false;
         this.switchCameraMode = -1;
         this.switchWeapon = -1;
         this.useWeapon = false;
@@ -39,6 +41,7 @@ public class MCH_PacketGLTDPlayerControl extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.switchCameraMode = data.readByte();
             this.switchWeapon = data.readByte();
@@ -51,9 +54,12 @@ public class MCH_PacketGLTDPlayerControl extends MCH_Packet
                 this.useWeaponPosZ = data.readDouble();
             }
             this.unmount = (data.readByte() != 0);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.valid = false;
+            this.useWeapon = false;
+            this.unmount = false;
         }
     }
     

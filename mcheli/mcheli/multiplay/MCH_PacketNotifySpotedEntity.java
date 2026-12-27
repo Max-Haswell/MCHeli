@@ -15,8 +15,11 @@ public class MCH_PacketNotifySpotedEntity extends MCH_Packet
     public int count;
     public int num;
     public int[] entityId;
+    public boolean valid;
+    private static final int MAX_ENTITY_COUNT = 300;
     
     public MCH_PacketNotifySpotedEntity() {
+        this.valid = false;
         this.count = 0;
         this.num = 0;
         this.entityId = null;
@@ -27,29 +30,32 @@ public class MCH_PacketNotifySpotedEntity extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
-            this.count = data.readShort();
-            this.num = data.readShort();
-            if (this.num > 0) {
-                this.entityId = new int[this.num];
-                for (int i = 0; i < this.num; ++i) {
-                    this.entityId[i] = data.readInt();
-                }
+            this.count = data.readUnsignedShort();
+            this.num = data.readUnsignedShort();
+            if (this.num > MAX_ENTITY_COUNT || this.count > 30000) {
+                throw new IOException("Invalid spotted entity counts");
             }
-            else {
-                this.num = 0;
+            this.entityId = new int[this.num];
+            for (int i = 0; i < this.num; ++i) {
+                this.entityId[i] = data.readInt();
             }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.count = 0;
+            this.num = 0;
+            this.entityId = new int[0];
         }
     }
     
     public void writeData(final DataOutputStream dos) {
         try {
+            final int count = this.entityId == null ? 0 : Math.max(0, Math.min(this.num, this.entityId.length));
             dos.writeShort(this.count);
-            dos.writeShort(this.num);
-            for (int i = 0; i < this.num; ++i) {
+            dos.writeShort(count);
+            for (int i = 0; i < count; ++i) {
                 dos.writeInt(this.entityId[i]);
             }
         }

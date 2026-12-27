@@ -17,12 +17,14 @@ public class MCH_PacketModList extends MCH_Packet
     public int id;
     public int num;
     public List<String> list;
+    public boolean valid;
     
     public MCH_PacketModList() {
         this.firstData = false;
         this.id = 0;
         this.num = 0;
         this.list = new ArrayList<String>();
+        this.valid = true;
     }
     
     public int getMessageID() {
@@ -30,22 +32,39 @@ public class MCH_PacketModList extends MCH_Packet
     }
     
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.firstData = (data.readByte() == 1);
             this.id = data.readInt();
             this.num = data.readInt();
             // num is a packet-supplied loop bound; the sender chunks the list
             // at ~1 KiB, so anything above this cap is malformed.
-            if (this.num < 0 || this.num > 4096) {
+            if (this.num < 0 || this.num > 512) {
                 this.num = 0;
+                this.list.clear();
                 return;
             }
             for (int i = 0; i < this.num; ++i) {
-                this.list.add(data.readUTF());
+                // readUTF uses an unsigned-short length.  Bound the string
+                // before decoding it.  ByteArrayDataInput has no available();
+                // readFully rejects a truncated body via the catch below.
+                final int length = data.readUnsignedShort();
+                if (length > 4096) {
+                    throw new EOFException("Invalid mod-list string length");
+                }
+                final byte[] encoded = new byte[length + 2];
+                encoded[0] = (byte)(length >>> 8);
+                encoded[1] = (byte)length;
+                data.readFully(encoded, 2, length);
+                this.list.add(new DataInputStream(new ByteArrayInputStream(encoded)).readUTF());
             }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            // A malformed network packet is not a server error.  Fail the
+            // whole packet rather than exposing a partially populated list.
+            this.num = 0;
+            this.list.clear();
         }
     }
     
@@ -91,5 +110,21 @@ public class MCH_PacketModList extends MCH_Packet
             p.num = p.list.size();
             W_Network.sendToServer((W_PacketBase)p);
         }
+        else if (isFirst) {
+            // An empty mod list still needs a first packet so the requester
+            // receives its header and the server can complete the request.
+            p = new MCH_PacketModList();
+            p.id = id;
+            p.firstData = true;
+            p.num = 0;
+            W_Network.sendToServer((W_PacketBase)p);
+        }
+        // A zero-length packet is the end-of-list marker.  It is separate
+        // from the final data chunk so the server can retire the request.
+        final MCH_PacketModList end = new MCH_PacketModList();
+        end.id = id;
+        end.firstData = false;
+        end.num = 0;
+        W_Network.sendToServer((W_PacketBase)end);
     }
 }

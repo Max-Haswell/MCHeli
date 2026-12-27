@@ -14,10 +14,12 @@ public class MCH_PacketIndReload extends MCH_Packet
 {
     public int entityID_Ac;
     public int weaponID;
+    public boolean valid;
     
     public MCH_PacketIndReload() {
         this.entityID_Ac = -1;
         this.weaponID = -1;
+        this.valid = false;
     }
     
     @Override
@@ -27,12 +29,15 @@ public class MCH_PacketIndReload extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
             this.weaponID = data.readByte();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_Ac = -1;
+            this.weaponID = -1;
         }
     }
     

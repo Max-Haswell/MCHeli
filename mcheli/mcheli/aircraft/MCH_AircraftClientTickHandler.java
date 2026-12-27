@@ -258,6 +258,8 @@ public abstract class MCH_AircraftClientTickHandler extends MCH_ClientTickHandle
             }
             else if (this.KeySwWeaponMode.isKeyDown()) {
                 ac.switchCurrentWeaponMode((Entity)player);
+                pc.switchWeaponMode = true;
+                send = true;
             }
             else if (this.KeyUseWeapon.isKeyPress() && ac.useCurrentWeapon((Entity)player)) {
                 pc.useWeapon = true;

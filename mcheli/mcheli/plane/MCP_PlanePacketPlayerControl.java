@@ -22,11 +22,15 @@ public class MCP_PlanePacketPlayerControl extends MCH_PacketPlayerControlBase
     
     public void readData(final ByteArrayDataInput data) {
         super.readData(data);
+        if (!this.valid) {
+            return;
+        }
         try {
             this.switchVtol = data.readByte();
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.valid = false;
+            this.useWeapon = false;
         }
     }
     

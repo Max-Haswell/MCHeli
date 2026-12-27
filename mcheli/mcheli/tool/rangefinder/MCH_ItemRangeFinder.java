@@ -27,7 +27,7 @@ public class MCH_ItemRangeFinder extends W_Item
     }
     
     public static boolean canUse(final EntityPlayer player) {
-        if (player == null) {
+        if (player == null || player.isDead) {
             return false;
         }
         if (player.worldObj == null) {
@@ -51,8 +51,16 @@ public class MCH_ItemRangeFinder extends W_Item
         return true;
     }
     
+    /** Common-side elapsed use time; EntityPlayer.getItemInUseDuration is
+     * client-only in Minecraft 1.7.10. */
+    public static int getItemUseDuration(final EntityPlayer player, final ItemStack itemStack) {
+        return W_EntityPlayer.getItemUseDuration(player, itemStack);
+    }
+
     public static boolean isUsingScope(final EntityPlayer player) {
-        return player.getItemInUseDuration() > 8 || MCH_ItemRangeFinder.continueUsingItem;
+        final ItemStack itemStack = player != null ? player.getCurrentEquippedItem() : null;
+        return getItemUseDuration(player, itemStack) > 8
+                || (player != null && player.worldObj.isRemote && MCH_ItemRangeFinder.continueUsingItem);
     }
     
     public static void onStartUseItem() {

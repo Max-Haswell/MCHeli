@@ -15,11 +15,13 @@ public class MCH_PacketTitle extends MCH_Packet
     public IChatComponent chatComponent;
     public int showTime;
     public int position;
+    public boolean valid;
     
     public MCH_PacketTitle() {
         this.chatComponent = null;
         this.showTime = 1;
         this.position = 0;
+        this.valid = false;
     }
     
     @Override
@@ -29,13 +31,17 @@ public class MCH_PacketTitle extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
-            this.chatComponent = IChatComponent.Serializer.jsonToComponent(data.readUTF());
+            this.chatComponent = IChatComponent.Serializer.jsonToComponent(readString(data, 16384));
             this.showTime = data.readShort();
             this.position = data.readShort();
+            this.valid = this.chatComponent != null;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.chatComponent = null;
+            this.showTime = 0;
+            this.position = 0;
         }
     }
     

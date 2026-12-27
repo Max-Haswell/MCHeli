@@ -342,6 +342,9 @@ public class MCH_WeaponSet
     public boolean use(final MCH_WeaponParam prm) {
         final MCH_WeaponBase crtWpn = this.getCurrentWeapon();
         if (crtWpn != null && crtWpn.getInfo() != null) {
+            if (!crtWpn.worldObj.isRemote && !isValidServerOptions(prm, crtWpn)) {
+                return false;
+            }
             final MCH_WeaponInfo info = crtWpn.getInfo();
             if ((this.getAmmoNumMax() <= 0 || this.getAmmoNum() > 0) && (info.maxHeatCount <= 0 || this.currentHeat < info.maxHeatCount)) {
                 crtWpn.canPlaySound = (this.soundWait == 0);
@@ -356,6 +359,14 @@ public class MCH_WeaponSet
                 prm.rotYaw = MathHelper.wrapAngleTo180_float(prm.rotYaw);
                 prm.rotPitch = MathHelper.wrapAngleTo180_float(prm.rotPitch);
                 if (crtWpn.use(prm)) {
+                    if (!crtWpn.worldObj.isRemote && prm.user instanceof EntityPlayer
+                            && crtWpn instanceof MCH_WeaponEntitySeeker
+                            && ((MCH_WeaponEntitySeeker)crtWpn).guidanceSystem != null) {
+                        // A replayed packet must not reuse the same completed
+                        // lock for another shot.  The next server tick starts
+                        // a fresh lock with the normal lock time.
+                        ((MCH_WeaponEntitySeeker)crtWpn).guidanceSystem.clearLock();
+                    }
                     if (info.maxHeatCount > 0) {
                         this.cooldownSpeed = 1;
                         this.currentHeat += crtWpn.heatCount;
@@ -395,6 +406,76 @@ public class MCH_WeaponSet
         return prm.result;
     }
     
+    private static boolean isValidServerOptions(final MCH_WeaponParam prm, final MCH_WeaponBase weapon) {
+        if (prm == null || prm.entity == null || prm.user == null || weapon == null
+                || weapon.getInfo() == null || prm.entity.isDead || prm.user.isDead
+                || prm.entity.worldObj != weapon.worldObj || prm.user.worldObj != weapon.worldObj) {
+            return false;
+        }
+        final int fixedMode = weapon.getInfo().fixMode;
+        final int maxMode = Math.max(Math.max(0, weapon.numMode - 1), fixedMode);
+        if (prm.option2 < 0 || prm.option2 > maxMode) {
+            return false;
+        }
+        if (!(weapon instanceof MCH_WeaponEntitySeeker)) {
+            // These weapons consume option1 as their mode selector.  Do not
+            // let a packet choose a mode which the client did not select.
+            if (weapon instanceof MCH_WeaponMachineGun2 || weapon instanceof MCH_WeaponRocket
+                    || weapon instanceof MCH_WeaponTvMissile || weapon instanceof MCH_WeaponMarkerRocket) {
+                return prm.option1 == weapon.getCurrentMode();
+            }
+            return prm.option1 >= 0 && prm.option1 <= maxMode;
+        }
+
+        final Entity target = prm.user.worldObj.getEntityByID(prm.option1);
+        if (target == null || target.isDead || target == prm.user || target == prm.entity) {
+            return false;
+        }
+        if (!(prm.user instanceof EntityPlayer)) {
+            // Only the server-controlled gunner AI may choose a seeker target
+            // without a player lock.  Do not extend that exception to an
+            // arbitrary non-player entity supplied by another caller.
+            if (!(prm.user instanceof MCH_EntityGunner)) {
+                return false;
+            }
+            // Gunner AI chooses its target on the server.  Its vertical range
+            // can exceed the generic seeker lock range, so only validate the
+            // server-selected entity here.
+            return true;
+        }
+        final MCH_WeaponGuidanceSystem guidance = ((MCH_WeaponEntitySeeker)weapon).guidanceSystem;
+        if (guidance == null || !guidance.isLockComplete() || !guidance.isLockOwnedBy(prm.user)
+                || !guidance.canLockEntity(target)) {
+            return false;
+        }
+        // A completed lock is bound to one entity.  In particular, a stale
+        // lastLockEntity left by clearLock() is not sufficient.
+        final Entity lockedTarget = guidance.getTargetEntity();
+        if (lockedTarget == null || lockedTarget != guidance.lastLockEntity || lockedTarget != target) {
+            return false;
+        }
+        if (weapon instanceof MCH_WeaponATMissile && prm.option2 != weapon.getCurrentMode()) {
+            return false;
+        }
+        final Entity locker = guidance.getLockEntity(prm.user);
+        if (locker == null || locker.isDead || locker == target) {
+            return false;
+        }
+        final double range = guidance.getEffectiveLockRange(target);
+        if (range <= 0.0 || Double.isNaN(range) || Double.isInfinite(range)
+                || target.getDistanceSqToEntity(locker) > range * range) {
+            return false;
+        }
+        if (!MCH_WeaponGuidanceSystem.inLockRange(locker, prm.user.rotationYaw,
+                prm.user.rotationPitch, target, guidance.lockAngle)) {
+            return false;
+        }
+        final Vec3 from = Vec3.createVectorHelper(locker.posX, locker.posY, locker.posZ);
+        final Vec3 to = Vec3.createVectorHelper(target.posX, target.posY + target.height / 2.0, target.posZ);
+        final MovingObjectPosition hit = W_WorldFunc.clip(prm.user.worldObj, from, to, false, true, false);
+        return hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK;
+    }
+
     public void waitAndReloadByOther(final boolean reload) {
         final MCH_WeaponBase crtWpn = this.getCurrentWeapon();
         if (crtWpn != null && crtWpn.getInfo() != null) {

@@ -17,8 +17,10 @@ public class MCH_PacketIndRotation extends MCH_Packet
     public float pitch;
     public float roll;
     public boolean rollRev;
+    public boolean valid;
     
     public MCH_PacketIndRotation() {
+        this.valid = false;
         this.entityID_Ac = -1;
         this.yaw = 0.0f;
         this.pitch = 0.0f;
@@ -33,15 +35,17 @@ public class MCH_PacketIndRotation extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
             this.yaw = data.readFloat();
             this.pitch = data.readFloat();
             this.roll = data.readFloat();
             this.rollRev = (data.readByte() != 0);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_Ac = -1;
         }
     }
     

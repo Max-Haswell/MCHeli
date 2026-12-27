@@ -19,8 +19,11 @@ public class MCH_PacketNotifyAmmoNum extends MCH_Packet
     public byte num;
     public short[] ammo;
     public short[] restAmmo;
+    public boolean valid;
+    private static final int MAX_WEAPON_COUNT = 64;
     
     public MCH_PacketNotifyAmmoNum() {
+        this.valid = false;
         this.entityID_Ac = -1;
         this.all = false;
         this.weaponID = -1;
@@ -36,26 +39,37 @@ public class MCH_PacketNotifyAmmoNum extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
             this.all = (data.readByte() != 0);
             if (this.all) {
-                this.num = data.readByte();
-                this.ammo = new short[this.num];
-                this.restAmmo = new short[this.num];
-                for (int i = 0; i < this.num; ++i) {
+                final int count = data.readUnsignedByte();
+                if (count > MAX_WEAPON_COUNT) {
+                    throw new IOException("Too many weapon ammo entries");
+                }
+                this.num = (byte)count;
+                this.ammo = new short[count];
+                this.restAmmo = new short[count];
+                for (int i = 0; i < count; ++i) {
                     this.ammo[i] = data.readShort();
                     this.restAmmo[i] = data.readShort();
                 }
             }
             else {
                 this.weaponID = data.readByte();
+                this.num = 1;
                 this.ammo = new short[] { data.readShort() };
                 this.restAmmo = new short[] { data.readShort() };
             }
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.all = false;
+            this.num = 0;
+            this.weaponID = -1;
+            this.ammo = new short[0];
+            this.restAmmo = new short[0];
         }
     }
     

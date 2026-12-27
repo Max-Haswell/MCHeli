@@ -18,7 +18,9 @@ public class MCH_CommandPacketHandler
         }
         final MCH_PacketTitle req = new MCH_PacketTitle();
         req.readData(data);
-        MCH_MOD.proxy.printChatMessage(req.chatComponent, req.showTime, req.position);
+        if (req.valid && req.chatComponent != null) {
+            MCH_MOD.proxy.printChatMessage(req.chatComponent, req.showTime, req.position);
+        }
     }
     
     public static void onPacketSave(final EntityPlayer player, final ByteArrayDataInput data) {
@@ -27,8 +29,11 @@ public class MCH_CommandPacketHandler
         }
         final MCH_PacketCommandSave req = new MCH_PacketCommandSave();
         req.readData(data);
+        if (!req.valid || req.str == null || req.str.length() > 512) {
+            return;
+        }
         final MCH_EntityAircraft ac = MCH_EntityAircraft.getAircraft_RiddenOrControl((Entity)player);
-        if (ac != null) {
+        if (ac != null && MCH_AircraftPacketHandler.canControlAircraft(player, ac)) {
             ac.setCommand(req.str, player);
         }
     }

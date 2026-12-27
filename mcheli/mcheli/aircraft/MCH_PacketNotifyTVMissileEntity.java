@@ -13,8 +13,10 @@ public class MCH_PacketNotifyTVMissileEntity extends MCH_Packet
 {
     public int entityID_Ac;
     public int entityID_TVMissile;
+    public boolean valid;
     
     public MCH_PacketNotifyTVMissileEntity() {
+        this.valid = false;
         this.entityID_Ac = -1;
         this.entityID_TVMissile = -1;
     }
@@ -26,12 +28,15 @@ public class MCH_PacketNotifyTVMissileEntity extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
             this.entityID_TVMissile = data.readInt();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_Ac = -1;
+            this.entityID_TVMissile = -1;
         }
     }
     

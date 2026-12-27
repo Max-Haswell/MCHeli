@@ -12,9 +12,11 @@ import mcheli.wrapper.*;
 public class MCH_PacketCommandSave extends MCH_Packet
 {
     public String str;
+    public boolean valid;
     
     public MCH_PacketCommandSave() {
         this.str = "";
+        this.valid = false;
     }
     
     @Override
@@ -24,11 +26,13 @@ public class MCH_PacketCommandSave extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
-            this.str = data.readUTF();
+            this.str = readString(data, 512);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.str = "";
         }
     }
     

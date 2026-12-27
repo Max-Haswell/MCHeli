@@ -16,8 +16,10 @@ public class MCH_PacketNotifyOnMountEntity extends MCH_Packet
     public int entityID_Ac;
     public int entityID_rider;
     public int seatID;
+    public boolean valid;
     
     public MCH_PacketNotifyOnMountEntity() {
+        this.valid = false;
         this.entityID_Ac = -1;
         this.entityID_rider = -1;
         this.seatID = -1;
@@ -30,13 +32,17 @@ public class MCH_PacketNotifyOnMountEntity extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput data) {
+        this.valid = false;
         try {
             this.entityID_Ac = data.readInt();
             this.entityID_rider = data.readInt();
             this.seatID = data.readByte();
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.entityID_Ac = -1;
+            this.entityID_rider = -1;
+            this.seatID = -1;
         }
     }
     

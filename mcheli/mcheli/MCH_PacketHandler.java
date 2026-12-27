@@ -24,7 +24,18 @@ public class MCH_PacketHandler extends W_PacketHandler
 {
     @Override
     public void onPacket(final ByteArrayDataInput data, final EntityPlayer entityPlayer) {
+        if (entityPlayer == null || entityPlayer.worldObj == null || data == null) {
+            return;
+        }
         final int msgid = this.getMessageId(data);
+        // Message IDs use MSGID_SERVER for server-originated notifications and
+        // MSGID_CLIENT for client requests.  The SimpleNetworkWrapper channel
+        // itself is registered in both directions, so dispatch must enforce the
+        // direction as well; otherwise a client can invoke a server-only handler
+        // (and vice versa) by replaying a captured packet.
+        if (!isValidPacketDirection(msgid, entityPlayer.worldObj.isRemote)) {
+            return;
+        }
         switch (msgid) {
             default: {
                 MCH_Lib.DbgLog(entityPlayer.worldObj, "MCH_PacketHandler.onPacket invalid MSGID=0x%X(%d)", new Object[] { msgid, msgid });
@@ -177,12 +188,70 @@ public class MCH_PacketHandler extends W_PacketHandler
         }
     }
     
+    private static boolean isValidPacketDirection(final int msgid, final boolean clientSide) {
+        /*
+         * The original protocol uses the two high bits as message categories,
+         * not as a reliable transport direction.  In particular, IndClient,
+         * IndNotifyAmmoNum and NotifyClientSetting are sent to the server but
+         * carry the notification bit, while IndClient itself is sent to the
+         * client.  Use the actual send/receive contracts instead of guessing
+         * from the numeric ID.  clientSide is the side receiving the packet.
+         */
+        switch (msgid) {
+            case MCH_Packet.MSGID_EFFECT_EXPLOSION:
+            case MCH_Packet.MSGID_NOTIFY_SERVER_SETTINGS:
+            case MCH_Packet.MSGID_NOTIFY_SPOTED_ENTITY:
+            case MCH_Packet.MSGID_NOTIFY_MARK_POINT:
+            case MCH_Packet.MSGID_IND_CLIENT:
+            case MCH_Packet.MSGID_COMMAND_TITLE:
+            case MCH_Packet.MSGID_SEAT_LIST_RESPONSE:
+            case MCH_Packet.MSGID_NOTIFY_TVMISSILE:
+            case MCH_Packet.MSGID_NOTIFY_WEAPON_ID:
+            case MCH_Packet.MSGID_NOTIFY_HIT_BULLET:
+            case MCH_Packet.MSGID_NOTIFY_AMMO_NUM:
+            case MCH_Packet.MSGID_NOTIFY_MOUNT:
+            case MCH_Packet.MSGID_STATUS_RESPONSE:
+                return clientSide;
+
+            case MCH_Packet.MSGID_IND_OPEN_SCREEN:
+            case MCH_Packet.MSGID_IND_MULTIPLAY_COMMAND:
+            case MCH_Packet.MSGID_IND_SPOT_ENTITY:
+            case MCH_Packet.MSGID_LARGE_DATA:
+            case MCH_Packet.MSGID_COMMAND_SAVE:
+            case MCH_Packet.MSGID_SEAT_LIST_REQUEST:
+            case MCH_Packet.MSGID_SEAT_PLAYER_CONTROL:
+            case MCH_Packet.MSGID_IND_RELOAD:
+            case MCH_Packet.MSGID_IND_NOTIFY_AMMO_NUM:
+            case MCH_Packet.MSGID_IND_ROTATION:
+            case MCH_Packet.MSGID_NOTIFY_INFO_RELOADED:
+            case MCH_Packet.MSGID_NOTIFY_CLIENT_SETTING:
+            case MCH_Packet.MSGID_STATUS_REQUEST:
+            case MCH_Packet.MSGID_HELI_PLAYER_CONTROL:
+            case MCH_Packet.MSGID_GLTD_PLAYER_CONTROL:
+            case MCH_Packet.MSGID_PLANE_PLAYER_CONTROL:
+            case MCH_Packet.MSGID_LW_PLAYER_CONTROL:
+            case MCH_Packet.MSGID_VEHICLE_PLAYER_CONTROL:
+            case MCH_Packet.MSGID_UAV_STATUS:
+            case MCH_Packet.MSGID_DTABLE_CREATE:
+            case MCH_Packet.MSGID_TANK_PLAYER_CONTROL:
+                return !clientSide;
+
+            case MCH_Packet.MSGID_NOTIFY_LOCK:
+            case MCH_Packet.MSGID_MOD_LIST:
+                // Both directions exist: lock alerts are requests and alerts,
+                // and mod-list packets contain request chunks and responses.
+                // Each receiving handler performs its own authorization.
+                return true;
+            default:
+                return false;
+        }
+    }
+
     protected int getMessageId(final ByteArrayDataInput data) {
         try {
             return data.readInt();
         }
         catch (Exception e) {
-            e.printStackTrace();
             return 0;
         }
     }

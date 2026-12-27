@@ -16,8 +16,10 @@ public class MCH_PacketNotifyClientSetting extends MCH_Packet
     public boolean planeAutoThrottleDown;
     public boolean tankAutoThrottleDown;
     public boolean shaderSupport;
+    public boolean valid;
     
     public MCH_PacketNotifyClientSetting() {
+        this.valid = false;
         this.dismountAll = true;
         this.shaderSupport = false;
     }
@@ -29,6 +31,7 @@ public class MCH_PacketNotifyClientSetting extends MCH_Packet
     
     @Override
     public void readData(final ByteArrayDataInput di) {
+        this.valid = false;
         try {
             byte data = 0;
             data = di.readByte();
@@ -37,9 +40,14 @@ public class MCH_PacketNotifyClientSetting extends MCH_Packet
             this.planeAutoThrottleDown = this.getBit(data, 2);
             this.tankAutoThrottleDown = this.getBit(data, 3);
             this.shaderSupport = this.getBit(data, 4);
+            this.valid = true;
         }
         catch (Exception e) {
-            e.printStackTrace();
+            this.dismountAll = false;
+            this.heliAutoThrottleDown = false;
+            this.planeAutoThrottleDown = false;
+            this.tankAutoThrottleDown = false;
+            this.shaderSupport = false;
         }
     }
     
