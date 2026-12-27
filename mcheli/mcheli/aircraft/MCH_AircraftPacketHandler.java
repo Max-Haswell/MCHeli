@@ -14,6 +14,7 @@ import mcheli.weapon.*;
 import mcheli.uav.*;
 import mcheli.command.*;
 import net.minecraft.world.*;
+import net.minecraft.util.*;
 import java.util.*;
 
 public class MCH_AircraftPacketHandler
@@ -82,15 +83,29 @@ public class MCH_AircraftPacketHandler
             if (!canControlAircraft(player, ac)
                     || Float.isNaN(req.yaw) || Float.isInfinite(req.yaw)
                     || Float.isNaN(req.pitch) || Float.isInfinite(req.pitch)
-                    || Float.isNaN(req.roll) || Float.isInfinite(req.roll)) {
+                    || Float.isNaN(req.roll) || Float.isInfinite(req.roll)
+                    || Math.abs(req.yaw) > 360.0f || Math.abs(req.pitch) > 180.0f
+                    || Math.abs(req.roll) > 360.0f) {
                 return;
             }
-            ac.setRotRoll(req.roll);
-            if (req.rollRev) {
-                MCH_Lib.DbgLog(ac.worldObj, "onPacketIndRotation Error:req.rollRev y=%.2f, p=%.2f, r=%.2f", req.yaw, req.pitch, req.roll);
+            final float yaw = MathHelper.wrapAngleTo180_float(req.yaw);
+            float pitch = req.pitch;
+            float roll = MathHelper.wrapAngleTo180_float(req.roll);
+            if (ac.getAcInfo() != null && ac.getAcInfo().limitRotation) {
+                // Apply the same server-side aircraft limits as setAngles();
+                // the packet must not bypass them by supplying absolute angles.
+                pitch = MCH_Lib.RNG(pitch, ac.getAcInfo().minRotationPitch, ac.getAcInfo().maxRotationPitch);
+                roll = MCH_Lib.RNG(roll, ac.getAcInfo().minRotationRoll, ac.getAcInfo().maxRotationRoll);
+            }
+            ac.setRotRoll(roll);
+            if (req.rollRev && ac.aircraftRollRev) {
+                // rollRev is a client notification flag, not an authority to
+                // rotate other players.  Only a server-set roll reversal may
+                // perform that crew-wide adjustment.
+                MCH_Lib.DbgLog(ac.worldObj, "onPacketIndRotation rollRev y=%.2f, p=%.2f, r=%.2f", yaw, pitch, roll);
                 if (ac.getRiddenByEntity() != null) {
-                    ac.getRiddenByEntity().rotationYaw = req.yaw;
-                    ac.getRiddenByEntity().prevRotationYaw = req.yaw;
+                    ac.getRiddenByEntity().rotationYaw = yaw;
+                    ac.getRiddenByEntity().prevRotationYaw = yaw;
                 }
                 for (int sid = 0; sid < ac.getSeatNum(); ++sid) {
                     final Entity entity = ac.getEntityBySeatId(1 + sid);
@@ -100,8 +115,8 @@ public class MCH_AircraftPacketHandler
                     }
                 }
             }
-            ac.setRotYaw(req.yaw);
-            ac.setRotPitch(req.pitch);
+            ac.setRotYaw(yaw);
+            ac.setRotPitch(pitch);
         }
     }
     

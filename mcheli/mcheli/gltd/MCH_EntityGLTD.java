@@ -125,10 +125,6 @@ public class MCH_EntityGLTD extends W_Entity
         this.setBeenAttacked();
         final boolean flag = ds.getEntity() instanceof EntityPlayer && ((EntityPlayer)ds.getEntity()).capabilities.isCreativeMode;
         if (flag || this.getDamageTaken() > 40.0f) {
-            this.camera.initCamera(0, this.riddenByEntity);
-            if (this.riddenByEntity != null) {
-                this.riddenByEntity.mountEntity((Entity)this);
-            }
             if (!flag) {
                 this.dropItemWithOffset(MCH_MOD.itemGLTD, 1, 0.0f);
             }
@@ -138,6 +134,17 @@ public class MCH_EntityGLTD extends W_Entity
         return true;
     }
     
+    @Override
+    public void setDead() {
+        if (!this.worldObj.isRemote) {
+            // Release the operator before the entity is removed.  In
+            // particular, never mount the rider back onto this dead GLTD.
+            this.camera.initCamera(0, this.riddenByEntity);
+            this.unmountEntity();
+        }
+        super.setDead();
+    }
+
     @SideOnly(Side.CLIENT)
     public void performHurtAnimation() {
     }

@@ -186,6 +186,11 @@ public class MCH_EntityUavStation extends W_EntityContainer
     
     @Override
     public void setDead() {
+        if (!this.worldObj.isRemote) {
+            // A station can be removed by damage, commands, or world cleanup.
+            // Always release its operator and detach the controlled aircraft.
+            this.unmountEntity(true);
+        }
         super.setDead();
     }
     
@@ -221,13 +226,11 @@ public class MCH_EntityUavStation extends W_EntityContainer
         }
         this.setBeenAttacked();
         if (damage > 0.0f) {
-            if (this.riddenByEntity != null) {
-                this.riddenByEntity.mountEntity((Entity)this);
-            }
+            final Entity rider = this.riddenByEntity;
             this.dropContentsWhenDead = true;
             this.setDead();
             if (!isDamegeSourcePlayer) {
-                MCH_Explosion.newExplosion(this.worldObj, (Entity)null, this.riddenByEntity, this.posX, this.posY, this.posZ, 1.0f, 0.0f, true, true, false, false, 0);
+                MCH_Explosion.newExplosion(this.worldObj, (Entity)null, rider, this.posX, this.posY, this.posZ, 1.0f, 0.0f, true, true, false, false, 0);
             }
             if (!isCreative) {
                 final int kind = this.getKind();
@@ -590,23 +593,21 @@ public class MCH_EntityUavStation extends W_EntityContainer
     }
     
     public void unmountEntity(final boolean unmountAllEntity) {
-        Entity rByEntity = null;
-        if (this.riddenByEntity != null) {
-            if (!this.worldObj.isRemote) {
-                rByEntity = this.riddenByEntity;
-                this.riddenByEntity.mountEntity((Entity)null);
-            }
-        }
-        else if (this.lastRiddenByEntity != null) {
+        // Keep the rider reference on both sides.  The old code only saved it
+        // on the server and then tried to close the screen only on the client,
+        // so a live client rider could be left with a stale GUI reference.
+        Entity rByEntity = this.riddenByEntity;
+        if (rByEntity == null) {
             rByEntity = this.lastRiddenByEntity;
+        }
+        if (this.riddenByEntity != null && !this.worldObj.isRemote) {
+            this.riddenByEntity.mountEntity((Entity)null);
         }
         if (this.getControlAircract() != null) {
             this.getControlAircract().setUavStation((MCH_EntityUavStation)null);
         }
         this.setControlAircract(null);
-        if (this.worldObj.isRemote) {
-            W_EntityPlayer.closeScreen(rByEntity);
-        }
+        W_EntityPlayer.closeScreen(rByEntity);
         this.riddenByEntity = null;
         this.lastRiddenByEntity = null;
     }

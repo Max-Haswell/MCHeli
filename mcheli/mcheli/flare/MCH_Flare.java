@@ -22,7 +22,13 @@ public class MCH_Flare
     public int numFlare;
     public int tick;
     private int flareType;
-    private static FlareParam[] FLARE_DATA;
+    /*
+     * Flare parameters contain a client/server delay and are inner-class
+     * instances.  Keeping them in a static array made the first world decide
+     * the timing for every later world and retained that world through the
+     * inner-class reference.  Each flare controller now owns its small table.
+     */
+    private final FlareParam[] flareData = new FlareParam[11];
     
     public MCH_Flare(final World w, final MCH_EntityAircraft ac) {
         this.worldObj = w;
@@ -31,20 +37,18 @@ public class MCH_Flare
         this.tick = 0;
         this.numFlare = 0;
         this.flareType = 0;
-        if (MCH_Flare.FLARE_DATA == null) {
-            final int delay = w.isRemote ? 50 : 0;
-            (MCH_Flare.FLARE_DATA = new FlareParam[11])[1] = new FlareParam(1, 3, 200 + delay, 100, 16);
-            MCH_Flare.FLARE_DATA[2] = new FlareParam(3, 5, 300 + delay, 200, 16);
-            MCH_Flare.FLARE_DATA[3] = new FlareParam(2, 3, 200 + delay, 100, 16);
-            MCH_Flare.FLARE_DATA[4] = new FlareParam(1, 3, 200 + delay, 100, 16);
-            MCH_Flare.FLARE_DATA[5] = new FlareParam(2, 3, 200 + delay, 100, 16);
-            MCH_Flare.FLARE_DATA[10] = new FlareParam(8, 1, 250 + delay, 60, 1);
-            MCH_Flare.FLARE_DATA[0] = MCH_Flare.FLARE_DATA[1];
-            MCH_Flare.FLARE_DATA[6] = MCH_Flare.FLARE_DATA[1];
-            MCH_Flare.FLARE_DATA[7] = MCH_Flare.FLARE_DATA[1];
-            MCH_Flare.FLARE_DATA[8] = MCH_Flare.FLARE_DATA[1];
-            MCH_Flare.FLARE_DATA[9] = MCH_Flare.FLARE_DATA[1];
-        }
+        final int delay = w.isRemote ? 50 : 0;
+        this.flareData[1] = new FlareParam(1, 3, 200 + delay, 100, 16);
+        this.flareData[2] = new FlareParam(3, 5, 300 + delay, 200, 16);
+        this.flareData[3] = new FlareParam(2, 3, 200 + delay, 100, 16);
+        this.flareData[4] = new FlareParam(1, 3, 200 + delay, 100, 16);
+        this.flareData[5] = new FlareParam(2, 3, 200 + delay, 100, 16);
+        this.flareData[10] = new FlareParam(8, 1, 250 + delay, 60, 1);
+        this.flareData[0] = this.flareData[1];
+        this.flareData[6] = this.flareData[1];
+        this.flareData[7] = this.flareData[1];
+        this.flareData[8] = this.flareData[1];
+        this.flareData[9] = this.flareData[1];
     }
     
     public boolean isInPreparation() {
@@ -53,7 +57,7 @@ public class MCH_Flare
     
     public boolean isUsing() {
         final int type = this.getFlareType();
-        return this.tick != 0 && type >= 0 && type < MCH_Flare.FLARE_DATA.length && this.tick > MCH_Flare.FLARE_DATA[type].tickWait - MCH_Flare.FLARE_DATA[type].tickEnable;
+        return this.tick != 0 && type >= 0 && type < this.flareData.length && this.tick > this.flareData[type].tickWait - this.flareData[type].tickEnable;
     }
     
     public int getFlareType() {
@@ -79,22 +83,23 @@ public class MCH_Flare
     public boolean use(final int type) {
         boolean result = false;
         MCH_Lib.DbgLog(this.aircraft.worldObj, "MCH_Flare.use type = %d", type);
-        if (type <= 0 || type >= MCH_Flare.FLARE_DATA.length) {
+        if (type <= 0 || type >= this.flareData.length) {
+            return false;
+        }
+        if (this.tick != 0) {
             return false;
         }
         this.flareType = type;
         if (this.worldObj.isRemote) {
-            if (this.tick == 0) {
-                this.tick = MCH_Flare.FLARE_DATA[this.getFlareType()].tickWait;
-                result = true;
-                this.numFlare = 0;
-                W_McClient.DEF_playSoundFX("random.click", 1.0f, 1.0f);
-            }
+            this.tick = this.flareData[type].tickWait;
+            result = true;
+            this.numFlare = 0;
+            W_McClient.DEF_playSoundFX("random.click", 1.0f, 1.0f);
         }
         else {
             result = true;
             this.numFlare = 0;
-            this.tick = MCH_Flare.FLARE_DATA[this.getFlareType()].tickWait;
+            this.tick = this.flareData[type].tickWait;
             this.aircraft.getEntityData().setBoolean("FlareUsing", true);
         }
         return result;
@@ -102,13 +107,13 @@ public class MCH_Flare
     
     public void update() {
         final int type = this.getFlareType();
-        if (this.aircraft == null || this.aircraft.isDead || this.aircraft.getAcInfo() == null || type <= 0 || type >= MCH_Flare.FLARE_DATA.length) {
+        if (this.aircraft == null || this.aircraft.isDead || this.aircraft.getAcInfo() == null || type <= 0 || type >= this.flareData.length) {
             return;
         }
         if (this.tick > 0) {
             --this.tick;
         }
-        if (!this.worldObj.isRemote && this.tick > 0 && MCH_Flare.FLARE_DATA[type].interval > 0 && this.tick % MCH_Flare.FLARE_DATA[type].interval == 0 && this.numFlare < MCH_Flare.FLARE_DATA[type].numFlareMax) {
+        if (!this.worldObj.isRemote && this.tick > 0 && this.flareData[type].interval > 0 && this.tick % this.flareData[type].interval == 0 && this.numFlare < this.flareData[type].numFlareMax) {
             Vec3 v = this.aircraft.getAcInfo().flare.pos;
             v = this.aircraft.getTransformedPosition(v.xCoord, v.yCoord, v.zCoord, this.aircraft.prevPosX, this.aircraft.prevPosY, this.aircraft.prevPosZ);
             this.spawnFlare(v);
@@ -121,7 +126,7 @@ public class MCH_Flare
     private void spawnFlare(final Vec3 v) {
         ++this.numFlare;
         final int type = this.getFlareType();
-        final int num = MCH_Flare.FLARE_DATA[type].num;
+        final int num = this.flareData[type].num;
         double x = v.xCoord - this.aircraft.motionX * 2.0;
         double y = v.yCoord - this.aircraft.motionY * 2.0 - 1.0;
         double z = v.zCoord - this.aircraft.motionZ * 2.0;
@@ -189,10 +194,6 @@ public class MCH_Flare
             }
             this.worldObj.spawnEntityInWorld((Entity)e);
         }
-    }
-    
-    static {
-        MCH_Flare.FLARE_DATA = null;
     }
     
     private class FlareParam

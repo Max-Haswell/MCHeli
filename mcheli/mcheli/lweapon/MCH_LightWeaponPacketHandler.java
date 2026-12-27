@@ -63,7 +63,11 @@ public class MCH_LightWeaponPacketHandler
             return;
         }
         final MCH_ItemLightWeaponBase lweapon = (MCH_ItemLightWeaponBase)is.getItem();
-        if (pc.camMode == 2 && MCH_ItemLightWeaponBase.isHeld(player)) {
+        if (pc.camMode == 2 && MCH_ItemLightWeaponBase.isHeld(player)
+                && MCH_ItemLightWeaponBase.getItemUseDuration(player, is) > 60) {
+            // Match the client's camera-mode gate.  A raw packet must not be
+            // able to grant night vision immediately after starting to use the
+            // weapon or keep refreshing it without the normal hold time.
             player.addPotionEffect(new PotionEffect(Potion.nightVision.getId(), 255, 0, false));
         }
         if (pc.camMode > 0) {

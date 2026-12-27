@@ -441,9 +441,19 @@ public class MCH_Command extends CommandBase
         if (y1 < 0 || y2 >= 256) {
             throw new CommandException("commands.setblock.outOfWorld", new Object[0]);
         }
-        final int blockNum = (x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1);
-        if (blockNum > 3000000) {
-            throw new CommandException("commands.setblock.tooManyBlocks " + blockNum + " limit=327680", new Object[] { blockNum, 3276800 });
+        final long dx = (long)x2 - x1 + 1L;
+        final long dy = (long)y2 - y1 + 1L;
+        final long dz = (long)z2 - z1 + 1L;
+        // Check the dimensions before multiplying.  This remains safe even
+        // for maliciously large int coordinates, where the product itself
+        // could overflow long and wrap back below the limit.
+        long blockNum = 3000001L;
+        if (dx > 0 && dy > 0 && dz > 0 && dx <= 3000000L && dy <= 3000000L && dz <= 3000000L
+                && dx <= 3000000L / dy && dx * dy <= 3000000L / dz) {
+            blockNum = dx * dy * dz;
+        }
+        if (blockNum > 3000000L) {
+            throw new CommandException("commands.setblock.tooManyBlocks " + blockNum + " limit=3000000", new Object[] { blockNum, 3000000L });
         }
         boolean result = false;
         final boolean keep = args.length >= 10 && args[9].equals("keep");

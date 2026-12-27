@@ -313,8 +313,12 @@ public class MCH_WeaponGuidanceSystem
         }
         if (entity.ridingEntity instanceof MCH_EntityUavStation) {
             final MCH_EntityUavStation us = (MCH_EntityUavStation)entity.ridingEntity;
-            if (us.getControlAircract() != null) {
-                return (Entity)us.getControlAircract();
+            final MCH_EntityAircraft controlled = us.getControlAircract();
+            if (controlled != null && !us.isDead && us.riddenByEntity == entity
+                    && !controlled.isDead && controlled.worldObj == entity.worldObj
+                    && (!(entity instanceof EntityPlayer)
+                            || controlled.checkTeam((EntityPlayer)entity))) {
+                return (Entity)controlled;
             }
         }
         return entity;

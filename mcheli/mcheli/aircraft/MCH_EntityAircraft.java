@@ -1387,7 +1387,8 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public boolean canSwitchSearchLight(final Entity entity) {
-        return this.haveSearchLight() && this.getSeatIdByEntity(entity) <= 1;
+        final int seatId = this.getSeatIdByEntity(entity);
+        return this.haveSearchLight() && seatId >= 0 && seatId <= 1;
     }
     
     public boolean isSearchLightON() {
@@ -2992,15 +2993,16 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
     }
     
     public boolean useFlare(final int type) {
-        if (this.getAcInfo() == null || !this.getAcInfo().haveFlare()) {
+        if (this.getAcInfo() == null || !this.getAcInfo().haveFlare() || !this.canUseFlare()) {
             return false;
         }
         for (final int i : this.getAcInfo().flare.types) {
-            if (i == type) {
+            if (i == type && this.flareDv.use(type)) {
+                // Set the cooldown flag only after the flare was actually
+                // accepted.  A failed attempt must not leave the aircraft
+                // permanently unable to use its flares.
                 this.setCommonStatus(0, true);
-                if (this.flareDv.use(type)) {
-                    return true;
-                }
+                return true;
             }
         }
         return false;
@@ -3069,6 +3071,13 @@ public abstract class MCH_EntityAircraft extends W_EntityContainer implements MC
             final Entity controlled = station.getControlAircract();
             if (!station.isDead && station.riddenByEntity == entity && controlled != null
                     && (controlled == this || W_Entity.isEqual(controlled, this))) {
+                // Keep seat recognition and packet authorization consistent.
+                // A player riding somebody else's UAV station is not a pilot
+                // merely because the station happens to control this aircraft.
+                if (!(entity instanceof EntityPlayer)
+                        || !this.checkTeam((EntityPlayer)entity)) {
+                    return -1;
+                }
                 return 0;
             }
         }

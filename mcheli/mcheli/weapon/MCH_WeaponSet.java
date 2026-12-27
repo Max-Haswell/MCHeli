@@ -9,6 +9,7 @@ import mcheli.*;
 import mcheli.wrapper.*;
 import net.minecraft.entity.*;
 import mcheli.vehicle.*;
+import mcheli.aircraft.*;
 import net.minecraft.util.*;
 import net.minecraft.entity.player.*;
 import mcheli.mob.*;
@@ -459,6 +460,12 @@ public class MCH_WeaponSet
         }
         final Entity locker = guidance.getLockEntity(prm.user);
         if (locker == null || locker.isDead || locker == target) {
+            return false;
+        }
+        // A lock belongs to the firing aircraft (or its physical pilot), not
+        // to an unrelated aircraft remotely controlled by the same station.
+        if (prm.entity instanceof MCH_EntityAircraft
+                && locker != prm.entity && locker != prm.user) {
             return false;
         }
         final double range = guidance.getEffectiveLockRange(target);
