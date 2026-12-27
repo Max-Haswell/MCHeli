@@ -97,6 +97,13 @@ public class MCH_AircraftPacketHandler
                 pitch = MCH_Lib.RNG(pitch, ac.getAcInfo().minRotationPitch, ac.getAcInfo().maxRotationPitch);
                 roll = MCH_Lib.RNG(roll, ac.getAcInfo().minRotationRoll, ac.getAcInfo().maxRotationRoll);
             }
+            if (MCH_Config.EnableRotationLimit.prmBool) {
+                // MCH_ServerSettings is synchronized to the client.  The
+                // dedicated server must enforce the global limits from its own
+                // configuration instead of relying on that client-side state.
+                pitch = MCH_Lib.RNG(pitch, MCH_Config.PitchLimitMin.prmInt, MCH_Config.PitchLimitMax.prmInt);
+                roll = MCH_Lib.RNG(roll, -MCH_Config.RollLimit.prmInt, MCH_Config.RollLimit.prmInt);
+            }
             ac.setRotRoll(roll);
             if (req.rollRev && ac.aircraftRollRev) {
                 // rollRev is a client notification flag, not an authority to

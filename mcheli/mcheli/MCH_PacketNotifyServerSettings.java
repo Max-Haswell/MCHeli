@@ -32,7 +32,7 @@ public class MCH_PacketNotifyServerSettings extends MCH_Packet
         this.enableDebugBoundingBox = true;
         this.enableRotationLimit = false;
         this.pitchLimitMax = 10;
-        this.pitchLimitMin = 10;
+        this.pitchLimitMin = -10;
         this.rollLimit = 35;
     }
     
