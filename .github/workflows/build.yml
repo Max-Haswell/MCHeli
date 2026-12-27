@@ -1,19 +1,17 @@
 name: build
 
 on:
+  # Releases are created for branch pushes only. Renaming or pushing a tag
+  # must not recursively create another release.
   push:
+    branches:
+      - '**'
   pull_request:
 
 # Two pushes in quick succession must not race over the same release/tag.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  # Bump the release version on every published build:
-  #   1 change  -> +1  (1.0.4 -> 1.0.5)
-  #   2 changes -> +2  (1.0.4 -> 1.0.6)
-  VERSION_STEP: '1'
 
 jobs:
   build:
@@ -32,39 +30,22 @@ jobs:
         run: |
           set -euo pipefail
           set -x
-          step=${VERSION_STEP:-1}
 
-          # Tags of the PREVIOUS releases (the one we are about to publish does
-          # not exist yet, so the newest tag is the previous release).
-          tags=$(git tag --list 'v*' --sort=-v:refname)
-          echo "tags:"; echo "$tags"
-          latest=$(echo "$tags" | head -1 || true)
+          # Release numbers are sequential: v1, v2, v3, ... . Only numeric
+          # tags participate; old v1.0.x tags are historical and must not
+          # affect the new numbering. The release for this push does not have
+          # a tag yet, so the greatest existing numeric tag is the base.
+          latest=$(git tag --list 'v*' | grep -E '^v[0-9]+$' | sort -V -r | head -1 || true)
+          echo "tags:"; git tag --list 'v*' --sort=-v:refname
 
           if [ -n "$latest" ]; then
-            changes=$(git rev-list --count "${latest}..HEAD")
-            # Version of the previous release is the base for the increment:
-            #   1 change  -> +1   2 changes -> +2   ...
             base=${latest#v}
-            base=${base%-*}
+            newver=$((base + 1))
           else
-            changes=1
-            base=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
+            newver=1
           fi
-          [ "${changes:-0}" -lt 1 ] && changes=1
 
-          bump=$((changes * step))
-          newver=$(python3 - "$base" "$bump" << 'PY'
-          import sys
-          base, bump = sys.argv[1], int(sys.argv[2])
-          parts = [int(p) for p in base.split('.')]
-          while len(parts) < 3:
-              parts.append(0)
-          parts[-1] += bump
-          print('.'.join(str(p) for p in parts))
-          PY
-          )
-
-          echo "base=$base changes=$changes bump=$bump -> $newver"
+          echo "base=${latest:-none} -> $newver"
           {
             echo "version=$newver"
             echo "tag=v$newver"
@@ -104,7 +85,7 @@ jobs:
           fi
           exit $rc
 
-      # Release asset name: MCHeli-v1.0.5.jar (the jar inside keeps the
+      # Release asset name: MCHeli-v5.jar (the jar inside keeps the
       # ForgeGradle name, which does not matter for the mods folder).
       - name: Collect release jar
         shell: bash
