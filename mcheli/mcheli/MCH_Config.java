@@ -762,7 +762,7 @@ public class MCH_Config
         MCH_Config.putDesc("Collision_Tank_BreakableMaterial", "материалы блоков, которые ломает танк");
         MCH_Config.putDesc("Collision_EntityDamage", "техника наносит урон существам при наезде");
         MCH_Config.putDesc("Collision_EntityTankDamage", "танк наносит урон существам при наезде (отдельно от остальной техники)");
-        MCH_Config.putDesc("InfinityAmmo", "бесконечные патроны у всей техники (для песочницы)");
+        MCH_Config.putDesc("InfinityAmmo", "бесконечные патроны без перезарядки у всей техники (для песочницы; в креативе действуют автоматически)");
         MCH_Config.putDesc("InfinityFuel", "бесконечное топливо у всей техники (для песочницы)");
         MCH_Config.putDesc("DismountAll", "при посадке в технику высаживать всех пассажиров (каждый занимает своё место вручную)");
         MCH_Config.putDesc("MountMinecartHeli", "вертолёт можно поставить на вагонетку");

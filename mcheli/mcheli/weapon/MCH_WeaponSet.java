@@ -174,6 +174,24 @@ public class MCH_WeaponSet
         }
     }
     
+    private void refillInfinityAmmo() {
+        final MCH_WeaponInfo info = this.getInfo();
+        if (info == null) {
+            return;
+        }
+        // InfinityAmmo is a property of the shot, not a permanent property of
+        // the vehicle: a creative shooter gets a full magazine and reserve,
+        // while a survival shooter continues to spend the stored ammunition.
+        this.countReloadWait = 0;
+        if (this.getAmmoNumMax() > 0 && this.getAmmoNum() != this.getAmmoNumMax()) {
+            this.setAmmoNum(this.getAmmoNumMax());
+        }
+        final int restNumMax = Math.max(0, info.maxAmmo - this.getAmmoNum());
+        if (this.getRestAllAmmoNum() != restNumMax) {
+            this.setRestAllAmmoNum(restNumMax);
+        }
+    }
+
     public void switchMode() {
         boolean isChanged = false;
         for (final MCH_WeaponBase w : this.weapons) {
@@ -198,7 +216,7 @@ public class MCH_WeaponSet
         }
     }
     
-    public void onSwitchWeapon(final boolean isRemote, final boolean isCreative) {
+    public void onSwitchWeapon(final boolean isRemote, final boolean infinityAmmo) {
         int cntSwitch = 15;
         if (isRemote) {
             cntSwitch += 10;
@@ -212,8 +230,8 @@ public class MCH_WeaponSet
             }
         }
         this.currentWeaponIndex = 0;
-        if (isCreative) {
-            this.setAmmoNum(this.getAmmoNumMax());
+        if (infinityAmmo) {
+            this.refillInfinityAmmo();
         }
     }
     
@@ -347,6 +365,13 @@ public class MCH_WeaponSet
                 return false;
             }
             final MCH_WeaponInfo info = crtWpn.getInfo();
+            if (prm.isInfinity) {
+                // Creative shooters (and the global InfinityAmmo option) do not
+                // spend rounds or wait for a magazine change. The weapon's
+                // normal firing interval and heating below still apply.
+                this.refillInfinityAmmo();
+                prm.reload = false;
+            }
             if ((this.getAmmoNumMax() <= 0 || this.getAmmoNum() > 0) && (info.maxHeatCount <= 0 || this.currentHeat < info.maxHeatCount)) {
                 crtWpn.canPlaySound = (this.soundWait == 0);
                 prm.rotYaw = ((prm.entity != null) ? prm.entity.rotationYaw : 0.0f);
@@ -381,23 +406,22 @@ public class MCH_WeaponSet
                     this.lastUsedOptionParameter1 = crtWpn.optionParameter1;
                     this.lastUsedOptionParameter2 = crtWpn.optionParameter2;
                     this.lastUsedCount[this.currentWeaponIndex] = ((crtWpn.interval > 0) ? crtWpn.interval : (-crtWpn.interval));
-                    if (crtWpn.isCooldownCountReloadTime() && crtWpn.getReloadCount() - 10 > this.lastUsedCount[this.currentWeaponIndex]) {
+                    if (!prm.isInfinity && crtWpn.isCooldownCountReloadTime() && crtWpn.getReloadCount() - 10 > this.lastUsedCount[this.currentWeaponIndex]) {
                         this.lastUsedCount[this.currentWeaponIndex] = crtWpn.getReloadCount() - 10;
                     }
                     this.currentWeaponIndex = (this.currentWeaponIndex + 1) % this.weapons.length;
                     this.countWait = ((prm.user instanceof EntityPlayer) ? crtWpn.interval : crtWpn.delayedInterval);
                     this.countReloadWait = 0;
-                    if (this.getAmmoNum() > 0) {
-                        this.setAmmoNum(this.getAmmoNum() - 1);
-                    }
-                    if (this.getAmmoNum() <= 0) {
-                        if (prm.isInfinity && this.getRestAllAmmoNum() < this.getAmmoNumMax()) {
-                            this.setRestAllAmmoNum(this.getAmmoNumMax());
+                    if (!prm.isInfinity) {
+                        if (this.getAmmoNum() > 0) {
+                            this.setAmmoNum(this.getAmmoNum() - 1);
                         }
-                        this.reload();
-                        prm.reload = true;
-                        if (prm.user instanceof MCH_EntityGunner) {
-                            this.countWait += ((this.countWait >= 0) ? 1 : -1) * crtWpn.getReloadCount();
+                        if (this.getAmmoNum() <= 0) {
+                            this.reload();
+                            prm.reload = true;
+                            if (prm.user instanceof MCH_EntityGunner) {
+                                this.countWait += ((this.countWait >= 0) ? 1 : -1) * crtWpn.getReloadCount();
+                            }
                         }
                     }
                     prm.result = true;
